@@ -1,0 +1,163 @@
+"""API 키 없이 파이프라인 전체를 점검하는 스모크 테스트.
+
+임베딩 · 채팅 모델만 가짜로 바꾸고, 위키백과 수집 · 청킹 · Chroma 색인 · 검색 · LangGraph 는 실제로 돈다.
+테스트용 Chroma 는 data/cache/test_chroma 에 따로 만든다(실제 chroma_db 와 섞이지 않음).
+
+실행: python -m tests.smoke_offline
+"""
+import os
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TEST_DB = ROOT / "data" / "cache" / "test_chroma"
+os.environ["RAG_PATHS__CHROMA_DIR"] = str(TEST_DB.relative_to(ROOT))  # config 로드 전에 덮어쓰기
+os.environ["CHROMA_HOST"] = ""  # .env 에 서버 설정이 있어도 테스트는 로컬 테스트용 DB 만 쓴다
+
+from langchain_core.embeddings import DeterministicFakeEmbedding  # noqa: E402
+from langchain_core.messages import AIMessage  # noqa: E402
+
+from crate.core import llm  # noqa: E402
+
+
+class FakeChat:
+    """시스템 프롬프트로 역할을 알아보고 정해진 출력을 돌려준다."""
+
+    def __init__(self):
+        self.answer_override: str | None = None
+
+    def invoke(self, messages):
+        system = messages[0].content
+        if "검색어를 만든다" in system:
+            return AIMessage('[{"query": "DJ Premier", "lang": "en", "reason": "프로듀서"},'
+                             ' {"query": "Queensbridge Houses", "lang": "en", "reason": "성장 배경"},'
+                             ' {"query": "붐뱁", "lang": "ko", "reason": "장르"}]')
+        if "자료 조사원" in system:
+            # 코드펜스가 붙은 출력도 파싱되는지 함께 확인
+            return AIMessage('```json\n[{"id": 1, "reason": "프로듀서 문서"}, {"id": 6, "reason": "퀸스브리지"}]\n```')
+        if self.answer_override is not None:
+            return AIMessage(self.answer_override)
+        return AIMessage("일매틱의 주요 프로듀서는 DJ 프리미어 등이다 [근거 1]. 그는 갱 스타 출신이다 [근거 3, 4].")
+
+
+fake_chat = FakeChat()
+fake_emb = DeterministicFakeEmbedding(size=256)
+llm.chat_model = lambda role="default": fake_chat
+llm.embeddings = lambda: fake_emb
+
+from crate.collect import pipeline  # noqa: E402
+from crate.core.config import settings  # noqa: E402
+from crate.data_prep import domain  # noqa: E402
+from crate.rag import graph, retrieve  # noqa: E402
+from crate.vectorstore import store  # noqa: E402
+
+failures: list[str] = []
+
+
+def check(name: str, ok: bool, detail: str = "") -> None:
+    print(f"  [{'PASS' if ok else 'FAIL'}] {name}" + (f" — {detail}" if detail else ""))
+    if not ok:
+        failures.append(name)
+
+
+def index_meta(items: list[dict]) -> None:
+    from langchain_core.documents import Document
+
+    docs = [Document(page_content=domain.item_text(it), metadata=domain.item_metadata(it)) for it in items]
+    store.store("meta").add_documents(docs, ids=[it["id"] for it in items])
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+    shutil.rmtree(TEST_DB, ignore_errors=True)
+
+    items = domain.load_items()
+    illmatic = next(it for it in items if it["title"] == "Illmatic")
+    tpab = next(it for it in items if it["title"] == "To Pimp a Butterfly")
+
+    print("\n[4.1] 메타데이터 색인")
+    subset = list({it["id"]: it for it in items[:50] + [illmatic, tpab]}.values())
+    index_meta(subset)
+    n1 = store.count("meta")
+    index_meta(subset)
+    n2 = store.count("meta")
+    check("재색인해도 건수 불변", n1 == n2, f"{n1} → {n2}")
+
+    print("\n[4.2] 문서 수집과 색인")
+    q = "이 앨범의 프로듀서 DJ Premier는 어떤 사람이고, 나스가 자란 퀸스브리지는 어떤 곳이야?"
+    steps: list[str] = []
+    r1 = pipeline.collect_for_question(illmatic, q, progress=steps.append)
+    print("  진행 상태:", " / ".join(steps))
+    print("  검색어(프롬프트 1):", [f"{x['query']}({x['lang']})" for x in r1.queries])
+    print("  후보:", [f"{c['title']}({c['lang']})" for c in r1.candidates])
+    print("  선별(프롬프트 2):", [s["title"] for s in r1.selected])
+    print("  색인:", [(d["title"], d["lang"], d["chunks"], "항목문서" if d["own"] else "") for d in r1.indexed])
+    print("  폐기:", [(d["title"], d["reason"]) for d in r1.discarded][:6], "...")
+    own = [d for d in r1.indexed if d["own"]]
+    check("항목 자체 문서(위키 ko · en + MusicBrainz) 항상 색인", len(own) == 3,
+          str([(d["source_type"], d["lang"]) for d in own]))
+
+    print("\n[F2016] 여러 문서 출처 결합")
+    mb_rows = store.raw_collection("docs").get(where={"source_type": "musicbrainz"}, include=["documents", "metadatas"])
+    check("MusicBrainz 청크 색인", len(mb_rows["ids"]) > 0, f"{len(mb_rows['ids'])}개")
+    check("수록곡 청크는 트랙 단위로 자르고 머리말 유지",
+          all(d.startswith("[Illmatic 수록곡") and "앨범: Illmatic" in d for d in mb_rows["documents"]),
+          mb_rows["metadatas"][0]["section"])
+    check("곡별 프로듀서 · 샘플 정보 포함", any("N.Y. State of Mind" in d and "DJ Premier" in d and "Donald Byrd" in d
+                                         for d in mb_rows["documents"]))
+    from crate.rag.evidence import build_evidence
+    ev_mb = build_evidence([{"id": i, "content": d, "metadata": m} for i, d, m in
+                            zip(mb_rows["ids"], mb_rows["documents"], mb_rows["metadatas"])])
+    check("근거에 출처 종류 구분 표시", {e.source_label for e in ev_mb} == {"MusicBrainz"})
+    check("선별된 문서만 추가 색인", len(r1.indexed) - len(own) == len(r1.selected) - sum(1 for d in r1.discarded if "미만" in d["reason"]))
+
+    r2 = pipeline.collect_for_question(illmatic, q)
+    check("같은 질문 재질문 시 재수집 없음 (NF2002)", not r2.indexed and len(r2.skipped_queries) == len(r1.queries),
+          f"건너뛴 검색어 {len(r2.skipped_queries)}개")
+
+    ids = store.raw_collection("docs").get(where={"item_id": illmatic["id"]}, include=[])["ids"]
+    check("청크 ID 형식 항목ID:문서ID:순번", all(i.count(":") == 2 and i.startswith(illmatic["id"] + ":") for i in ids), ids[0])
+
+    en_doc = next(d for d in own if d["lang"] == "en")
+    wiki_doc = pipeline.WikipediaSource().fetch(illmatic["wiki"]["en"], "en")
+    before = store.count("docs", where={"doc_id": en_doc["doc_id"]})
+    settings()["chunking"].update(chunk_size=500, chunk_overlap=100)
+    after = pipeline.index_document(illmatic, wiki_doc, pipeline.OWN_QUERY, own=True)
+    left = store.count("docs", where={"doc_id": en_doc["doc_id"]})
+    settings()["chunking"].update(chunk_size=1000, chunk_overlap=200)
+    check("청크 크기 변경 시 청크 수 변화 · 옛 청크 삭제", after != before and left == after, f"{before} → {after} (남은 {left})")
+
+    print("\n[4.3] 답변과 근거")
+    state = graph.run(illmatic["id"], q)
+    ev = state["evidence"]
+    print("  근거 목록:", [(e["n"], e["source_label"], e["title"][:40], e["section"][:25]) for e in ev])
+    check("근거 1 = 선택 항목 메타데이터", ev[0]["source_type"] == "meta" and ev[0]["chunk_id"] == illmatic["id"])
+    check("근거 수 = 메타 1 + Top-k", len(ev) == 1 + settings()["retrieval"]["top_k"], str(len(ev)))
+    check("외부 문서는 선택 항목 범위만", all(e["chunk_id"].startswith(illmatic["id"] + ":") for e in ev[1:]))
+    check("인용된 근거만 표시", [e["n"] for e in state["cited"]] == [1, 3, 4], str([e["n"] for e in state["cited"]]))
+    ev3 = graph.run(illmatic["id"], q, top_k=3)["evidence"]
+    check("Top-k 변경 반영", len(ev3) == 4, str(len(ev3)))
+    mmr = retrieve.retrieve(illmatic["id"], q, search_type="mmr")
+    check("MMR 검색 동작", len(mmr) == 1 + settings()["retrieval"]["top_k"], str([e.chunk_id.split(":", 1)[1] for e in mmr[1:]]))
+
+    fake_chat.answer_override = "제공된 문서에서 확인되지 않습니다."
+    s = graph.run(illmatic["id"], "나스의 신발 사이즈는?")
+    check("인용 없는 답변 감지", s["no_citation"] and not s["cited"])
+    fake_chat.answer_override = None
+
+    s = graph.run(tpab["id"], "이 앨범 프로듀서는?")
+    check("문서 미수집 항목도 메타데이터 근거로 동작", len(s["evidence"]) == 1 and s["evidence"][0]["chunk_id"] == tpab["id"])
+
+    print("\n[그래프 구조]")
+    g = graph.build_graph().get_graph()
+    print(g.draw_mermaid())
+    check("그래프 노드 = retrieve, generate", {n for n in g.nodes if not n.startswith("__")} == {"retrieve", "generate"})
+
+    print(f"\n결과: {'모두 통과' if not failures else '실패 ' + str(failures)}")
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,119 @@
+"""FastAPI 서버 계약 테스트 (F2013). 가짜 LLM · 임베딩으로 프로세스 안에서 돈다 (API 키 불필요).
+
+실행: python -m tests.smoke_offline && python -m tests.api_test
+"""
+import json
+import os
+import sys
+
+import tests.demo_server  # noqa: F401  가짜 LLM · 임베딩 · 테스트용 Chroma
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from crate.api import schemas  # noqa: E402
+from crate.api.server import app  # noqa: E402
+
+failures: list[str] = []
+
+
+def check(name: str, ok: bool, detail: str = "") -> None:
+    print(f"  [{'PASS' if ok else 'FAIL'}] {name}" + (f" — {detail}" if detail else ""))
+    if not ok:
+        failures.append(name)
+
+
+def sse_events(text: str) -> list[tuple[str, dict]]:
+    out = []
+    for block in text.split("\n\n"):
+        if block.strip():
+            lines = dict(line.split(": ", 1) for line in block.split("\n"))
+            out.append((lines["event"], json.loads(lines["data"])))
+    return out
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    c = TestClient(app)
+
+    print("\n[조회]")
+    r = c.get("/api/status")
+    check("status 200 · 스키마", r.status_code == 200 and schemas.StatusResponse(**r.json()) is not None)
+    r = c.get("/api/items", params={"q": "nas", "limit": 5})
+    check("앨범 검색", r.status_code == 200 and r.json()[0]["title"] == "Illmatic", str([x["title"] for x in r.json()]))
+    r = c.get("/api/items/Q847541")
+    d = r.json()
+    check("앨범 상세 · 예시 질문 3모드", r.status_code == 200 and set(d["suggestions"]) == {"qa", "guide", "factcheck"})
+    r = c.get("/api/items/Q0")
+    check("없는 앨범 404 · 안내 문구", r.status_code == 404 and r.json()["kind"] == "not_found")
+    check("featured 6건", len(c.get("/api/featured").json()) == 6)
+
+    print("\n[미리듣기]")
+    r = c.get("/api/items/Q847541/previews")
+    p = r.json()
+    check("미리듣기 200 · 스키마", r.status_code == 200 and schemas.PreviewsResponse(**p) is not None)
+    check("원판 앨범 매칭 · 수록곡", p["available"] and p["album"]["name"] == "Illmatic" and len(p["tracks"]) >= 9,
+          f"{p['album']['name'] if p['album'] else '-'} · {len(p['tracks'])}곡")
+    check("미리듣기 URL · Apple 출처 표기", all(t["preview_url"].startswith("https://") for t in p["tracks"]) and "Apple" in p["attribution"])
+    check("없는 앨범 미리듣기 404", c.get("/api/items/Q0/previews").status_code == 404)
+
+    print("\n[질의]")
+    r = c.post("/api/ask", json={"item_id": "Q847541", "question": "", "mode": "qa"})
+    check("빈 질문 422", r.status_code == 422)
+    r = c.post("/api/ask", json={"item_id": "Q847541", "question": "x", "mode": "rap"})
+    check("잘못된 모드 422", r.status_code == 422)
+    r = c.post("/api/ask", json={"item_id": "Q847541", "question": "N.Y. State of Mind 프로듀서는?", "mode": "qa", "top_k": 4, "search_type": "mmr"})
+    body = r.json()
+    check("ask 200 · 응답 스키마", r.status_code == 200 and schemas.AskResponse(**body) is not None)
+    check("요청한 검색 설정 반영", {k: body["retrieval"][k] for k in ("top_k", "search_type")} == {"top_k": 4, "search_type": "mmr"},
+          str(body["retrieval"]))
+    check("인용된 근거만 cited", {e["n"] for e in body["cited"]} <= {e["n"] for e in body["evidence"]} and len(body["cited"]) == 3)
+
+    with c.stream("POST", "/api/ask/stream", json={"item_id": "Q847541", "question": "Illmatic은 첫 주 1위로 데뷔했다", "mode": "factcheck"}) as s:
+        ctype = s.headers["content-type"]
+        events = sse_events("".join(s.iter_text()))
+    kinds = [e for e, _ in events]
+    check("SSE content-type", ctype.startswith("text/event-stream"), ctype)
+    check("SSE progress → result 순서", kinds[-1] == "result" and "progress" in kinds[:-1], str(kinds))
+    result = events[-1][1]
+    check("사실 판정 결과 verdict", result["verdict"] == "거짓", str(result["verdict"]))
+
+    print("\n[탐색]")
+    with c.stream("POST", "/api/explore/stream", json={"condition": "90년대 이스트코스트 붐뱁"}) as s:
+        events = sse_events("".join(s.iter_text()))
+    r = events[-1][1]
+    check("explore SSE 결과 스키마", events[-1][0] == "result" and schemas.ExploreResponse(**r) is not None)
+    check("탐색 결과는 후보 안에서만", 0 < len(r["picks"]) <= r["candidates"], f"{len(r['picks'])}/{r['candidates']}")
+
+    print("\n[막힘 · 오류 안내]")
+    key = os.environ.pop("OPENAI_API_KEY")
+    r = c.post("/api/ask", json={"item_id": "Q847541", "question": "x", "mode": "qa"})
+    check("키 없음 503 · kind=no_key", r.status_code == 503 and r.json()["kind"] == "no_key", r.json()["error"])
+    check("status 에 blocking 표시", c.get("/api/status").json()["blocking"]["kind"] == "no_key")
+    os.environ["OPENAI_API_KEY"] = key
+
+    from crate.core import llm
+
+    original = llm.chat_model
+
+    class Boom:
+        def invoke(self, _):
+            raise RuntimeError("secret-internal-detail sk-123")
+
+    llm.chat_model = lambda role="default": Boom()
+    r = c.post("/api/ask", json={"item_id": "Q847541", "question": "x", "mode": "qa"})
+    text = r.text
+    check("내부 오류는 500 · 안내 문구만", r.status_code == 500 and "secret" not in text and "sk-123" not in text and "Traceback" not in text, r.json()["error"])
+    llm.chat_model = original
+
+    print("\n[화면 정적 파일]")
+    for path, kind in (("/", "text/html"), ("/app.js", "text/javascript"), ("/styles.css", "text/css")):
+        r = c.get(path)
+        check(f"{path} → {kind}", r.status_code == 200 and r.headers["content-type"].startswith(kind), r.headers["content-type"])
+    check("OpenAPI 문서", c.get("/openapi.json").status_code == 200)
+
+    print(f"\n결과: {'모두 통과' if not failures else '실패 ' + str(failures)}")
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

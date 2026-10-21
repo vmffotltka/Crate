@@ -1,0 +1,55 @@
+# CRATE — 깊은 밤 레코드숍 테마
+# 따뜻한 검정 바탕 + 바이닐 라벨의 번트 오렌지 포인트, 포스터풍 헤드라인(Black Han Sans)
+
+[server]
+runOnSave = true
+
+[client]
+toolbarMode = "minimal"
+# 예상하지 못한 예외에도 화면에 오류 추적 정보를 보이지 않는다 (NF2004). 상세는 서버 콘솔에만 남는다.
+showErrorDetails = "none"
+
+[theme]
+base = "dark"
+primaryColor = "#d9480f"
+backgroundColor = "#0e0d0c"
+secondaryBackgroundColor = "#1a1816"
+codeBackgroundColor = "#1a1816"
+textColor = "#f2ede6"
+linkColor = "#ff9a5a"
+linkUnderline = false
+borderColor = "#2e2a26"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "10px"
+buttonRadius = "full"
+
+font = "'IBM Plex Sans KR':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap"
+headingFont = "'Black Han Sans':https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseFontSize = 15
+baseFontWeight = 400
+codeFontSize = "0.85rem"
+headingFontSizes = ["44px", "30px", "22px", "18px", "15px", "13px"]
+headingFontWeights = [400, 400, 400, 400, 400, 400]
+
+chartCategoricalColors = ["#e0672a", "#8b7cf6", "#2fb59a", "#e8b339", "#e5739c", "#5a9cf0", "#9aa0a6"]
+
+# 배지 · 컬러 텍스트용 팔레트 (출처 종류, 판정 결과 표시)
+orangeColor = "#f08c4a"
+violetColor = "#a78bfa"
+blueColor = "#60a5fa"
+greenColor = "#34d399"
+redColor = "#f87171"
+yellowColor = "#fbbf24"
+grayColor = "#a8a29e"
+
+dataframeBorderColor = "#2e2a26"
+dataframeHeaderBackgroundColor = "#1a1816"
+
+[theme.sidebar]
+backgroundColor = "#141211"
+secondaryBackgroundColor = "#211e1b"
+codeBackgroundColor = "#211e1b"
+borderColor = "#2e2a26"
+textColor = "#f2ede6"

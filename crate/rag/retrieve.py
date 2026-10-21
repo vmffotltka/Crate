@@ -1,0 +1,136 @@
+"""근거 검색 및 병합 (F2006, F2014).
+
+- 선택한 항목의 메타데이터 청크는 검색 없이 ID 로 꺼내 항상 근거 1번에 넣는다.
+- 외부 문서 청크는 그 항목으로 범위를 좁혀(item_id 필터) 질문과의 의미 유사도로 검색한다.
+- 앨범 범위와 인물(아티스트 · 프로듀서) 범위를 따로 검색해, 인물 청크에는 거리 보정(entity_penalty)을 더해 합친다.
+- search_type 이 "mmr" 이면 fetch_k 건을 넉넉히 가져와 다양성 기준으로 top_k 건을 고른다.
+- 두 결과를 합치고 ID · 본문 중복을 제거한 뒤 번호를 붙인다.
+"""
+import math
+
+from crate.core import llm
+from crate.core.config import settings
+from crate.data_prep import domain
+from crate.rag.evidence import Evidence, build_evidence
+from crate.vectorstore import store
+
+
+def _in(scopes: list[str]) -> dict:
+    return {"item_id": scopes[0]} if len(scopes) == 1 else {"item_id": {"$in": scopes}}
+
+
+def scope_filter(item_id: str) -> dict:
+    """앨범 범위 + 그 앨범 아티스트 · 프로듀서의 엔티티 문서 범위."""
+    return _in(domain.search_scopes(item_id))
+
+
+def _query(vector: list[float], where: dict, n: int) -> list[dict]:
+    """한 범위에서 질문 벡터와 가까운 청크 n개 (cosine 거리 · 임베딩 포함). 범위가 비어 있으면 []."""
+    col = store.raw_collection("docs")
+    if col is None or n <= 0 or store.count("docs", where=where) == 0:
+        return []
+    res = col.query(query_embeddings=[vector], n_results=n, where=where,
+                    include=["documents", "metadatas", "distances", "embeddings"])
+    return [
+        {"id": i, "content": d, "metadata": m or {}, "distance": dist, "embedding": list(e)}
+        for i, d, m, dist, e in zip(res["ids"][0], res["documents"][0], res["metadatas"][0],
+                                    res["distances"][0], res["embeddings"][0])
+    ]
+
+
+def _cos(a: list[float], b: list[float]) -> float:
+    dot = sum(x * y for x, y in zip(a, b))
+    na, nb = math.sqrt(sum(x * x for x in a)), math.sqrt(sum(y * y for y in b))
+    return dot / (na * nb) if na and nb else 0.0
+
+
+def _mmr(cands: list[dict], k: int, lambda_mult: float) -> list[dict]:
+    """MMR: 질문 관련도(λ)와 이미 고른 근거와의 유사도(1-λ)를 저울질해 하나씩 고른다 (F2014).
+    관련도는 인물 문서 보정을 반영한 거리(1 - distance)를 쓴다."""
+    picked, rest = [], list(cands)
+    while rest and len(picked) < k:
+        def score(c):
+            redundancy = max((_cos(c["embedding"], p["embedding"]) for p in picked), default=0.0)
+            return lambda_mult * (1 - c["distance"]) - (1 - lambda_mult) * redundancy
+        best = max(rest, key=score)
+        picked.append(best)
+        rest.remove(best)
+    return picked
+
+
+def _candidates(item_id: str, vector: list[float], n: int) -> list[dict]:
+    """검색문 하나에 대한 후보: 앨범 범위와 인물 범위를 따로 검색해 합친다 (가까운 순).
+
+    인물 문서(아티스트 · 프로듀서 위키)는 길고 한국어판이 많아, 한국어 앨범 질문에서도 영어 앨범 문서보다
+    가깝게 나오는 일이 잦다(예: "Ready to Die 의 레이블은?" → 비기 일대기의 사후 앨범 섹션).
+    그래서 인물 청크의 거리에 entity_penalty 를 더해 앨범 문서를 앞세운다. 인물 자체를 묻는 질문에서는
+    인물 청크가 0.1 이상 더 가까워 보정 뒤에도 앞에 온다."""
+    scopes = domain.search_scopes(item_id)
+    cands = _query(vector, {"item_id": scopes[0]}, n)
+    if len(scopes) > 1:
+        penalty = settings()["retrieval"].get("entity_penalty", 0.0)
+        cands += [{**c, "distance": c["distance"] + penalty} for c in _query(vector, _in(scopes[1:]), n)]
+    return sorted(cands, key=lambda c: c["distance"])
+
+
+RRF_K = 60  # 순위 융합(Reciprocal Rank Fusion) 상수: 1 / (K + 순위)
+
+
+def search_docs_multi(item_id: str, queries: list[str], top_k: int | None = None, search_type: str | None = None,
+                      fusion: str | None = None) -> list[dict]:
+    """여러 검색문(한국어 질문 + 영어 검색문)으로 검색해 합친다 (교차 언어 검색 보완: 문서 대부분이 영어).
+
+    fusion
+    - "min": 청크마다 검색문들 중 가장 가까운 거리를 점수로 쓴다. 영어 문서는 영어 검색문과의 거리(0.2 ~ 0.35)가
+             한국어 질문과의 거리(0.6 안팎)보다 훨씬 믿을 만하므로, 잘 맞은 쪽 검색문이 순위를 정하게 된다.
+    - "rrf": 검색문별 순위를 1/(60+순위)로 더한다. 순위만 보므로 잘 안 맞는 검색문(영어 문서에 대한 한국어 질문)의
+             순위도 같은 무게로 섞인다.
+    MMR 이면 합친 후보 상위 fetch_k 건에서 다양성을 고려해 top_k 건을 고른다."""
+    cfg = settings()["retrieval"]
+    k = top_k or cfg["top_k"]
+    mmr = (search_type or cfg["search_type"]) == "mmr"
+    n = max(cfg["mmr_fetch_k"], k) if mmr else k
+    queries = [q for q in dict.fromkeys(q.strip() for q in queries if q) if q] or [""]
+    vectors = llm.embeddings().embed_documents(queries) if len(queries) > 1 else [llm.embeddings().embed_query(queries[0])]
+    pool: dict[str, dict] = {}
+    rrf: dict[str, float] = {}
+    for vector in vectors:
+        for rank, c in enumerate(_candidates(item_id, vector, n)):
+            if c["id"] not in pool or c["distance"] < pool[c["id"]]["distance"]:
+                pool[c["id"]] = c
+            rrf[c["id"]] = rrf.get(c["id"], 0.0) + 1 / (RRF_K + rank + 1)
+    by_rrf = sorted(pool.values(), key=lambda c: -rrf[c["id"]])
+    by_min = sorted(pool.values(), key=lambda c: c["distance"])
+    mode = fusion or cfg.get("fusion", "interleave")
+    if mode == "rrf":
+        ranked = by_rrf
+    elif mode == "min":
+        ranked = by_min
+    else:  # interleave: 두 순위에서 번갈아 하나씩(중복 제외) — 정확히 맞는 청크와 두 검색문이 함께 찾은 청크를 고루
+        ranked, seen = [], set()
+        for pair in zip(by_min, by_rrf):
+            for c in pair:
+                if c["id"] not in seen:
+                    seen.add(c["id"])
+                    ranked.append(c)
+    chosen = _mmr(ranked[:n], k, cfg["mmr_lambda"]) if mmr else ranked[:k]
+    return [{"id": c["id"], "content": c["content"], "metadata": c["metadata"]} for c in chosen]
+
+
+def search_docs(item_id: str, query: str, top_k: int | None = None, search_type: str | None = None) -> list[dict]:
+    """검색문 하나로 외부 문서 청크 검색 (앨범 + 인물 범위)."""
+    return search_docs_multi(item_id, [query], top_k, search_type)
+
+
+def retrieve(item_id: str, query: str, top_k: int | None = None, search_type: str | None = None,
+             extra_queries: list[str] | None = None) -> list[Evidence]:
+    meta = store.get_by_ids("meta", [item_id])
+    docs = search_docs_multi(item_id, [query, *(extra_queries or [])], top_k, search_type)
+    return build_evidence(meta + docs)
+
+
+def search_items(condition: str, k: int | None = None) -> list[dict]:
+    """조건 기반 탐색(F2011)의 1차 후보: 메타데이터 컬렉션에서 조건과 유사한 항목."""
+    k = k or settings()["retrieval"]["explore_candidates"]
+    docs = store.store("meta").similarity_search(condition, k=k)
+    return [d.metadata for d in docs]

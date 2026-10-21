@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRATE · 외국 힙합 아카이브</title>
+  <meta name="description" content="근거로 말하는 외국 힙합 아카이브 — 앨범 300장, 위키백과 · MusicBrainz 근거 기반 질의응답">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%2316130f' stroke='%233a332c' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23d9480f'/%3E%3Ccircle cx='32' cy='32' r='2.5' fill='%230e0d0c'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" id="railToggle" aria-label="앨범 목록 열기" aria-controls="rail" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    </button>
+    <a class="brand" href="#/" aria-label="CRATE 홈">
+      <svg class="brand-disc" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" class="disc"/>
+        <circle cx="32" cy="32" r="23" class="groove"/><circle cx="32" cy="32" r="18" class="groove"/>
+        <path d="M10 20 A25 25 0 0 1 24 8" class="shine"/>
+        <circle cx="32" cy="32" r="10.5" class="label"/><circle cx="32" cy="32" r="2.4" class="hole"/>
+      </svg>
+      <span class="brand-text"><b>CRATE</b><small>FOREIGN HIP-HOP ARCHIVE</small></span>
+    </a>
+    <nav class="tabs" aria-label="화면">
+      <a href="#/" data-view="archive" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>홈</a>
+      <a href="#/explore" data-view="explore" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>디깅</a>
+      <a href="#/collection" data-view="collection" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M10 19V5M15 19v-6M20 19V8"/></svg>컬렉션</a>
+    </nav>
+    <div class="topbar-end">
+      <div class="mini" id="mini" hidden aria-label="지금 재생 중">
+        <button class="mini-open" id="miniOpen" aria-label="재생 중인 앨범 열기"><span id="miniDisc"></span>
+          <span class="mini-meta"><b id="miniTitle"></b><span id="miniArtist"></span></span></button>
+        <button class="mini-btn" id="miniPlay" aria-label="일시정지"></button>
+        <button class="mini-btn" id="miniNext" aria-label="다음 곡"><svg viewBox="0 0 24 24"><path d="M6 6.5 14 12l-8 5.5zM17.5 6v12"/></svg></button>
+        <button class="mini-btn" id="miniMute" aria-label="음소거"></button>
+        <span class="mini-bar"><i id="miniFill"></i></span>
+      </div>
+      <span class="status-pill" id="statusPill" role="status"><i class="dot"></i><span>상태 확인 중</span></span>
+      <button class="icon-btn" id="settingsBtn" aria-label="검색 설정" title="검색 설정">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <div class="layout" id="layout">
+    <!-- 크레이트: 앨범 목록 -->
+    <aside class="rail" id="rail" aria-label="앨범 목록">
+      <div class="rail-head">
+        <h2>크레이트</h2>
+        <span class="count" id="albumCount"></span>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="albumSearch" type="search" placeholder="제목 · 아티스트 검색" autocomplete="off" aria-label="앨범 검색">
+      </label>
+      <ul class="album-list" id="albumList" role="list"></ul>
+    </aside>
+
+    <main class="stage" id="main" tabindex="-1">
+      <!-- 아카이브 -->
+      <section id="archiveView" class="view">
+        <div id="landing" class="landing"></div>
+        <div id="albumView" class="album-view" hidden>
+          <nav class="crumbs" id="crumbs" aria-label="현재 위치"></nav>
+          <div class="album-hero" id="albumHero"></div>
+          <section class="listen" id="listen" aria-label="수록곡 미리듣기"></section>
+          <div class="mode-bar">
+            <div class="mode-tabs" role="tablist" aria-label="모드" id="modeTabs"></div>
+            <div class="mode-actions">
+              <button class="ghost-btn notes-toggle" id="notesToggle" aria-controls="notes">
+                <svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/></svg>라이너 노트
+              </button>
+              <button class="ghost-btn" id="clearChat" hidden>
+                <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>대화 지우기
+              </button>
+            </div>
+          </div>
+          <p class="mode-desc" id="modeDesc"></p>
+          <div class="thread" id="thread" aria-live="polite"></div>
+          <div class="suggestions" id="suggestions"></div>
+          <form class="composer" id="composer">
+            <textarea id="prompt" rows="1" maxlength="500" aria-label="질문"></textarea>
+            <button class="send" type="submit" aria-label="보내기">
+              <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </button>
+          </form>
+          <p class="composer-hint">Enter 보내기 · Shift+Enter 줄바꿈 · 모든 답에는 출처가 붙습니다</p>
+        </div>
+      </section>
+
+      <!-- 디깅 -->
+      <section id="exploreView" class="view" hidden>
+        <div class="explore-head">
+          <p class="eyebrow">Dig by condition</p>
+          <h1 class="display">디깅</h1>
+          <p class="lede">찾는 앨범을 말로 설명하세요. 조건을 연도 · 장르 · 아티스트 · 프로듀서로 나눠 메타데이터를 거르고 유사도 검색 후보를 더한 뒤, 조건을 모두 만족하는 앨범만 이유와 함께 골라 드립니다.</p>
+          <form class="dig-form" id="digForm">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <input id="digInput" maxlength="200" placeholder="예) 90년대 이스트코스트 붐뱁 앨범" aria-label="찾는 앨범 조건">
+            <button class="primary-btn" type="submit">찾기</button>
+          </form>
+          <div class="chips" id="digExamples"></div>
+        </div>
+        <div id="digStatus" class="dig-status" aria-live="polite"></div>
+        <div id="digResults"></div>
+      </section>
+
+      <!-- 컬렉션 현황 -->
+      <section id="collectionView" class="view" hidden>
+        <div class="explore-head">
+          <p class="eyebrow">Collection</p>
+          <h1 class="display">컬렉션 현황</h1>
+          <p class="lede">무엇을 근거로 답하는지 한눈에 봅니다. 색인 · 수집 문서 · 출처별 구성 · 진행 중인 수집 작업 · 현재 설정 · 데이터 출처와 이용 조건.</p>
+        </div>
+        <div id="collectionBody"><div class="dig-status"><span class="eq"><i></i><i></i><i></i><i></i></span>불러오는 중</div></div>
+      </section>
+    </main>
+
+    <!-- 라이너 노트: 근거 패널 -->
+    <aside class="notes" id="notes" aria-label="근거 패널">
+      <div class="notes-head">
+        <div>
+          <p class="eyebrow">Liner notes</p>
+          <h2>라이너 노트</h2>
+        </div>
+        <button class="icon-btn notes-close" id="notesClose" aria-label="근거 패널 닫기">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="notes-tabs" role="tablist" id="notesTabs"></div>
+      <div class="notes-body" id="notesBody"></div>
+    </aside>
+  </div>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <form method="dialog" class="settings">
+      <h2 id="settingsTitle">검색 설정</h2>
+      <p class="muted">앨범 메타데이터 1건은 항상 근거에 포함됩니다. 기본값은 config/settings.json 에서 바꿉니다.</p>
+      <fieldset>
+        <legend>검색 방식</legend>
+        <div class="segmented">
+          <label><input type="radio" name="search_type" value=""><span>기본값</span></label>
+          <label><input type="radio" name="search_type" value="similarity"><span>유사도</span></label>
+          <label><input type="radio" name="search_type" value="mmr"><span>MMR · 다양성</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>외부 문서 근거 수 (Top-k) <output id="topKOut"></output></legend>
+        <input type="range" id="topK" min="0" max="12" step="1" aria-describedby="topKHelp">
+        <p class="muted small" id="topKHelp">0 = 기본값 사용 · 2 ~ 12</p>
+      </fieldset>
+      <div class="settings-actions"><button class="primary-btn" value="ok">닫기</button></div>
+    </form>
+  </dialog>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

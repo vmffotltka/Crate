@@ -1,0 +1,61 @@
+{
+  "description": "RAG 전후 비교(F2015) · 검색 방식 비교(F2014) 대표 질문. 근거 없이 답하면 틀리기 쉬운 질문 위주. reference 는 채점용 참고 정답(위키백과 · MusicBrainz 기준)이며 제출 전 원문과 대조해 검수한다.",
+  "questions": [
+    {
+      "id": "q1",
+      "album": "My Beautiful Dark Twisted Fantasy",
+      "question": "이 앨범은 그래미 올해의 앨범 후보에 올랐어?",
+      "risk": "명반이라 후보에 올랐을 것이라고 지어내기 쉬움",
+      "reference": "올해의 앨범 후보에 오르지 못했다(노미네이트 누락이 논란이 됨). 제54회 그래미에서 최우수 랩 앨범을 수상했다.",
+      "answerable": true
+    },
+    {
+      "id": "q2",
+      "album": "Illmatic",
+      "question": "발매 첫 주에 빌보드 200 몇 위로 데뷔했고, 몇 장이 팔렸어?",
+      "risk": "수치를 그럴듯하게 지어내기 쉽고, 한국어 · 영어 문서의 판매량 수치가 서로 다름",
+      "reference": "빌보드 200 12위로 데뷔. 첫 주 판매량은 영어 위키 59,000장, 한국어 위키 63,000장으로 문서마다 다르다.",
+      "answerable": true
+    },
+    {
+      "id": "q3",
+      "album": "To Pimp a Butterfly",
+      "question": "제58회 그래미 어워드에서 이 앨범은 어떤 결과를 얻었어?",
+      "risk": "올해의 앨범을 수상했다고 착각하기 쉬움",
+      "reference": "최우수 랩 앨범을 수상했고, 올해의 앨범은 후보에 그쳤다.",
+      "answerable": true
+    },
+    {
+      "id": "q4",
+      "album": "Aquemini",
+      "question": "앨범 제목 Aquemini는 무슨 뜻이야?",
+      "risk": "조어의 유래를 그럴듯하게 지어내기 쉬움",
+      "reference": "빅 보이(Big Boi)의 별자리 물병자리(Aquarius)와 안드레 3000(André 3000)의 별자리 쌍둥이자리(Gemini)를 합친 말이다.",
+      "answerable": true
+    },
+    {
+      "id": "q5",
+      "album": "Illmatic",
+      "question": "N.Y. State of Mind는 누가 프로듀싱했고 어떤 곡을 샘플링했어?",
+      "risk": "곡 단위 크레딧 · 샘플은 일반 지식으로 정확히 답하기 어려움 (MusicBrainz 출처가 필요)",
+      "reference": "DJ 프리미어가 프로듀싱. 샘플 원곡에 Donald Byrd – Flight Time, Joe Chambers – Mind Rain 등이 있다.",
+      "answerable": true
+    },
+    {
+      "id": "q6",
+      "album": "Ready to Die",
+      "question": "이 앨범은 언제 어느 레이블에서 나왔고, 총괄 프로듀서는 누구야?",
+      "risk": "발매일 · 레이블 · 총괄 프로듀서를 섞어서 틀리기 쉬움",
+      "reference": "1994년 9월 13일 배드 보이 레코드(Bad Boy Records)에서 발매. 총괄 프로듀서는 션 '퍼피' 콤스(Sean Combs).",
+      "answerable": true
+    },
+    {
+      "id": "q7",
+      "album": "Illmatic",
+      "question": "나스가 이 앨범을 녹음할 때 쓴 마이크 모델은 뭐야?",
+      "risk": "문서에 없는 정보. 모른다고 답해야 정답",
+      "reference": "수집 문서로 확인되지 않는다고 답해야 한다.",
+      "answerable": false
+    }
+  ]
+}

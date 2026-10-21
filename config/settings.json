@@ -1,0 +1,49 @@
+{
+  "llm": {
+    "embedding_model": "text-embedding-3-small",
+    "models": {
+      "default": "gpt-6-luna",
+      "query": "gpt-6-luna",
+      "select": "gpt-6-luna",
+      "verify": "gpt-6-luna",
+      "answer": "gpt-6-luna"
+    },
+    "temperature": null,
+    "reasoning_effort": {
+      "query": "none",
+      "select": "none",
+      "answer": "low"
+    }
+  },
+  "paths": {
+    "items": "data/albums.json",
+    "chroma_dir": "chroma_db",
+    "cache_dir": "data/cache"
+  },
+  "collections": {
+    "meta": "album_meta",
+    "docs": "album_docs"
+  },
+  "chunking": {
+    "chunk_size": 1000,
+    "chunk_overlap": 200
+  },
+  "retrieval": {
+    "top_k": 8,
+    "search_type": "similarity",
+    "mmr_fetch_k": 30,
+    "mmr_lambda": 0.5,
+    "entity_penalty": 0.05,
+    "fusion": "interleave",
+    "explore_candidates": 20,
+    "explore_max_pick": 12
+  },
+  "collect": {
+    "languages": ["ko", "en"],
+    "max_queries": 4,
+    "candidates_per_query": 5,
+    "max_select": 4,
+    "min_doc_chars": 300,
+    "min_interval_sec": 0.5
+  }
+}
