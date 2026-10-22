@@ -54,6 +54,16 @@ app = FastAPI(
 
 app.add_middleware(GZipMiddleware, minimum_size=2048)  # 앨범 목록(2,000장) 응답을 압축
 
+
+@app.middleware("http")
+async def revalidate_static(request, call_next):
+    """화면 파일(html · js · css)은 매번 서버에 확인하게 한다(ETag 로 바뀌지 않았으면 304).
+    Cache-Control 이 없으면 브라우저가 옛 app.js 를 한동안 재사용해, 업데이트한 기능이 보이지 않는다."""
+    response = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        response.headers.setdefault("Cache-Control", "no-cache")
+    return response
+
 ERRORS = {"model": schemas.ErrorResponse}
 preview_source = PreviewSource()  # 호출 간격을 프로세스 전체에서 지키도록 하나만 둔다
 

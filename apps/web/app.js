@@ -327,7 +327,7 @@ function renderModes() {
     `<button class="mode-tab" role="tab" data-mode="${k}" aria-selected="${k === state.mode}">${m.icon}${m.label}</button>`).join("");
   $("#modeDesc").textContent = MODES[state.mode].desc;
   $("#albumView").dataset.mode = state.mode;   // 입력창 · 선택된 탭이 모드 색을 따른다
-  $("#prompt").placeholder = MODES[state.mode].ph(state.detail?.title ?? "");
+  syncComposer();   // 입력창 안내(첫 질문 / 이어서 묻기)
   renderSuggestions();
 }
 
@@ -774,6 +774,8 @@ async function ask(question) {
   }
 }
 
+function hasAnswer() { return state.itemId != null && chat().some((m) => m.result?.answer); }
+
 // 이 앨범의 최근 대화(최대 3왕복). 서버는 "그 사람", "그 곡" 같은 지시어를 푸는 데만 쓴다.
 function recentHistory(msgs, maxMessages = 6) {
   const turns = [];
@@ -791,7 +793,10 @@ function syncComposer() {
   $("#composer .send").disabled = blocked || state.busy;
   $("#composer").classList.toggle("busy", state.busy);
   if (blocked) ta.placeholder = "설정이 끝나면 질문할 수 있습니다";
-  else if (state.detail) ta.placeholder = MODES[state.mode].ph(state.detail.title);
+  else if (state.detail) ta.placeholder = hasAnswer() ? "이어서 물어보세요 — 예: 그 프로듀서가 만든 다른 곡은?" : MODES[state.mode].ph(state.detail.title);
+  $(".composer-hint").textContent = hasAnswer()
+    ? "앞 대화를 이어서 물을 수 있습니다(그 사람 · 그 곡 …) · Enter 보내기 · 모든 답에는 출처가 붙습니다"
+    : "Enter 보내기 · Shift+Enter 줄바꿈 · 모든 답에는 출처가 붙습니다";
 }
 
 // ---------------------------------------------------------------- 라이너 노트 (근거 패널)
@@ -1155,7 +1160,7 @@ function bind() {
   });
   $("#prompt").addEventListener("input", (e) => { e.target.style.height = "auto"; e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`; });
   $("#digForm").addEventListener("submit", (e) => { e.preventDefault(); dig($("#digInput").value); });
-  $("#clearChat").addEventListener("click", () => { state.chats[state.itemId] = []; state.active = null; saveChats(); renderThread(); renderNotes(); });
+  $("#clearChat").addEventListener("click", () => { state.chats[state.itemId] = []; state.active = null; saveChats(); renderThread(); renderNotes(); syncComposer(); });
   $("#notesToggle").addEventListener("click", () => { renderNotes(); document.body.classList.add("notes-open"); $("#scrim").hidden = false; });
   $("#notesClose").addEventListener("click", closeDrawers);
   $("#scrim").addEventListener("click", closeDrawers);

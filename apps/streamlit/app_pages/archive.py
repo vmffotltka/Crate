@@ -229,6 +229,8 @@ placeholder = {
     "guide": "원하는 가이드 방향을 적어 주세요 (예: 샘플 위주로)",
     "factcheck": "판정할 주장을 적어 주세요",
 }[mode]
+if any(h.get("result") for h in history):   # 답이 하나라도 있으면 이어서 물을 수 있다고 알려 준다
+    placeholder = "이어서 물어보세요 — 예: 그 프로듀서가 만든 다른 곡은?"
 prompt = st.chat_input(placeholder, disabled=bool(issue), submit_mode="disable", max_chars=500) or choice
 if retry := st.session_state.pop("retry_prompt", None):
     prompt, mode = retry
