@@ -324,7 +324,13 @@ function crateBox(items) {
       <div class="crate-back" aria-hidden="true"></div>
       <div class="crate-records">${items.map((it, i) => `<button type="button" class="record" role="listitem" data-id="${esc(it.id)}" style="--i:${i}"
           aria-label="${esc(`${it.title} — ${it.artists.join(", ")}${it.year ? `, ${it.year}` : ""}`)}">${sleeve(it, "crate").replace('loading="lazy"', 'loading="eager"')}</button>`).join("")}</div>
-      <div class="crate-front" aria-hidden="true"><span class="crate-handle"></span><span class="crate-stencil">CRATE · NO.${no}</span></div>
+      <div class="crate-front" aria-hidden="true">
+        <span class="plank"></span><span class="plank"></span><span class="plank"></span>
+        <span class="brand brand-l">Crate Record Co.</span><span class="brand brand-r">Est. MCMLXXIII</span>
+        <span class="label-holder"><span class="label-card"><small>Hip · Hop · Records</small><b>N° ${no}</b></span></span>
+        <span class="pull"></span>
+        <span class="brace tl"></span><span class="brace tr"></span><span class="brace bl"></span><span class="brace br"></span>
+      </div>
     </div>
     <div class="crate-caption" id="crateCaption" aria-live="polite"></div>
   </div>`;
