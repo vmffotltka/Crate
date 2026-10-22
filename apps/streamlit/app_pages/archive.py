@@ -198,7 +198,17 @@ with st.container(horizontal=True, vertical_alignment="center"):
 st.caption(f"{ui.mode_label(mode)} · {ui.MODE_META[mode][2]}")
 ui.disclaimer()
 
-for msg in history:
+def followup_chips(result: dict, key: str) -> None:
+    """가장 최근 답변 아래 '이어서 물어보기' 칩. 누르면 그 질문을 바로 보낸다(질의응답 모드)."""
+    if not result.get("followups"):
+        return
+    st.caption(":material/subdirectory_arrow_right: 이어서 물어보기")
+    with st.container(horizontal=True, gap="small"):
+        for j, q in enumerate(result["followups"]):
+            st.button(q, key=f"{key}_{j}", on_click=ask_sample, args=(q,))
+
+
+for idx, msg in enumerate(history):
     if msg["role"] == "user":
         with st.chat_message("user", avatar=":material/person:"):
             st.caption(ui.mode_label(msg["mode"]))
@@ -210,6 +220,8 @@ for msg in history:
             else:
                 st.caption(f":material/check: {ui.summary_label(msg['result'])}")
                 ui.render_result(msg["result"])
+                if idx == len(history) - 1:
+                    followup_chips(msg["result"], f"fu_{current}_{idx}")
 
 # 답 없이 끝난 질문: 생성 중에 다른 위젯을 눌러 스크립트가 다시 실행된 경우
 if history and history[-1]["role"] == "user":
@@ -307,6 +319,11 @@ if prompt:
             st.error(error, icon=":material/error:")
         else:
             ui.render_result(result)
+            with st.spinner("이어서 물어볼 질문을 고르는 중", show_time=False):
+                result["followups"] = svc.followups(
+                    current, (result.get("retrieval") or {}).get("standalone") or result["question"], result["answer"],
+                    [f"{e['title']} > {e['section']}" if e.get("section") else e["title"] for e in result["cited"]])
+            followup_chips(result, f"fu_{current}_new_{len(history)}")
     history.append({"role": "assistant", "mode": mode, "result": result, "error": error})
     if choice:  # 예시 질문으로 시작했으면 예시 칩을 걷어내기 위해 다시 그린다
         st.rerun()

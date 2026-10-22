@@ -199,3 +199,40 @@ def item_release_group(item: dict) -> str | None:
 def item_wiki_titles(item: dict) -> dict[str, str]:
     """항목 자체를 다룬 위키 문서 (F2003/F2004: 선별과 무관하게 항상 수집). {언어: 제목}"""
     return {lang: t for lang, t in item.get("wiki", {}).items() if t}
+
+
+# ------------------------------------------------------------------ 크레이트 분류 (앨범 목록 필터)
+# Wikidata 장르(영문)를 화면용 카테고리로 묶는다. 한 앨범이 여러 카테고리에 들 수 있다.
+# 장르가 "hip-hop" 하나뿐인 앨범(약 절반)은 어느 카테고리에도 들지 않는다 — 원본 데이터의 한계.
+STYLE_TAGS: list[tuple[str, str, str, set[str]]] = [
+    # (키, 표시 이름, 묶음, Wikidata 장르)
+    ("gangsta", "갱스터", "style", {"gangsta rap", "mafioso rap", "g-funk", "horrorcore"}),
+    ("hardcore", "하드코어", "style", {"hardcore hip-hop", "horrorcore"}),
+    ("alternative", "얼터너티브", "style", {"alternative hip-hop", "experimental hip-hop", "progressive rap",
+                                         "underground hip-hop", "abstract hip-hop"}),
+    ("pop", "팝 랩 · R&B", "style", {"pop rap", "contemporary r&b", "pop music", "hip house"}),
+    ("trap", "트랩", "style", {"trap music", "trap", "drill", "mumble rap", "emo rap", "cloud rap"}),
+    ("jazz", "재즈 · 컨셔스", "style", {"jazz rap", "conscious hip-hop", "political hip-hop"}),
+    ("boombap", "붐뱁 · 올드스쿨", "style", {"boom bap", "golden age hip-hop", "old-school hip-hop"}),
+    ("east", "동부", "region", {"east coast hip-hop"}),
+    ("south", "남부", "region", {"southern hip-hop", "dirty south", "crunk", "bounce music", "chopped and screwed",
+                                "memphis rap", "houston hip-hop", "atlanta hip-hop"}),
+    ("west", "서부", "region", {"west coast hip-hop", "g-funk"}),
+    ("midwest", "중서부", "region", {"midwest hip-hop", "chicago hip-hop", "detroit hip-hop"}),
+    ("europe", "영국 · 유럽", "region", {"british hip-hop", "uk hip-hop", "grime", "german hip-hop", "french hip-hop", "uk drill"}),
+]
+
+
+def item_tags(item: dict) -> list[str]:
+    genres = {g.lower() for g in item.get("genres", [])}
+    return [key for key, _, _, members in STYLE_TAGS if genres & members]
+
+
+def tag_catalog(items: list[dict]) -> list[dict]:
+    """화면 필터 칩: [{key, label, group, count}] (묶음 안에서 앨범 수 순)."""
+    counts = {key: 0 for key, *_ in STYLE_TAGS}
+    for it in items:
+        for key in item_tags(it):
+            counts[key] += 1
+    rows = [{"key": k, "label": label, "group": group, "count": counts[k]} for k, label, group, _ in STYLE_TAGS]
+    return sorted(rows, key=lambda r: (r["group"] != "style", -r["count"]))

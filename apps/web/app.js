@@ -222,16 +222,51 @@ async function loadStatus() {
 const ALBUM_PAGE = 120;
 let albumLimit = ALBUM_PAGE;
 
+// 정렬 · 연대 · 스타일 · 지역 (묶음마다 하나씩 고른다 — 예: 동부 + 갱스터)
+const railFilter = { sort: "pop", decade: "", style: "", region: "", ...store.get("railFilter", {}) };
+let tagCatalog = [];
+
+const SORTS = {
+  pop: (a, b) => a._rank - b._rank,                                        // 서버가 인지도(위키 언어판 수) 순으로 준다
+  new: (a, b) => (b.year ?? -1) - (a.year ?? -1) || a._rank - b._rank,
+  old: (a, b) => (a.year ?? 9999) - (b.year ?? 9999) || a._rank - b._rank,
+  title: (a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }),
+};
+
+function renderTagChips() {
+  const groups = [["style", "스타일"], ["region", "지역"]];
+  const active = railFilter.style || railFilter.region || railFilter.decade;
+  $("#tagChips").innerHTML = groups.map(([g, label]) => `<div class="tag-row"><span class="tag-group">${label}</span>
+      ${tagCatalog.filter((t) => t.group === g && t.count).map((t) => `<button type="button" class="tag-chip" data-group="${g}" data-tag="${esc(t.key)}"
+        aria-pressed="${railFilter[g] === t.key}">${esc(t.label)}<small>${nf(t.count)}</small></button>`).join("")}</div>`).join("") +
+    (active ? '<button type="button" class="tag-clear" id="tagClear">필터 해제</button>' : "");
+  $("#albumSort").value = railFilter.sort;
+  $("#albumDecade").value = railFilter.decade;
+}
+
+function setRailFilter(patch) {
+  Object.assign(railFilter, patch);
+  store.set("railFilter", railFilter);
+  renderTagChips();
+  renderAlbumList({ reset: true });
+}
+
 function renderAlbumList({ reset = false } = {}) {
   if (reset) albumLimit = ALBUM_PAGE;
   const q = $("#albumSearch").value.trim().toLowerCase();
-  const list = state.items.filter((it) => !q || `${it.title} ${it.title_ko ?? ""} ${it.artists.join(" ")}`.toLowerCase().includes(q));
+  const { decade, style, region, sort } = railFilter;
+  const list = state.items.filter((it) =>
+    (!q || `${it.title} ${it.title_ko ?? ""} ${it.artists.join(" ")}`.toLowerCase().includes(q))
+    && (!decade || (it.year && Math.floor(it.year / 10) * 10 === Number(decade)))
+    && (!style || it.tags?.includes(style))
+    && (!region || it.tags?.includes(region))).sort(SORTS[sort] || SORTS.pop);
+  const filtered = q || decade || style || region;
   // 선택한 앨범은 목록 범위 밖이어도 보이도록 앞에 둔다
   let shown = list.slice(0, albumLimit);
   const current = state.itemId && list.find((it) => it.id === state.itemId);
   if (current && !shown.includes(current)) shown = [current, ...shown];
   const rest = list.length - shown.length;
-  $("#albumCount").textContent = q ? `${list.length} / ${state.items.length}` : `${state.items.length.toLocaleString()}장`;
+  $("#albumCount").textContent = filtered ? `${list.length.toLocaleString()} / ${state.items.length.toLocaleString()}` : `${state.items.length.toLocaleString()}장`;
   $("#albumList").innerHTML = list.length
     ? shown.map((it) => `<li><button class="album-item" data-id="${esc(it.id)}" aria-current="${it.id === state.itemId}">
         ${sleeve(it, "sm")}<span class="meta"><span class="t">${esc(it.title)}</span><span class="a">${esc(it.artists.join(", "))} · ${esc(it.year ?? "")}</span></span>
@@ -371,7 +406,7 @@ function renderMessage(m, i) {
         <span>${esc(summaryLine(r))}</span><span class="sep"></span>
         ${r.cited.length ? `<button type="button" class="ghost-btn" data-open="${i}" data-tab="cited">${ICON.notes}근거 ${r.cited.length}건</button>` : ""}
         <button type="button" class="ghost-btn" data-open="${i}" data-tab="process">${ICON.tree}과정</button>
-      </div></div>`;
+      </div>${followupChips(m, i)}</div>`;
   }
   return `<div class="msg assistant" data-mode="${esc(m.mode)}"><div class="avatar"></div><div><div class="msg-meta">${mode.icon}${mode.label}</div>${body}</div></div>`;
 }
@@ -757,6 +792,7 @@ async function ask(question) {
     await drain();
     if (raf) cancelAnimationFrame(raf);
     msgs[index] = { role: "assistant", mode, result };
+    loadFollowups(msgs, index, text);
     state.active = index;
     state.notesTab = result.cited.length ? "cited" : "process";
   } catch (e) {
@@ -772,6 +808,36 @@ async function ask(question) {
     api(`/api/items/${encodeURIComponent(state.itemId)}`).then((d) => { state.detail = d; if (state.active == null) renderNotes(); }).catch(() => {});
     loadStatus();
   }
+}
+
+// ---------------------------------------------------------------- 이어서 물어보기 (답변 아래 질문 칩)
+async function loadFollowups(msgs, index, asked) {
+  const m = msgs[index];
+  const r = m.result;
+  try {
+    const data = await api("/api/followups", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        item_id: r.item_id, question: r.retrieval?.standalone || asked, answer: r.answer,
+        evidence_titles: r.cited.map((e) => (e.section ? `${e.title} > ${e.section}` : e.title)).slice(0, 12),
+      }),
+    });
+    m.followups = data.followups || [];
+  } catch { m.followups = []; }
+  saveChats();
+  if (chat() === msgs) {   // 그 사이 다른 앨범으로 옮기지 않았으면 그 답변만 다시 그린다
+    const node = $("#thread").children[index];
+    if (node) node.outerHTML = renderMessage(m, index);
+  }
+}
+
+function followupChips(m, i) {
+  const msgs = chat();
+  if (!m.followups?.length || i !== msgs.length - 1 || state.busy) return "";   // 가장 최근 답변에만
+  return `<div class="followups" aria-label="이어서 물어보기">
+    <span class="followups-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>이어서 물어보기</span>
+    ${m.followups.map((q) => `<button type="button" class="fchip" data-followup="${esc(q)}">${esc(q)}</button>`).join("")}
+  </div>`;
 }
 
 function hasAnswer() { return state.itemId != null && chat().some((m) => m.result?.answer); }
@@ -1094,6 +1160,13 @@ function initSettings() {
 function bind() {
   window.addEventListener("hashchange", route);
   $("#albumSearch").addEventListener("input", () => renderAlbumList({ reset: true }));
+  $("#albumSort").addEventListener("change", (e) => setRailFilter({ sort: e.target.value }));
+  $("#albumDecade").addEventListener("change", (e) => setRailFilter({ decade: e.target.value }));
+  $("#tagChips").addEventListener("click", (e) => {
+    if (e.target.closest("#tagClear")) { setRailFilter({ decade: "", style: "", region: "" }); return; }
+    const chip = e.target.closest(".tag-chip");
+    if (chip) setRailFilter({ [chip.dataset.group]: railFilter[chip.dataset.group] === chip.dataset.tag ? "" : chip.dataset.tag });
+  });
   $("#lineage").addEventListener("click", (e) => {
     if (e.target.closest("#lineageToggle")) {
       lineage.open = !lineage.open;
@@ -1125,6 +1198,12 @@ function bind() {
     if (e.target.id === "volRange") { const v = Number(e.target.value); audio.volume = v; audio.muted = v === 0; }
   });
   document.addEventListener("click", (e) => {
+    const fchip = e.target.closest(".fchip");
+    if (fchip) {   // 이어서 물어보기 칩 → 질의응답 모드로 바로 보낸다
+      if (state.mode !== "qa") { state.mode = "qa"; renderModes(); }
+      ask(fchip.dataset.followup);
+      return;
+    }
     const track = e.target.closest(".track");
     if (track && !e.target.closest("a")) { playFromDeck(Number(track.dataset.track)); return; }
     if (e.target.closest("#listen .turntable")) { togglePlay(); return; }   // 턴테이블을 눌러도 재생 · 정지
@@ -1189,6 +1268,9 @@ async function main() {
   renderDigExamples();
   await loadStatus();
   state.items = await api("/api/items").catch(() => []);
+  state.items.forEach((it, i) => { it._rank = i; });
+  tagCatalog = await api("/api/tags").catch(() => []);
+  renderTagChips();
   renderAlbumList();
   if (!location.hash && store.get("itemId", null)) location.hash = `#/album/${store.get("itemId")}`;
   else route();

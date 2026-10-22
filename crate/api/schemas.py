@@ -23,6 +23,17 @@ class AskRequest(BaseModel):
                                        description="같은 앨범의 이전 대화(오래된 순). 질문 속 지시어를 풀어 검색하는 데만 쓴다")
 
 
+class FollowupRequest(BaseModel):
+    item_id: str
+    question: str = Field(..., min_length=1, max_length=500, description="방금 한 질문 (이어지는 질문이면 풀어 쓴 질문)")
+    answer: str = Field(..., min_length=1, max_length=8000)
+    evidence_titles: list[str] = Field(default_factory=list, max_length=12, description="인용된 근거의 '문서 제목 > 섹션'")
+
+
+class FollowupResponse(BaseModel):
+    followups: list[str] = Field(..., description="답변 아래에 띄울 후속 질문 (최대 3개, 없으면 빈 목록)")
+
+
 class ExploreRequest(BaseModel):
     condition: str = Field(..., min_length=1, max_length=200, examples=["90년대 이스트코스트 붐뱁 앨범"])
 
@@ -59,6 +70,7 @@ class ItemSummary(BaseModel):
     genres: list[str]
     cover: str | None = Field(None, description="앨범 커버 250px (Cover Art Archive). 없으면 화면이 생성 슬리브로 대체")
     cover_large: str | None = Field(None, description="앨범 커버 500px")
+    tags: list[str] = Field(default_factory=list, description="크레이트 분류 (스타일 · 지역 키, /api/tags 참고)")
 
 
 class CollectedDoc(BaseModel):
@@ -195,3 +207,10 @@ class TopOriginalsResponse(BaseModel):
     albums_indexed: int
     albums_with_samples: int
     originals: list[TopOriginal]
+
+
+class TagInfo(BaseModel):
+    key: str
+    label: str
+    group: str = Field(..., description="style | region")
+    count: int

@@ -56,6 +56,16 @@ def main() -> None:
     check("미리듣기 URL · Apple 출처 표기", all(t["preview_url"].startswith("https://") for t in p["tracks"]) and "Apple" in p["attribution"])
     check("없는 앨범 미리듣기 404", c.get("/api/items/Q0/previews").status_code == 404)
 
+    print("\n[크레이트 분류 · 이어서 물어보기]")
+    r = c.get("/api/tags")
+    check("분류 목록 200 · 스키마", r.status_code == 200 and all(schemas.TagInfo(**t) for t in r.json()) and len(r.json()) == 12)
+    ill = next(x for x in c.get("/api/items?q=Illmatic").json() if x["id"] == "Q847541")
+    check("앨범 요약에 분류 키", {"east", "boombap"} <= set(ill["tags"]), str(ill["tags"]))
+    r = c.post("/api/followups", json={"item_id": "Q847541", "question": "제목의 뜻은?", "answer": "일매틱 아이스를 가리킨다 [근거 3]",
+                                       "evidence_titles": ["Illmatic > Recording"]})
+    check("이어서 물어보기 200 · 목록", r.status_code == 200 and isinstance(r.json()["followups"], list))
+    check("이어서 물어보기: 없는 앨범 404", c.post("/api/followups", json={"item_id": "Q0", "question": "x", "answer": "y"}).status_code == 404)
+
     print("\n[샘플 계보]")
     r = c.get("/api/items/Q847541/samples")
     body = r.json()

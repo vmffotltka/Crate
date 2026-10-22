@@ -9,6 +9,7 @@
   GET  /api/featured           오늘의 추천 앨범
   POST /api/ask                질의응답 · 청취 가이드 · 사실 판정 (한 번에 응답)
   POST /api/ask/stream         같은 기능, 진행 상태를 SSE 로 흘려보냄 (event: progress / result / error)
+  POST /api/followups          답변 아래 '이어서 물어보기' 질문 칩
   POST /api/explore            조건 기반 탐색 (F2011)
   POST /api/explore/stream     같은 기능의 SSE 판
   /docs                        스키마 문서 (자동)
@@ -87,7 +88,7 @@ def summary(item: dict) -> schemas.ItemSummary:
     return schemas.ItemSummary(
         id=item["id"], title=item["title"], title_ko=item.get("title_ko"), artists=item["artists"],
         year=item.get("year"), genres=(item.get("genres_ko") or item.get("genres") or [])[:5],
-        cover=domain.cover_url(item, 250), cover_large=domain.cover_url(item, 500),
+        cover=domain.cover_url(item, 250), cover_large=domain.cover_url(item, 500), tags=domain.item_tags(item),
     )
 
 
@@ -116,6 +117,12 @@ def items(q: str = Query("", max_length=100), limit: int = Query(5000, ge=1, le=
         if not key or key in " ".join([it["title"], it.get("title_ko") or "", *it["artists"], *it.get("artists_ko", [])]).lower()
     ]
     return [summary(it) for it in sorted(found, key=lambda it: -it["sitelinks"])[:limit]]
+
+
+@app.get("/api/tags", response_model=list[schemas.TagInfo])
+def tags():
+    """크레이트 분류 칩: 스타일(갱스터 · 트랩 …) · 지역(동부 · 서부 …)과 앨범 수."""
+    return domain.tag_catalog(domain.load_items())
 
 
 @app.get("/api/collection")
@@ -220,6 +227,16 @@ def ask(req: schemas.AskRequest):
         return run_ask(req)
     except Exception as exc:
         return error(500, svc.user_message(exc))
+
+
+@app.post("/api/followups", response_model=schemas.FollowupResponse, responses={404: ERRORS, 503: ERRORS})
+def followups(req: schemas.FollowupRequest):
+    """답변이 끝난 뒤 화면이 따로 부른다(답변 표시를 늦추지 않도록). 실패하면 빈 목록."""
+    if (resp := blocked()) is not None:
+        return resp
+    if req.item_id not in domain.items_by_id():
+        return error(404, "앨범을 찾을 수 없습니다.", "not_found")
+    return {"followups": svc.followups(req.item_id, req.question, req.answer, req.evidence_titles)}
 
 
 @app.post("/api/explore", response_model=schemas.ExploreResponse, responses={503: ERRORS, 500: ERRORS})

@@ -198,6 +198,15 @@ def main() -> None:
     top = samples.top_originals(3)
     check("가장 많이 샘플링된 원곡: 앨범 수 내림차순", [o["albums"] for o in top["originals"]] == sorted([o["albums"] for o in top["originals"]], reverse=True))
 
+    print("\n[추가] 크레이트 분류")
+    tags = domain.item_tags({"genres": ["East Coast hip-hop", "boom bap", "jazz rap"]})
+    check("장르 → 스타일 · 지역 분류", set(tags) == {"east", "boombap", "jazz"}, str(tags))
+    check("'hip-hop' 만 있는 앨범은 분류 없음", domain.item_tags({"genres": ["hip-hop"]}) == [])
+    cat = domain.tag_catalog(domain.load_items())
+    check("분류 목록: 스타일이 먼저, 묶음 안은 앨범 수 순",
+          [c["group"] for c in cat] == sorted([c["group"] for c in cat], key=lambda g: g != "style")
+          and all(a["count"] >= b["count"] for a, b in zip(cat, cat[1:]) if a["group"] == b["group"]))
+
     print("\n[그래프 구조]")
     g = graph.build_graph().get_graph()
     print(g.draw_mermaid())

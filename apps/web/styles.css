@@ -807,3 +807,44 @@ svg.tt-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
   .top-samples li { grid-template-columns: 22px 1fr 44px; }
   .top-samples .ts-bar, .top-samples .lin-shared { display: none; }
 }
+
+/* 이어서 물어보기 칩 (가장 최근 답변 아래) */
+.followups { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.followups-label { display: inline-flex; align-items: center; gap: 6px; margin-right: 2px; font-size: 12.5px; font-weight: 600; line-height: 1; color: var(--accent-hi); }   /* 한글은 본문 글꼴로 (고정폭 글꼴은 한글이 어색함) */
+.followups-label svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fchip { padding: 8px 13px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--accent-soft); color: var(--text);
+  font: inherit; font-size: 13px; line-height: 1.35; text-align: left; cursor: pointer; transition: background .15s, border-color .15s, transform .15s; animation: rise 0.3s ease both; }
+.fchip:hover, .fchip:focus-visible { border-color: var(--accent-hi); background: color-mix(in srgb, var(--accent) 22%, transparent); transform: translateY(-1px); }
+.fchip:nth-of-type(2) { animation-delay: .06s; } .fchip:nth-of-type(3) { animation-delay: .12s; }
+
+/* 크레이트 필터: 정렬 · 연대 · 스타일 · 지역 */
+.rail-tools { margin: 0 14px 8px; display: grid; gap: 8px; }
+.rail-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rail-selects select {
+  height: 34px; padding: 0 28px 0 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer;
+  appearance: none; background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a29e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 14px;
+}
+.rail-selects select:focus-visible { border-color: var(--accent-line); outline: none; }
+.tag-rows { display: grid; gap: 6px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }   /* 칩을 모두 보이게 줄바꿈 */
+.tag-row::-webkit-scrollbar { display: none; }
+.tag-group { flex: 0 0 100%; margin: 2px 0 0; font: 500 10.5px/1 var(--font-mono); color: var(--muted); letter-spacing: 0.04em; }
+.tag-chip { flex: none; display: inline-flex; align-items: baseline; gap: 4px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px;
+  background: transparent; color: var(--text-2, var(--text)); font: inherit; font-size: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+.tag-chip small { font: 500 10px/1 var(--font-mono); color: var(--muted); }
+.tag-chip:hover { border-color: var(--accent-line); }
+.tag-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.tag-chip[aria-pressed="true"] small { color: var(--accent-hi); }
+.tag-clear { justify-self: start; padding: 2px 0; border: 0; background: none; color: var(--accent-hi); font: inherit; font-size: 12px; cursor: pointer; }
+.tag-clear:hover { text-decoration: underline; }
+
+/* 넓은 화면: 가운데 칼럼과 양옆 패널을 화면 폭에 맞춰 넓혀 빈 여백을 줄인다 */
+@media (min-width: 1600px) {
+  :root { --rail-w: 320px; --notes-w: 420px; }
+  .view { max-width: 1040px; }
+}
+@media (min-width: 2000px) {
+  :root { --rail-w: 350px; --notes-w: 480px; }
+  .view { max-width: 1360px; padding-left: 40px; padding-right: 40px; }
+  #exploreView, #collectionView, body.view-landing #archiveView { max-width: 1400px; }
+}

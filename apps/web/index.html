@@ -61,6 +61,18 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
         <input id="albumSearch" type="search" placeholder="제목 · 아티스트 검색" autocomplete="off" aria-label="앨범 검색">
       </label>
+      <div class="rail-tools">
+        <div class="rail-selects">
+          <select id="albumSort" aria-label="정렬">
+            <option value="pop">인기순</option><option value="new">최신순</option><option value="old">오래된순</option><option value="title">제목순</option>
+          </select>
+          <select id="albumDecade" aria-label="연대">
+            <option value="">전체 연대</option><option value="2020">2020년대</option><option value="2010">2010년대</option>
+            <option value="2000">2000년대</option><option value="1990">1990년대</option><option value="1980">1980년대</option>
+          </select>
+        </div>
+        <div class="tag-rows" id="tagChips" aria-label="스타일 · 지역 분류"></div>
+      </div>
       <ul class="album-list" id="albumList" role="list"></ul>
     </aside>
 

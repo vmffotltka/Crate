@@ -124,6 +124,33 @@ def ask(item_id: str, question: str, mode: str = "qa", progress: Progress | None
     }
 
 
+# ------------------------------------------------------------------ 이어서 물어보기
+def followups(item_id: str, question: str, answer: str, evidence_titles: list[str], limit: int = 3) -> list[str]:
+    """답변 아래에 띄울 후속 질문. 답변 · 근거 제목에 나온 대상만 다룬다. 실패하면 빈 목록(화면은 칩 없이 둔다)."""
+    item = domain.items_by_id().get(item_id)
+    if not item or not answer.strip():
+        return []
+    messages = [
+        SystemMessage(prompts.FOLLOWUP_SYSTEM),
+        HumanMessage(prompts.FOLLOWUP_USER.format(
+            item_title=domain.display_name(item), question=question.strip()[:300],
+            answer=pipeline.CITE_MARK.sub("", answer)[:1800],
+            evidence="\n".join(f"- {t}" for t in evidence_titles[:10]) or "(없음)",
+        )),
+    ]
+    try:
+        raw = llm.parse_json(llm.chat_model("query").invoke(messages).content)
+    except Exception:  # 후속 질문은 부가 기능이라 실패해도 답변에는 영향이 없게 한다
+        log.exception("후속 질문 생성 실패")
+        return []
+    out = []
+    for q in raw if isinstance(raw, list) else []:
+        q = str(q).strip()
+        if 4 <= len(q) <= 80 and q != question.strip() and q not in out:
+            out.append(q)
+    return out[:limit]
+
+
 # ------------------------------------------------------------------ 조건 탐색
 def parse_condition(condition: str) -> dict:
     """자연어 조건 → {year_from, year_to, genres, artists, producers, labels}. 실패하면 빈 dict."""
