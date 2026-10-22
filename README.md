@@ -11,6 +11,27 @@
 | Streamlit | http://localhost:8501 | 필수 UI. 같은 서비스 계층을 사용 |
 | API 문서 | http://localhost:8600/docs | FastAPI 자동 문서 (요청 · 응답 스키마) |
 
+### 실행 화면
+
+| | |
+|---|---|
+| <img src="docs/screenshots/01_home.png" width="420" alt="첫 화면 — 크레이트 · 대화 목록 · 모드 소개"> | <img src="docs/screenshots/41_crate.png" width="420" alt="오늘의 크레이트 — 판에 마우스를 올리면 꺼내짐"> |
+| 첫 화면 — 크레이트 · 대화 목록 · 모드 소개 | 오늘의 크레이트 — 판에 마우스를 올리면 꺼내짐 |
+| <img src="docs/screenshots/04_qa_answer.png" width="420" alt="질의응답 — `[근거 N]` 번호 · 라이너 노트에 인용 근거"> | <img src="docs/screenshots/05_cite_hover.png" width="420" alt="근거 번호에 마우스를 올리면 원문 미리보기"> |
+| 질의응답 — `[근거 N]` 번호 · 라이너 노트에 인용 근거 | 근거 번호에 마우스를 올리면 원문 미리보기 |
+| <img src="docs/screenshots/10_guide.png" width="420" alt="청취 가이드 (도메인 특화 F2010)"> | <img src="docs/screenshots/11_factcheck.png" width="420" alt="사실 판정 (도메인 특화 F2010)"> |
+| 청취 가이드 (도메인 특화 F2010) | 사실 판정 (도메인 특화 F2010) |
+| <img src="docs/screenshots/12_explore.png" width="420" alt="디깅 — 자연어 조건 탐색 (F2011)"> | <img src="docs/screenshots/25_lineage.png" width="420" alt="샘플 계보 — 수록곡 → 원곡 → 같은 원곡을 쓴 앨범"> |
+| 디깅 — 자연어 조건 탐색 (F2011) | 샘플 계보 — 수록곡 → 원곡 → 같은 원곡을 쓴 앨범 |
+| <img src="docs/screenshots/29_compare_answer.png" width="420" alt="두 앨범 비교 — 항목별 비교표"> | <img src="docs/screenshots/36_verify.png" width="420" alt="근거 검증 — 문장마다 인용 근거와 대조"> |
+| 두 앨범 비교 — 항목별 비교표 | 근거 검증 — 문장마다 인용 근거와 대조 |
+| <img src="docs/screenshots/32_person_answer.png" width="420" alt="아티스트 페이지 — 인물에 대한 질문"> | <img src="docs/screenshots/14_collection.png" width="420" alt="컬렉션 현황 — 색인 · 출처 구성 · 수집 작업"> |
+| 아티스트 페이지 — 인물에 대한 질문 | 컬렉션 현황 — 색인 · 출처 구성 · 수집 작업 |
+| <img src="docs/screenshots/22_streamlit_answer.png" width="420" alt="Streamlit 화면 (필수 UI)"> | <img src="docs/screenshots/39_mobile_answer.png" width="420" alt="휴대폰 화면"> |
+| Streamlit 화면 (필수 UI) | 휴대폰 화면 |
+
+더 많은 화면(진행 상태 · 키 없음 · 색인 없음 안내 등)은 [`docs/screenshots/`](docs/screenshots/)와 [검증 결과](docs/03_검증_결과.md)에 있습니다.
+
 ---
 
 ## 1. 실행 방법
