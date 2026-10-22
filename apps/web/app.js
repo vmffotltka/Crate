@@ -378,16 +378,20 @@ async function openAlbum(id) {
   $("#listen").hidden = false;
   state.itemId = id;
   state.active = null;
-  store.set("itemId", id);
   renderAlbumList();
   $("#landing").hidden = true;
   $("#albumView").hidden = false;
   try {
     state.detail = await api(`/api/items/${encodeURIComponent(id)}`);
-  } catch (e) {
+  } catch (e) {   // 없는 앨범: 이전 앨범의 화면 · 대화가 남지 않게 대화 영역을 숨기고 돌아갈 곳만 보인다
+    if (state.itemId !== id) return;
+    state.detail = null;
+    $("#crumbs").innerHTML = `<a class="back-btn" href="#/"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>홈</a>`;
     $("#albumHero").innerHTML = `<div class="error-box">${esc(e.message)}</div>`;
+    $("#albumView").classList.add("missing");
     return;
   }
+  store.set("itemId", id);   // 실제로 있는 앨범만 '마지막으로 본 앨범'으로 기억한다
   const lastAnswer = chat().map((m, i) => (m.result ? i : -1)).filter((i) => i >= 0).pop();
   state.active = lastAnswer ?? null;
   renderHero();
