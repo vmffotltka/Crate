@@ -30,6 +30,7 @@
     <nav class="tabs" aria-label="화면">
       <a href="#/" data-view="archive" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>홈</a>
       <a href="#/explore" data-view="explore" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>디깅</a>
+      <a href="#/people" data-view="people" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>아티스트</a>
       <a href="#/collection" data-view="collection" class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M10 19V5M15 19v-6M20 19V8"/></svg>컬렉션</a>
     </nav>
     <div class="topbar-end">
@@ -99,6 +100,7 @@
           <p class="mode-desc" id="modeDesc"></p>
           <div class="thread" id="thread" aria-live="polite"></div>
           <div class="suggestions" id="suggestions"></div>
+          <div class="compare-pick" id="comparePick" hidden></div>
           <form class="composer" id="composer">
             <textarea id="prompt" rows="1" maxlength="500" aria-label="질문"></textarea>
             <button class="send" type="submit" aria-label="보내기">
@@ -125,6 +127,15 @@
         <div id="digStatus" class="dig-status" aria-live="polite"></div>
         <div id="digResults"></div>
       </section>
+
+      <!-- 아티스트 · 프로듀서 -->
+      <section id="peopleView" class="view" hidden>
+        <div id="peopleList"></div>
+        <div id="personPage" hidden></div>
+      </section>
+
+      <!-- 샘플 원곡 -->
+      <section id="sampleView" class="view" hidden></section>
 
       <!-- 컬렉션 현황 -->
       <section id="collectionView" class="view" hidden>

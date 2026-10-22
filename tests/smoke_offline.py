@@ -198,6 +198,29 @@ def main() -> None:
     top = samples.top_originals(3)
     check("가장 많이 샘플링된 원곡: 앨범 수 내림차순", [o["albums"] for o in top["originals"]] == sorted([o["albums"] for o in top["originals"]], reverse=True))
 
+    print("\n[추가] 캐시로 복원 (빠른 실행)")
+    from crate.collect import reindex
+    full = store.count("docs")
+    s1 = reindex.rebuild(workers=2, progress=lambda _m: None, skip_existing=True)
+    check("이어서 복원: 이미 다 있으면 새로 색인하지 않음", s1["docs"] == 0 and s1["kept"] > 0 and store.count("docs") == full,
+          f"kept {s1['kept']} · docs {s1['docs']}")
+    # 컬렉션을 통째로 지우면(로컬 폴더 모드) 다른 컬렉션의 색인 파일이 어긋날 수 있어, 청크만 모두 지운다
+    store.delete_where("docs", {"chunk_index": {"$gte": 0}})
+    check("복원 전 문서 청크 0", store.count("docs") == 0, str(store.count("docs")))
+    s2 = reindex.rebuild(workers=2, progress=lambda _m: None)
+    # 앞의 청크 크기 실험(500자)으로 색인된 문서는 현재 설정(1,000자)으로 다시 잘리므로 청크 수가 원래보다 적을 수 있다
+    check("빈 DB 를 캐시로 다시 채움 (묶음 색인)",
+          s2["failed"] == 0 and s2["skipped"] == 0 and s2["docs"] > 0 and store.count("docs") == s2["chunks_after"],
+          f"문서 {s2['docs']} · 청크 {store.count('docs')} (복원 전 {full})")
+
+    print("\n[추가] 근거 검증 문장 나누기")
+    from crate.service import rag_service as svc
+    claims = svc.answer_claims("DJ 프리미어는 Eric B. & Rakim 의 곡을 썼습니다.[근거 2][근거 3] 루프는 Mind Rain 에서 왔습니다. [근거 4]\n"
+                               "| 발매 | 1994년 Columbia [근거 1] | 1994년 Bad Boy [근거 2] |\n근거 없는 문장입니다.")
+    check("근거 번호가 붙은 문장만 · 약어(B.)에서 안 자름 · 띄어 쓴 근거도 같은 문장",
+          [c["cited"] for c in claims] == [[2, 3], [4], [1], [2]] and claims[0]["text"].startswith("DJ 프리미어는 Eric B. & Rakim"),
+          str([(c["text"][:20], c["cited"]) for c in claims]))
+
     print("\n[추가] 크레이트 분류")
     tags = domain.item_tags({"genres": ["East Coast hip-hop", "boom bap", "jazz rap"]})
     check("장르 → 스타일 · 지역 분류", set(tags) == {"east", "boombap", "jazz"}, str(tags))

@@ -107,7 +107,15 @@ def run_with_fakes() -> None:
     at.chat_input[0].set_value("이 앨범의 프로듀서는 누구야?").run()
     check("재질문 시 재수집 없음 표시", any("이미 수집된 문서" in s.label for s in at.status), str([s.label for s in at.status]))
 
-    mode = next(w for w in at.button_group if "fact" in str(w.options) or len(w.options) == 3)
+    mode = next(w for w in at.button_group if w.key == "mode")
+    mode.set_value("compare").run()
+    rtd = next(it for it in domain.load_items() if it["title"] == "Ready to Die")
+    check("비교: 앨범을 고르기 전에는 입력 비활성화", at.chat_input[0].disabled and not at.exception, str(at.exception))
+    at.selectbox(key=f"cmp_{illmatic['id']}").set_value(rtd["id"]).run()
+    at.chat_input[0].set_value("프로듀싱 위주로").run()
+    check("비교: 질문 · 비교 대상 표시 · 예외 없음",
+          not at.exception and any("Ready to Die" in c.value and "비교" in c.value for c in at.caption), str(at.exception))
+    mode = next(w for w in at.button_group if w.key == "mode")
     mode.set_value("factcheck").run()
     at.chat_input[0].set_value("일매틱은 그래미 최우수 랩 앨범상을 받았다").run()
     check("사실 판정 예외 없음", not at.exception, str(at.exception))
@@ -144,6 +152,13 @@ def run_with_fakes() -> None:
     at.switch_page("app_pages/collection.py").run()
     check("컬렉션 현황 예외 없음", not at.exception, str(at.exception))
     check("지표 표시", len(at.metric) == 5, str([m.label for m in at.metric]))
+
+    at.switch_page("app_pages/people.py").run()
+    check("아티스트 페이지 예외 없음", not at.exception, str(at.exception))
+    at.selectbox(key="person_pick").set_value("Q194220").run()   # Nas
+    check("인물 선택 → 디스코그래피 · 지표", not at.exception and any(m.label == "크레이트 속 앨범" for m in at.metric), str(at.exception))
+    at.switch_page("app_pages/samples.py").run()
+    check("샘플 원곡 페이지 예외 없음", not at.exception, str(at.exception))
 
 
 if __name__ == "__main__":

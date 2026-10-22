@@ -42,7 +42,7 @@ def main() -> None:
     check("앨범 검색", r.status_code == 200 and r.json()[0]["title"] == "Illmatic", str([x["title"] for x in r.json()]))
     r = c.get("/api/items/Q847541")
     d = r.json()
-    check("앨범 상세 · 예시 질문 3모드", r.status_code == 200 and set(d["suggestions"]) == {"qa", "guide", "factcheck"})
+    check("앨범 상세 · 예시 질문 4모드", r.status_code == 200 and set(d["suggestions"]) == {"qa", "guide", "factcheck", "compare"})
     r = c.get("/api/items/Q0")
     check("없는 앨범 404 · 안내 문구", r.status_code == 404 and r.json()["kind"] == "not_found")
     check("featured 6건", len(c.get("/api/featured").json()) == 6)
@@ -66,6 +66,26 @@ def main() -> None:
     check("이어서 물어보기 200 · 목록", r.status_code == 200 and isinstance(r.json()["followups"], list))
     check("이어서 물어보기: 없는 앨범 404", c.post("/api/followups", json={"item_id": "Q0", "question": "x", "answer": "y"}).status_code == 404)
 
+    r = c.post("/api/verify", json={"answer": "DJ 프리미어가 만들었습니다.[근거 1]", "evidence": [{"n": 1, "title": "x", "content": "DJ Premier produced it."}]})
+    check("근거 검증 200 · 스키마", r.status_code == 200 and schemas.VerifyResponse(**r.json()) is not None)
+
+    print("\n[아티스트 · 샘플 원곡]")
+    r = c.get("/api/people?limit=5")
+    check("인물 목록 200 · 스키마", r.status_code == 200 and len([schemas.PersonSummary(**x) for x in r.json()]) == 5)
+    r = c.get("/api/people/Q194220")
+    body = r.json()
+    check("인물 페이지 200 · 디스코그래피 발매 순", r.status_code == 200 and schemas.PersonProfile(**body)
+          and [a["year"] or 9999 for a in body["as_artist"]] == sorted(a["year"] or 9999 for a in body["as_artist"]), body.get("name"))
+    check("없는 인물 404", c.get("/api/people/Q0").status_code == 404)
+    r = c.post("/api/ask", json={"item_id": "E:Q194220", "mode": "person", "question": "커리어는?"})
+    check("인물 질문 200 · 인물 문서 근거", r.status_code == 200 and r.json()["mode"] == "person", str(r.status_code))
+    key = c.get("/api/samples/top?limit=1").json()["originals"][0]["key"]
+    r = c.get("/api/samples/original", params={"key": key})
+    check("샘플 원곡 페이지 200 · 쓴 곡 목록", r.status_code == 200 and schemas.SampleOriginalPage(**r.json()).uses)
+    check("없는 원곡 404", c.get("/api/samples/original", params={"key": "x – y"}).status_code == 404)
+    r = c.post("/api/ask", json={"item_id": key, "mode": "sample", "question": ""})
+    check("샘플 질문 200 (빈 질문 → 기본 질문)", r.status_code == 200 and r.json()["mode"] == "sample", str(r.status_code))
+
     print("\n[샘플 계보]")
     r = c.get("/api/items/Q847541/samples")
     body = r.json()
@@ -81,6 +101,15 @@ def main() -> None:
     check("빈 질문 422", r.status_code == 422)
     r = c.post("/api/ask", json={"item_id": "Q847541", "question": "x", "mode": "rap"})
     check("잘못된 모드 422", r.status_code == 422)
+    r = c.post("/api/ask", json={"item_id": "Q847541", "question": "", "mode": "compare"})
+    check("비교: 두 번째 앨범 없으면 422 · 안내", r.status_code == 422 and "비교할 다른 앨범" in r.json()["error"])
+    r = c.post("/api/ask", json={"item_id": "Q847541", "question": "", "mode": "compare", "compare_with": "Q847541"})
+    check("비교: 같은 앨범끼리는 422", r.status_code == 422)
+    r = c.post("/api/ask", json={"item_id": "Q847541", "question": "", "mode": "compare", "compare_with": "Q529999"})
+    body = r.json()
+    metas = [e["chunk_id"] for e in body.get("evidence", []) if e["source_type"] == "meta"]
+    check("비교: 빈 질문 허용 · 두 앨범 메타데이터가 근거 1 · 2번",
+          r.status_code == 200 and metas[:2] == ["Q847541", "Q529999"] and body["retrieval"]["compare_with"] == "Q529999", str(metas))
     too_long = [{"role": "user", "text": "질문"}] * 13
     r = c.post("/api/ask", json={"item_id": "Q847541", "question": "그 사람은?", "mode": "qa", "history": too_long})
     check("이전 대화 13개 이상 422", r.status_code == 422)

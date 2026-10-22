@@ -6,10 +6,12 @@
   GET  /api/items/{id}         앨범 상세 + 수집 문서 + 예시 질문
   GET  /api/items/{id}/samples 샘플 계보 (수록곡 → 원곡 → 같은 원곡을 쓴 다른 앨범)
   GET  /api/samples/top        크레이트에서 가장 많이 샘플링된 원곡
+  GET  /api/people             아티스트 · 프로듀서 목록     GET /api/people/{id}  인물 페이지 (질문은 /api/ask mode=person)
   GET  /api/featured           오늘의 추천 앨범
   POST /api/ask                질의응답 · 청취 가이드 · 사실 판정 (한 번에 응답)
   POST /api/ask/stream         같은 기능, 진행 상태를 SSE 로 흘려보냄 (event: progress / result / error)
   POST /api/followups          답변 아래 '이어서 물어보기' 질문 칩
+  POST /api/verify             근거 검증: 답변 문장마다 인용 근거가 뒷받침하는지
   POST /api/explore            조건 기반 탐색 (F2011)
   POST /api/explore/stream     같은 기능의 SSE 판
   /docs                        스키마 문서 (자동)
@@ -37,7 +39,7 @@ from crate.core.config import ROOT
 from crate.data_prep import domain
 from crate.data_prep.previews import PreviewSource
 from crate.service import rag_service as svc
-from crate.service import samples
+from crate.service import people, samples
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("hiphoplab.api")
@@ -119,6 +121,24 @@ def items(q: str = Query("", max_length=100), limit: int = Query(5000, ge=1, le=
     return [summary(it) for it in sorted(found, key=lambda it: -it["sitelinks"])[:limit]]
 
 
+@app.get("/api/people", response_model=list[schemas.PersonSummary])
+def people_list(q: str = Query("", max_length=100), limit: int = Query(60, ge=1, le=1000)):
+    """아티스트 · 프로듀서 목록 (참여 앨범 수 순)."""
+    by_id = domain.items_by_id()
+    return [{**r, "cover": domain.cover_url(by_id[r["cover_item"]], 250)} for r in people.people(q, limit)]
+
+
+@app.get("/api/people/{person_id}", response_model=schemas.PersonProfile, responses={404: ERRORS})
+def person_detail(person_id: str):
+    """인물 1명: 디스코그래피(연도 순) · 프로듀서 참여작 · 자주 함께한 사람 · 인물 위키 문서 · 예시 질문."""
+    prof = people.profile(person_id.removeprefix(domain.ENTITY_PREFIX))
+    if prof is None:
+        return error(404, "인물을 찾을 수 없습니다.", "not_found")
+    by_id = domain.items_by_id()
+    return {**prof, "as_artist": [summary(by_id[i]) for i in prof["as_artist"]],
+            "as_producer": [summary(by_id[i]) for i in prof["as_producer"]]}
+
+
 @app.get("/api/tags", response_model=list[schemas.TagInfo])
 def tags():
     """크레이트 분류 칩: 스타일(갱스터 · 트랩 …) · 지역(동부 · 서부 …)과 앨범 수."""
@@ -151,6 +171,7 @@ def item_detail(item_id: str):
         "album_type": item.get("album_type", "album"),
         "labels": item.get("labels", []),
         "producers": item.get("producers", []),
+        "artist_ids": item.get("artist_ids") or [], "producer_ids": item.get("producer_ids") or [],
         "urls": item["urls"],
         "collected": [
             {"doc_id": d["doc_id"], "title": d["title"], "url": d["url"], "lang": d.get("lang", ""),
@@ -176,6 +197,17 @@ def item_samples(item_id: str):
         for s in t["samples"]:
             s["shared"] = [{"item": summary(by_id[u["item_id"]]), "track": u["track"]} for u in s["shared"] if u["item_id"] in by_id]
     return {**data, "available": True}
+
+
+@app.get("/api/samples/original", response_model=schemas.SampleOriginalPage, responses={404: ERRORS})
+def sample_original(key: str = Query(..., max_length=300)):
+    """샘플 원곡 1곡: 크레이트에서 그 원곡을 쓴 곡 전체 (발매 연도 순). 질문은 /api/ask mode=sample, item_id=key."""
+    o = samples.original(key)
+    if o is None:
+        return error(404, "샘플 원곡을 찾을 수 없습니다.", "not_found")
+    by_id = domain.items_by_id()
+    return {**o, "uses": [{"item": summary(by_id[u["item_id"]]), "track": u["track"], "producers": u["producers"], "year": u["year"]}
+                          for u in o["uses"] if u["item_id"] in by_id]}
 
 
 @app.get("/api/samples/top", response_model=schemas.TopOriginalsResponse)
@@ -205,12 +237,28 @@ def previews(item_id: str):
 Emit = Callable[[str, dict], None]
 
 
+def invalid_ask(req: schemas.AskRequest) -> JSONResponse | None:
+    by_id = domain.items_by_id()
+    if req.mode == "person":
+        if req.item_id.removeprefix(domain.ENTITY_PREFIX) not in domain.people_index():
+            return error(404, "인물을 찾을 수 없습니다.", "not_found")
+        return None
+    if req.mode == "sample":
+        return None if samples.original(req.item_id) else error(404, "샘플 원곡을 찾을 수 없습니다.", "not_found")
+    if req.item_id not in by_id:
+        return error(404, "앨범을 찾을 수 없습니다.", "not_found")
+    if req.mode == "compare" and (req.compare_with not in by_id or req.compare_with == req.item_id):
+        return error(422, "비교할 다른 앨범을 골라 주세요.", "bad_request")
+    return None
+
+
 def run_ask(req: schemas.AskRequest, emit: Emit | None = None) -> dict:
     history = [t.model_dump() for t in req.history]
+    extra = {"history": history, "compare_with": req.compare_with}
     if emit is None:
-        return svc.ask(req.item_id, req.question, req.mode, top_k=req.top_k, search_type=req.search_type, history=history)
+        return svc.ask(req.item_id, req.question, req.mode, top_k=req.top_k, search_type=req.search_type, **extra)
     return svc.ask(
-        req.item_id, req.question, req.mode, top_k=req.top_k, search_type=req.search_type, history=history,
+        req.item_id, req.question, req.mode, top_k=req.top_k, search_type=req.search_type, **extra,
         progress=lambda m: emit("progress", {"message": m}),
         on_evidence=lambda ev: emit("evidence", {"evidence": ev}),   # 답변보다 먼저: 스트리밍 중에도 근거 호버 가능
         on_token=lambda t: emit("token", {"text": t}),               # 답변을 생성되는 대로
@@ -221,8 +269,8 @@ def run_ask(req: schemas.AskRequest, emit: Emit | None = None) -> dict:
 def ask(req: schemas.AskRequest):
     if (resp := blocked()) is not None:
         return resp
-    if req.item_id not in domain.items_by_id():
-        return error(404, "앨범을 찾을 수 없습니다.", "not_found")
+    if (resp := invalid_ask(req)) is not None:
+        return resp
     try:
         return run_ask(req)
     except Exception as exc:
@@ -237,6 +285,14 @@ def followups(req: schemas.FollowupRequest):
     if req.item_id not in domain.items_by_id():
         return error(404, "앨범을 찾을 수 없습니다.", "not_found")
     return {"followups": svc.followups(req.item_id, req.question, req.answer, req.evidence_titles)}
+
+
+@app.post("/api/verify", response_model=schemas.VerifyResponse, responses={503: ERRORS})
+def verify(req: schemas.VerifyRequest):
+    """근거 검증: 답변 문장마다 인용 근거가 실제로 뒷받침하는지 판정한다. 답변이 끝난 뒤 화면이 따로 부른다."""
+    if (resp := blocked()) is not None:
+        return resp
+    return svc.verify_answer(req.answer, [e.model_dump() for e in req.evidence])
 
 
 @app.post("/api/explore", response_model=schemas.ExploreResponse, responses={503: ERRORS, 500: ERRORS})
@@ -285,8 +341,8 @@ def stream(work: Callable[[Emit], dict]) -> StreamingResponse:
 def ask_stream(req: schemas.AskRequest):
     if (resp := blocked()) is not None:
         return resp
-    if req.item_id not in domain.items_by_id():
-        return error(404, "앨범을 찾을 수 없습니다.", "not_found")
+    if (resp := invalid_ask(req)) is not None:
+        return resp
     return stream(lambda emit: schemas.AskResponse(**run_ask(req, emit)).model_dump())
 
 

@@ -114,3 +114,21 @@ def top_originals(limit: int = 15) -> dict:
             for key, uses in ranked[:limit]
         ],
     }
+
+
+def original(key: str) -> dict | None:
+    """샘플 원곡 1곡: 크레이트에서 그 원곡을 쓴 곡 전체 (발매 연도 순, 곡의 프로듀서 포함)."""
+    idx = index()
+    uses = idx.users.get(key)
+    if not uses:
+        return None
+    by_id = domain.items_by_id()
+    rows = []
+    for u in uses:
+        album = idx.albums.get(u["item_id"], {})
+        track = next((t for t in album.get("tracks", []) if t["title"] == u["track"]), None)
+        rows.append({**u, "producers": (track or {}).get("credits", {}).get("프로듀서", []),
+                     "year": by_id.get(u["item_id"], {}).get("year")})
+    rows.sort(key=lambda r: (r["year"] or 9999, r["track"]))
+    return {**idx.names[key], "key": key, "albums": len({r["item_id"] for r in rows}), "uses": rows,
+            "years": [rows[0]["year"], rows[-1]["year"]] if rows[0]["year"] else None}

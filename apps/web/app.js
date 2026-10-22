@@ -20,6 +20,7 @@ const ICON = {
   headphones: '<svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="6" rx="2"/><rect x="16" y="14" width="5" height="6" rx="2"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg>',
   fact: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>',
+  compare: '<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg>',
   user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>',
   arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   ext: '<svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"/></svg>',
@@ -33,6 +34,7 @@ const MODES = {
   qa: { label: "질의응답", icon: ICON.chat, desc: "앨범에 대해 묻고, 수집한 문서를 근거로 답을 받습니다.", ph: (t) => `${t}에 대해 무엇이든 물어보세요` },
   guide: { label: "청취 가이드", icon: ICON.headphones, desc: "처음 듣는 사람을 위한 배경 · 사운드 · 감상 포인트를 근거와 함께 정리합니다.", ph: () => "원하는 가이드 방향을 적어 주세요 (예: 샘플 위주로)" },
   factcheck: { label: "사실 판정", icon: ICON.fact, desc: "소문이나 기록이 사실인지 문서 근거로 판정합니다.", ph: () => "판정할 주장을 적어 주세요" },
+  compare: { label: "앨범 비교", icon: ICON.compare, desc: "다른 앨범과 나란히 놓고 프로듀서 · 샘플 · 주제 · 평가를 근거로 비교합니다.", ph: () => "비교할 관점을 적어 주세요 (비워 두면 전반 비교)" },
 };
 const SOURCE = { meta: "앨범 메타데이터", wikipedia: "위키백과", musicbrainz: "MusicBrainz" };
 const VERDICT = { "사실": "v-true", "거짓": "v-false", "일부 사실": "v-partial", "확인 불가": "v-unknown" };
@@ -94,6 +96,7 @@ const state = {
   items: [],
   status: null,
   itemId: null,
+  compareWith: null,   // 앨범 비교 모드에서 고른 두 번째 앨범
   detail: null,
   mode: "qa",
   chats: store.get("chats", {}),        // { 앨범ID: [메시지] } — 앨범별로 대화를 나눠 보관 (F2009)
@@ -351,7 +354,7 @@ function renderHero(spinning = false) {
     <div class="info">
       <p class="eyebrow">${esc(d.album_type)} · ${esc(d.year ?? "")}</p>
       <h1>${esc(d.title)}</h1>
-      <div class="sub"><b>${esc(d.artists.join(", "))}</b>${d.labels.length ? ` · ${esc(d.labels[0])}` : ""}${d.producers.length ? ` · 프로듀서 ${esc(d.producers.slice(0, 4).join(", "))}${d.producers.length > 4 ? " 외" : ""}` : ""}</div>
+      <div class="sub"><b>${personLinks(d.artists, d.artist_ids)}</b>${d.labels.length ? ` · ${esc(d.labels[0])}` : ""}${d.producers.length ? ` · 프로듀서 ${personLinks(d.producers.slice(0, 4), d.producer_ids)}${d.producers.length > 4 ? " 외" : ""}` : ""}</div>
       <div class="chips">${d.genres.map((g) => `<span class="chip">${esc(g)}</span>`).join("")}</div>
       <div class="links">${links}</div>
     </div>`;
@@ -364,7 +367,40 @@ function renderModes() {
   $("#albumView").dataset.mode = state.mode;   // 입력창 · 선택된 탭이 모드 색을 따른다
   syncComposer();   // 입력창 안내(첫 질문 / 이어서 묻기)
   renderSuggestions();
+  renderComparePick();
 }
+
+// ---------------------------------------------------------------- 앨범 비교: 비교할 앨범 고르기
+let compareOptions = null;   // "제목 — 아티스트 (연도)" → 앨범 ID (처음 열 때 한 번 만든다)
+
+function compareLabel(it) { return `${it.title} — ${it.artists.join(", ")}${it.year ? ` (${it.year})` : ""}`; }
+
+function renderComparePick() {
+  const el = $("#comparePick");
+  if (state.mode !== "compare" || !state.detail) { el.hidden = true; return; }
+  if (state.compareWith === state.itemId) state.compareWith = null;
+  const chosen = state.items.find((it) => it.id === state.compareWith);
+  if (chosen) {
+    el.innerHTML = `<span class="cp-label">${ICON.compare}비교할 앨범</span>
+      <div class="cp-chosen">${sleeve(chosen, "sm")}<div><b>${esc(chosen.title)}</b><small>${esc(chosen.artists.join(", "))} · ${esc(chosen.year ?? "")}</small></div>
+      <button type="button" class="ghost-btn" id="compareClear">바꾸기</button></div>`;
+  } else {
+    if (!compareOptions) compareOptions = new Map(state.items.map((it) => [compareLabel(it), it.id]));
+    const decade = state.detail.year ? Math.floor(state.detail.year / 10) * 10 : null;
+    const sameArtist = (state.detail.same_artist || []).slice(0, 3);
+    const sameDecade = state.items.filter((it) => it.id !== state.itemId && !sameArtist.some((s) => s.id === it.id)
+      && decade && it.year && Math.floor(it.year / 10) * 10 === decade).slice(0, 4);
+    el.innerHTML = `<span class="cp-label">${ICON.compare}비교할 앨범</span>
+      <input id="compareSearch" list="compareOptions" placeholder="제목 · 아티스트로 찾기" autocomplete="off" aria-label="비교할 앨범 찾기">
+      <datalist id="compareOptions">${[...compareOptions.keys()].map((k) => `<option value="${esc(k)}"></option>`).join("")}</datalist>
+      <div class="cp-suggest">${[...sameArtist.map((it) => [it, "같은 아티스트"]), ...sameDecade.map((it) => [it, `${decade}년대`])]
+        .map(([it, why]) => `<button type="button" class="cp-chip" data-compare="${esc(it.id)}" title="${esc(why)}">${esc(it.title)}<small>${esc(it.artists[0])}</small></button>`).join("")}</div>`;
+  }
+  el.hidden = false;
+}
+
+function setCompare(id) { state.compareWith = id; renderComparePick(); syncComposer(); $("#prompt").focus(); }
+function flashComparePick() { const el = $("#comparePick"); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); $("#compareSearch")?.focus(); }
 
 function renderSuggestions() {
   const asked = chat().some((m) => m.mode === state.mode);
@@ -382,7 +418,7 @@ function renderMessage(m, i) {
   const mode = MODES[m.mode] ?? MODES.qa;
   if (m.role === "user") {
     return `<div class="msg msg-user" data-mode="${esc(m.mode)}"><div class="avatar">${ICON.user}</div><div>
-      <div class="msg-meta">${mode.icon}${mode.label}</div><div class="bubble">${esc(m.text)}</div></div></div>`;
+      <div class="msg-meta">${mode.icon}${mode.label}</div><div class="bubble">${m.compare ? `<span class="vs">${ICON.compare}<b>${esc(m.compare.title)}</b> · ${esc(m.compare.artist)} 와 비교</span>` : ""}${esc(m.text)}</div></div></div>`;
   }
   let body;
   if (m.pending && m.text) {   // 답변이 생성되는 대로 (스트리밍)
@@ -405,6 +441,7 @@ function renderMessage(m, i) {
       <div class="answer-foot">
         <span>${esc(summaryLine(r))}</span><span class="sep"></span>
         ${r.cited.length ? `<button type="button" class="ghost-btn" data-open="${i}" data-tab="cited">${ICON.notes}근거 ${r.cited.length}건</button>` : ""}
+        ${verifyChip(m, i)}
         <button type="button" class="ghost-btn" data-open="${i}" data-tab="process">${ICON.tree}과정</button>
       </div>${followupChips(m, i)}</div>`;
   }
@@ -484,6 +521,153 @@ function setSpin() {
   if (!spin.raf) spin.raf = requestAnimationFrame(spinFrame);
 }
 
+// 이름 → 인물 페이지 링크 (ID 가 없으면 글자만)
+function personLinks(names, ids = []) {
+  return names.map((n, i) => (ids[i] ? `<a class="person-link" href="#/people/${encodeURIComponent(ids[i])}">${esc(n)}</a>` : esc(n))).join(", ");
+}
+
+// ---------------------------------------------------------------- 아티스트 · 프로듀서
+let peopleTimer = 0;
+
+async function renderPeople() {
+  $("#personPage").hidden = true;
+  const box = $("#peopleList");
+  box.hidden = false;
+  if (!box.dataset.ready) {
+    box.innerHTML = `<div class="explore-head"><p class="eyebrow">Artists & producers</p><h1 class="display">아티스트</h1>
+      <p class="lede">크레이트 속 앨범의 아티스트와 프로듀서입니다. 인물을 고르면 디스코그래피 타임라인 · 프로듀서 참여작 · 자주 함께한 사람을 보고, 그 인물에 대해 근거와 함께 물을 수 있습니다.</p>
+      <label class="search people-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="peopleSearch" type="search" placeholder="이름으로 찾기 (예: Kanye, 닥터 드레)" autocomplete="off" aria-label="인물 찾기"></label></div>
+      <div class="people-grid" id="peopleGrid"></div>`;
+    box.dataset.ready = "1";
+    $("#peopleSearch").addEventListener("input", (e) => { clearTimeout(peopleTimer); peopleTimer = setTimeout(() => loadPeople(e.target.value), 200); });
+  }
+  loadPeople($("#peopleSearch").value);
+}
+
+async function loadPeople(q = "") {
+  const rows = await api(`/api/people?limit=${q ? 120 : 60}&q=${encodeURIComponent(q.trim())}`).catch(() => []);
+  $("#peopleGrid").innerHTML = rows.length ? rows.map((p) => `<a class="person-card" href="#/people/${encodeURIComponent(p.id)}">
+      ${sleeve({ id: p.id, title: p.name, cover: p.cover }, "md")}
+      <b>${esc(p.name)}</b><small>${p.name_ko ? `${esc(p.name_ko)} · ` : ""}앨범 ${p.albums}${p.produced ? ` · 프로듀싱 ${p.produced}` : ""}</small></a>`).join("")
+    : '<p class="muted">일치하는 인물이 없습니다.</p>';
+}
+
+const person = { id: null, data: null, answer: null, busy: false };
+
+async function renderPerson(id) {
+  $("#peopleList").hidden = true;
+  const page = $("#personPage");
+  page.hidden = false;
+  if (person.id !== id) { person.id = id; person.answer = null; }
+  page.innerHTML = '<div class="listen-empty"><span class="eq"><i></i><i></i><i></i><i></i></span>불러오는 중</div>';
+  let d;
+  try { d = await api(`/api/people/${encodeURIComponent(id)}`); } catch (e) { page.innerHTML = `<div class="error-box">${esc(e.message)}</div>`; return; }
+  if (person.id !== id) return;
+  person.data = d;
+  const years = d.years ? `${d.years[0]}–${d.years[1]}` : "";
+  const tl = d.as_artist.map((it) => `<a class="tl-item" href="#/album/${encodeURIComponent(it.id)}" title="${esc(it.title)}">
+      <span class="tl-year">${esc(it.year ?? "")}</span>${sleeve(it, "md")}<b>${esc(it.title)}</b></a>`).join("");
+  page.innerHTML = `
+    <nav class="crumbs"><a class="back" href="#/people">← 아티스트</a><span class="path"><b>${esc(d.name)}</b></span></nav>
+    <header class="person-hero">
+      <p class="eyebrow">${d.as_artist.length ? "Artist" : "Producer"}${years ? ` · ${years}` : ""}</p>
+      <h1 class="display">${esc(d.name)}</h1>
+      <p class="person-sub">${d.name_ko ? `${esc(d.name_ko)} · ` : ""}앨범 ${d.as_artist.length}장${d.as_producer.length ? ` · 프로듀서로 참여 ${d.as_producer.length}장` : ""}</p>
+      ${d.tags.length ? `<div class="chips">${d.tags.map((t) => `<span class="chip">${esc(t.label)} <small>${t.count}</small></span>`).join("")}</div>` : ""}
+      ${d.documents.length ? `<p class="person-docs">인물 문서 · ${d.documents.map((doc) => `<a href="${safeUrl(doc.url)}" target="_blank" rel="noopener">${esc(doc.title)} (${esc(LANG[doc.lang] ?? doc.lang)})</a>`).join(" · ")}</p>` : ""}
+    </header>
+    ${d.as_artist.length ? `<section class="panel"><div class="panel-head"><h2>디스코그래피</h2><span class="muted small">크레이트 속 앨범 · 발매 순</span></div>
+      <div class="timeline">${tl}</div></section>` : ""}
+    ${d.as_producer.length ? `<section class="panel"><div class="panel-head"><h2>프로듀서로 참여한 앨범</h2><span class="muted small">${d.as_producer.length}장</span></div>
+      <div class="grid">${d.as_producer.map((it) => albumCard(it)).join("")}</div></section>` : ""}
+    ${d.collaborators.length ? `<section class="panel"><div class="panel-head"><h2>자주 함께한 사람</h2><span class="muted small">함께한 앨범 수</span></div>
+      <div class="chips">${d.collaborators.map((c) => `<a class="chip person-chip" href="#/people/${encodeURIComponent(c.id)}">${esc(c.name)} <small>${c.count}</small></a>`).join("")}</div></section>` : ""}
+    <section class="panel person-ask"><div class="panel-head"><h2>${esc(d.name)}에 대해 묻기</h2><span class="muted small">인물 문서와 참여 앨범 문서를 근거로 답합니다</span></div>
+      <div class="chips">${d.suggestions.map((q) => `<button type="button" class="chip" data-person-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+      <form class="composer person-composer" id="personForm"><textarea id="personPrompt" rows="1" maxlength="500" placeholder="${esc(d.name)}에 대해 무엇이든 물어보세요" aria-label="인물 질문"></textarea>
+        <button class="send" type="submit" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
+      <div id="personAnswer"></div></section>`;
+  if (person.answer) paintPersonAnswer(person.answer);
+}
+
+function askPerson(question) {
+  if (person.id) askSubject(person, "#personAnswer", { item_id: `E:${person.id}`, mode: "person", question });
+}
+
+function paintPersonAnswer(a) { paintAnswerBox("#personAnswer", a); }
+
+function paintAnswerBox(target, a) {
+  const out = $(target);
+  if (!out) return;
+  const r = a.result;
+  const body = a.error ? `<div class="error-box">${esc(a.error)}</div>`
+    : r ? `<div class="md">${markdown(r.answer)}</div>
+        <div class="person-evidence"><h5>인용 근거 ${r.cited.length}건</h5>${r.cited.map((e) => `<div class="pev" id="pev-${e.n}">
+          <span class="cite">근거 ${e.n}</span><span class="src src-${esc(e.source_type)}">${esc(e.source_label)}</span>
+          <a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}${e.section ? ` &gt; ${esc(e.section)}` : ""}</a></div>`).join("")}</div>`
+    : a.text ? `<div class="md">${markdown(a.text.replace(/\[[^\]\n]*$/, ""))}</div>`
+    : `<div class="pending"><div class="pending-head"><span class="eq"><i></i><i></i><i></i><i></i></span>근거를 모으는 중</div>${a.steps.slice(-1).map((s) => `<p class="muted small">${esc(s)}</p>`).join("")}</div>`;
+  out.innerHTML = `<div class="person-q">${ICON.user}<span>${esc(a.question)}</span></div><div class="answer person-a">${body}</div>`;
+}
+
+// ---------------------------------------------------------------- 샘플 원곡 페이지 (같은 원곡을 쓴 크레이트 속 곡들)
+const sampleState = { key: null, answer: null, busy: false };
+
+async function renderSample(key) {
+  const page = $("#sampleView");
+  if (sampleState.key !== key) { sampleState.key = key; sampleState.answer = null; }
+  page.innerHTML = '<div class="listen-empty"><span class="eq"><i></i><i></i><i></i><i></i></span>불러오는 중</div>';
+  let d;
+  try { d = await api(`/api/samples/original?key=${encodeURIComponent(key)}`); } catch (e) { page.innerHTML = `<div class="error-box">${esc(e.message)}</div>`; return; }
+  if (sampleState.key !== key) return;
+  const years = d.years ? `${d.years[0]}–${d.years[1]}` : "";
+  page.innerHTML = `
+    <nav class="crumbs"><a class="back" href="#/collection">← 컬렉션</a><span class="path">샘플 원곡 / <b>${esc(d.title)}</b></span></nav>
+    <header class="person-hero">
+      <p class="eyebrow">Sample source${years ? ` · ${years}` : ""}</p>
+      <h1 class="display">${esc(d.title)}</h1>
+      <p class="person-sub">${esc(d.artist)} · 크레이트 앨범 <b>${d.albums}장</b>의 곡 ${d.uses.length}개가 이 원곡을 샘플링했습니다</p>
+    </header>
+    <section class="panel"><div class="panel-head"><h2>이 원곡을 쓴 곡</h2><span class="muted small">발매 순 · 샘플 관계: MusicBrainz (CC0)</span></div>
+      <ol class="sample-uses">${d.uses.map((u) => `<li>
+        <span class="su-year">${esc(u.year ?? "?")}</span>
+        <a class="su-album" href="#/album/${encodeURIComponent(u.item.id)}">${sleeve(u.item, "sm")}</a>
+        <div class="su-meta"><b>${esc(u.track)}</b>
+          <small><a href="#/album/${encodeURIComponent(u.item.id)}">${esc(u.item.title)}</a> — ${esc(u.item.artists.join(", "))}</small>
+          ${u.producers.length ? `<small class="su-prod">프로듀서 ${esc(u.producers.join(", "))}</small>` : ""}</div>
+      </li>`).join("")}</ol></section>
+    <section class="panel person-ask"><div class="panel-head"><h2>이 샘플에 대해 묻기</h2><span class="muted small">이 원곡을 쓴 앨범들의 수록곡 · 크레딧 · 위키 문서를 근거로 답합니다</span></div>
+      <div class="chips">${[`이 곡들은 “${d.title}”을 각각 어떻게 샘플링했어?`, `“${d.title}”을 크레이트에서 가장 먼저 쓴 곡은 뭐고 어떤 곡이야?`]
+        .map((q) => `<button type="button" class="chip" data-sample-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+      <form class="composer person-composer" id="sampleForm"><textarea id="samplePrompt" rows="1" maxlength="500" placeholder="이 샘플에 대해 물어보세요" aria-label="샘플 질문"></textarea>
+        <button class="send" type="submit" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
+      <div id="sampleAnswer"></div></section>`;
+  if (sampleState.answer) paintAnswerBox("#sampleAnswer", sampleState.answer);
+}
+
+// 인물 · 샘플 페이지 공통: 한 번 묻고 답을 스트리밍으로 받아 그 자리에 그린다
+async function askSubject(st, target, payload) {
+  const q = payload.question.trim();
+  if (!q || st.busy) return;
+  st.busy = true;
+  st.answer = { question: q, steps: [], text: "", result: null };
+  const paint = () => paintAnswerBox(target, st.answer);
+  paint();
+  try {
+    st.answer.result = await streamPost("/api/ask/stream", { ...payload, question: q }, {
+      progress: (step) => { st.answer.steps.push(step); if (!st.answer.text) paint(); },
+      token: (t) => { st.answer.text += t; paint(); },
+    });
+  } catch (e) { st.answer.error = e.message; }
+  st.busy = false;
+  paint();
+}
+
+function askSample(question) {
+  if (sampleState.key) askSubject(sampleState, "#sampleAnswer", { item_id: sampleState.key, mode: "sample", question });
+}
+
 // ---------------------------------------------------------------- 샘플 계보 (수록곡 → 원곡 → 같은 원곡을 쓴 다른 앨범)
 const lineage = { itemId: null, data: null, open: store.get("lineageOpen", false) };
 
@@ -523,6 +707,7 @@ function renderLineage() {
         <div class="lin-orig" data-key="${esc(s.key)}">
           <button type="button" class="lin-ask" data-track="${esc(t.title)}" data-artist="${esc(s.artist)}" data-title="${esc(s.title)}"
             title="이 샘플에 대해 질문하기"><span class="lin-artist">${esc(s.artist)}</span><span class="lin-song">${esc(s.title)}</span></button>
+          ${s.shared_total ? `<a class="lin-page" href="#/sample/${encodeURIComponent(s.key)}" title="이 원곡을 쓴 곡 모두 보기">원곡 페이지 ↗</a>` : ""}
           ${s.shared_total ? `<div class="lin-shared" aria-label="같은 원곡을 쓴 다른 앨범 ${s.shared_total}장">${s.shared.map((u) =>
             `<a href="#/album/${encodeURIComponent(u.item.id)}" title="${esc(`${u.item.title} — ${u.item.artists.join(", ")} · ${u.track}`)}">${sleeve(u.item, "sm")}</a>`).join("")}
             ${s.shared_total > s.shared.length ? `<span class="lin-more">+${s.shared_total - s.shared.length}</span>` : ""}</div>` : ""}
@@ -730,14 +915,17 @@ if ("mediaSession" in navigator) {
 
 // ---------------------------------------------------------------- 질문 보내기
 async function ask(question) {
-  const text = question.trim();
+  const compare = state.mode === "compare";
+  if (compare && !state.compareWith) { flashComparePick(); return; }
+  const text = question.trim() || (compare ? "두 앨범을 비교해 줘." : "");
   if (!text || state.busy || !state.itemId || state.status?.blocking) return;
   state.busy = true;
   syncComposer();
   const msgs = chat();
   const mode = state.mode;
   const history = recentHistory(msgs);   // 새 질문을 넣기 전의 대화 (지시어 풀이용)
-  msgs.push({ role: "user", mode, text });
+  const other = compare ? state.items.find((it) => it.id === state.compareWith) : null;
+  msgs.push({ role: "user", mode, text, ...(other ? { compare: { id: other.id, title: other.title, artist: other.artists[0] } } : {}) });
   const pending = { role: "assistant", mode, pending: true, steps: [], text: "", evidence: null };
   msgs.push(pending);
   const index = msgs.length - 1;
@@ -782,7 +970,7 @@ async function ask(question) {
   });
   try {
     const result = await streamPost("/api/ask/stream", {
-      item_id: state.itemId, question: text, mode, history,
+      item_id: state.itemId, question: text, mode, history, compare_with: other?.id ?? null,
       top_k: state.prefs.top_k || null, search_type: state.prefs.search_type || null,
     }, {
       progress: (step) => { pending.steps.push(step); if (!pending.text) paintSteps(); },
@@ -793,6 +981,7 @@ async function ask(question) {
     if (raf) cancelAnimationFrame(raf);
     msgs[index] = { role: "assistant", mode, result };
     loadFollowups(msgs, index, text);
+    loadVerify(msgs, index);
     state.active = index;
     state.notesTab = result.cited.length ? "cited" : "process";
   } catch (e) {
@@ -831,6 +1020,56 @@ async function loadFollowups(msgs, index, asked) {
   }
 }
 
+// ---------------------------------------------------------------- 근거 검증 (답변 문장 ↔ 인용 근거)
+const VERIFY_LABEL = { supported: "지지", partial: "부분", unsupported: "근거 약함" };
+
+async function loadVerify(msgs, index) {
+  const m = msgs[index];
+  const r = m.result;
+  if (!r.cited.length) return;
+  m.verify = { pending: true };
+  try {
+    m.verify = await api("/api/verify", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ answer: r.answer, evidence: r.cited.map((e) => ({ n: e.n, title: e.section ? `${e.title} > ${e.section}` : e.title, content: e.content.slice(0, 5000) })) }),
+    });
+  } catch { m.verify = null; }
+  saveChats();
+  if (chat() === msgs) {
+    const node = $("#thread").children[index];
+    if (node) node.outerHTML = renderMessage(m, index);
+    if (state.active === index) renderNotes();
+  }
+}
+
+function verifyChip(m, i) {
+  if (!m.verify) return "";
+  if (m.verify.pending) return '<span class="verify-chip pending"><span class="eq"><i></i><i></i><i></i></span>근거 검증 중</span>';
+  const s = m.verify.summary || {};
+  if (!m.verify.claims?.length) return "";
+  const weak = (s.unsupported || 0) > 0 ? "weak" : (s.partial || 0) > 0 ? "mixed" : "ok";
+  return `<button type="button" class="ghost-btn verify-chip ${weak}" data-open="${i}" data-tab="verify" title="문장마다 인용 근거가 뒷받침하는지 확인한 결과">
+    ${ICON.check}검증 · 지지 ${s.supported || 0}${s.partial ? ` · 부분 ${s.partial}` : ""}${s.unsupported ? ` · 약함 ${s.unsupported}` : ""}</button>`;
+}
+
+function verifyView(v) {
+  if (!v?.claims?.length) return '<div class="notes-empty">검증할 문장이 없습니다.</div>';
+  const s = v.summary;
+  return `<div class="verify">
+    <p class="muted small">답변에서 근거 번호가 붙은 문장 ${v.claims.length}개를, 그 문장이 인용한 근거 원문과 하나씩 대조했습니다.
+      <b class="v-supported">지지 ${s.supported}</b> · <b class="v-partial">부분 ${s.partial}</b> · <b class="v-unsupported">근거 약함 ${s.unsupported}</b></p>
+    ${v.claims.map((c) => `<div class="claim v-${c.verdict}">
+      <div class="claim-head"><span class="claim-tag">${VERDICT_ICON[c.verdict]}${VERIFY_LABEL[c.verdict]}</span>
+        ${c.cited.map((n) => `<button type="button" class="cite" data-n="${n}">근거 ${n}</button>`).join("")}</div>
+      <p class="claim-text">${esc(c.text)}</p><p class="claim-why">${esc(c.reason)}</p></div>`).join("")}
+  </div>`;
+}
+const VERDICT_ICON = {
+  supported: '<svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg>',
+  partial: '<svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>',
+  unsupported: '<svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg>',
+};
+
 function followupChips(m, i) {
   const msgs = chat();
   if (!m.followups?.length || i !== msgs.length - 1 || state.busy) return "";   // 가장 최근 답변에만
@@ -859,7 +1098,7 @@ function syncComposer() {
   $("#composer .send").disabled = blocked || state.busy;
   $("#composer").classList.toggle("busy", state.busy);
   if (blocked) ta.placeholder = "설정이 끝나면 질문할 수 있습니다";
-  else if (state.detail) ta.placeholder = hasAnswer() ? "이어서 물어보세요 — 예: 그 프로듀서가 만든 다른 곡은?" : MODES[state.mode].ph(state.detail.title);
+  else if (state.detail) ta.placeholder = hasAnswer() && state.mode === "qa" ? "이어서 물어보세요 — 예: 그 프로듀서가 만든 다른 곡은?" : MODES[state.mode].ph(state.detail.title);
   $(".composer-hint").textContent = hasAnswer()
     ? "앞 대화를 이어서 물을 수 있습니다(그 사람 · 그 곡 …) · Enter 보내기 · 모든 답에는 출처가 붙습니다"
     : "Enter 보내기 · Shift+Enter 줄바꿈 · 모든 답에는 출처가 붙습니다";
@@ -914,7 +1153,8 @@ function renderNotes() {
   const msg = state.active != null ? chat()[state.active] : null;
   const r = msg?.result;
   const tabs = r
-    ? [["cited", "인용 근거", r.cited.length], ["all", "검색된 근거", r.evidence.length], ["process", "과정", null], ["docs", "수집 문서", state.detail?.collected?.length ?? 0]]
+    ? [["cited", "인용 근거", r.cited.length], ...(msg.verify?.claims?.length ? [["verify", "검증", msg.verify.claims.length]] : []),
+      ["all", "검색된 근거", r.evidence.length], ["process", "과정", null], ["docs", "수집 문서", state.detail?.collected?.length ?? 0]]
     : [["docs", "수집 문서", state.detail?.collected?.length ?? 0]];
   if (!tabs.some(([k]) => k === state.notesTab)) state.notesTab = tabs[0][0];
   $("#notesTabs").innerHTML = tabs.map(([k, label, n]) =>
@@ -923,6 +1163,7 @@ function renderNotes() {
   if (state.notesTab === "cited") html = r.cited.length ? r.cited.map((e) => evidenceCard(e)).join("") : `<div class="notes-empty">인용된 근거가 없습니다.</div>`;
   else if (state.notesTab === "all") { const cited = new Set(r.cited.map((e) => e.n)); html = r.evidence.map((e) => evidenceCard(e, cited)).join(""); }
   else if (state.notesTab === "process") html = processView(r);
+  else if (state.notesTab === "verify") html = verifyView(msg.verify);
   else html = collectedView();
   $("#notesBody").innerHTML = html;
   document.querySelectorAll(".answer").forEach((el) => el.classList.toggle("active", Number(el.dataset.index) === state.active));
@@ -1084,7 +1325,7 @@ async function renderCollection() {
         <span class="muted small">크레이트 속 앨범 수 기준 · 수록곡 문서를 받은 ${nf(top.albums_indexed)}장 중 ${nf(top.albums_with_samples)}장에 샘플 관계 · MusicBrainz</span></div>
       <ol class="top-samples">${top.originals.map((o, i) => `<li>
         <span class="ts-rank">${i + 1}</span>
-        <div class="ts-name"><b>${esc(o.title)}</b><small>${esc(o.artist)}</small></div>
+        <a class="ts-name" href="#/sample/${encodeURIComponent(o.key)}"><b>${esc(o.title)}</b><small>${esc(o.artist)}</small></a>
         <span class="ts-bar"><i style="width:${Math.round((o.albums / top.originals[0].albums) * 100)}%"></i></span>
         <span class="ts-count">${nf(o.albums)}장</span>
         <div class="lin-shared">${o.uses.slice(0, 6).map((u) => `<a href="#/album/${encodeURIComponent(u.item.id)}" title="${esc(`${u.item.title} — ${u.item.artists.join(", ")} · ${u.track}`)}">${sleeve(u.item, "sm")}</a>`).join("")}</div>
@@ -1120,16 +1361,21 @@ let collectionTimer = 0;
 function route() {
   const hash = location.hash.replace(/^#/, "") || "/";
   const [, view, id] = hash.split("/");
-  state.view = ["explore", "collection"].includes(view) ? view : "archive";
+  state.view = ["explore", "collection", "people", "sample"].includes(view) ? view : "archive";
   document.body.classList.toggle("view-explore", state.view !== "archive");   // 근거 패널이 필요 없는 화면
   document.body.classList.toggle("view-landing", state.view === "archive" && !(view === "album" && id));
   document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-current", t.dataset.view === state.view ? "page" : "false"));
   $("#archiveView").hidden = state.view !== "archive";
   $("#exploreView").hidden = state.view !== "explore";
   $("#collectionView").hidden = state.view !== "collection";
+  $("#peopleView").hidden = state.view !== "people";
+  $("#sampleView").hidden = state.view !== "sample";
+  if (state.view === "sample" && id) renderSample(decodeURIComponent(hash.split("/").slice(2).join("/")));
+  if (state.view === "people") { if (id) renderPerson(decodeURIComponent(id)); else renderPeople(); }
   clearInterval(collectionTimer);
   if (state.view === "collection") { renderCollection(); collectionTimer = setInterval(renderCollection, 5000); }
   closeDrawers();
+  if (state.view !== "archive") $("#main").scrollTop = 0;   // 다른 화면으로 오면 맨 위부터
   if (!(state.view === "archive" && view === "album" && id)) listen.itemId = null; // 재생은 멈추지 않는다 (백그라운드)
   if (state.view === "archive") {
     if (view === "album" && id) openAlbum(decodeURIComponent(id));
@@ -1160,6 +1406,44 @@ function initSettings() {
 function bind() {
   window.addEventListener("hashchange", route);
   $("#albumSearch").addEventListener("input", () => renderAlbumList({ reset: true }));
+  $("#sampleView").addEventListener("submit", (e) => {
+    if (e.target.id !== "sampleForm") return;
+    e.preventDefault();
+    const ta = $("#samplePrompt"); askSample(ta.value); ta.value = "";
+  });
+  $("#sampleView").addEventListener("keydown", (e) => {
+    if (e.target.id === "samplePrompt" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#sampleForm").requestSubmit(); }
+  });
+  $("#sampleView").addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-sample-q]");
+    if (chip) { askSample(chip.dataset.sampleQ); return; }
+    const cite = e.target.closest("#sampleAnswer .md .cite");
+    if (cite) $(`#sampleAnswer #pev-${cite.dataset.n}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  $("#peopleView").addEventListener("submit", (e) => {
+    if (e.target.id !== "personForm") return;
+    e.preventDefault();
+    const ta = $("#personPrompt"); askPerson(ta.value); ta.value = "";
+  });
+  $("#peopleView").addEventListener("keydown", (e) => {
+    if (e.target.id === "personPrompt" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#personForm").requestSubmit(); }
+  });
+  $("#peopleView").addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-person-q]");
+    if (chip) { askPerson(chip.dataset.personQ); return; }
+    const cite = e.target.closest("#personAnswer .md .cite");
+    if (cite) $(`#pev-${cite.dataset.n}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  $("#comparePick").addEventListener("click", (e) => {
+    if (e.target.closest("#compareClear")) { state.compareWith = null; renderComparePick(); $("#compareSearch")?.focus(); return; }
+    const chip = e.target.closest(".cp-chip");
+    if (chip) setCompare(chip.dataset.compare);
+  });
+  $("#comparePick").addEventListener("change", (e) => {
+    if (e.target.id !== "compareSearch") return;
+    const id = compareOptions?.get(e.target.value);
+    if (id && id !== state.itemId) setCompare(id);
+  });
   $("#albumSort").addEventListener("change", (e) => setRailFilter({ sort: e.target.value }));
   $("#albumDecade").addEventListener("change", (e) => setRailFilter({ decade: e.target.value }));
   $("#tagChips").addEventListener("click", (e) => {

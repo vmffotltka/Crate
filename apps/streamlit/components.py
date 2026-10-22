@@ -21,10 +21,12 @@ MODE_META = {
     "qa": (":material/forum:", "질의응답", "앨범에 대해 묻고, 수집한 문서를 근거로 답을 받습니다."),
     "guide": (":material/headphones:", "청취 가이드", "처음 듣는 사람을 위한 배경 · 사운드 · 감상 포인트를 근거와 함께 정리합니다."),
     "factcheck": (":material/fact_check:", "사실 판정", "소문이나 기록이 사실인지 문서 근거로 판정합니다."),
+    "compare": (":material/compare_arrows:", "앨범 비교", "다른 앨범과 나란히 놓고 프로듀서 · 샘플 · 주제 · 평가를 근거로 비교합니다."),
 }
 # 모드별 색 · 답변 아바타 (웹과 같은 색 체계: 질의응답 주황 · 청취 가이드 보라 · 사실 판정 파랑)
-MODE_COLOR = {"qa": "orange", "guide": "violet", "factcheck": "blue"}
-MODE_AVATAR = {"qa": ":material/forum:", "guide": ":material/headphones:", "factcheck": ":material/fact_check:"}
+MODE_COLOR = {"qa": "orange", "guide": "violet", "factcheck": "blue", "compare": "green"}
+MODE_AVATAR = {"qa": ":material/forum:", "guide": ":material/headphones:", "factcheck": ":material/fact_check:",
+               "compare": ":material/compare_arrows:"}
 
 
 def mode_label(mode: str) -> str:
@@ -414,3 +416,36 @@ def lineage_section(item_id: str, ask, open_album) -> None:
                     st.button(f"{other['title']} — {', '.join(other['artists'])}", key=f"lin_open_{item_id}_{u['item_id']}",
                               help=f"이 앨범의 “{u['track']}”도 같은 원곡을 샘플링했습니다", icon=":material/album:",
                               type="tertiary", on_click=open_album, args=(u["item_id"],))
+
+
+# ------------------------------------------------------------------ 근거 검증
+VERIFY_STYLE = {"supported": ("green", ":material/check_circle:", "지지"),
+                "partial": ("orange", ":material/remove_circle:", "부분"),
+                "unsupported": ("red", ":material/error:", "근거 약함")}
+
+
+def _run_verify(result: dict) -> None:
+    from crate.service import rag_service as svc
+
+    result["verify"] = svc.verify_answer(result["answer"], result.get("cited") or [])
+
+
+def verify_section(result: dict, key: str) -> None:
+    """답변 아래 '근거 검증': 누르면 문장마다 인용 근거가 실제로 뒷받침하는지 판정해 보여준다 (필요할 때만 호출)."""
+    if not result.get("cited"):
+        return
+    v = result.get("verify")
+    if v is None:
+        st.button("근거 검증하기", icon=":material/rule:", type="tertiary", key=key, on_click=_run_verify, args=(result,),
+                  help="답변의 문장마다, 인용한 근거 원문이 그 내용을 실제로 뒷받침하는지 한 번 더 확인합니다")
+        return
+    s = v["summary"]
+    if not v["claims"]:
+        st.caption(":material/rule: 검증할 문장이 없습니다.")
+        return
+    with st.expander(f"근거 검증 · 지지 {s['supported']} · 부분 {s['partial']} · 근거 약함 {s['unsupported']}",
+                     icon=":material/rule:"):
+        for c in v["claims"]:
+            color, icon, label = VERIFY_STYLE[c["verdict"]]
+            st.markdown(f":{color}-badge[{icon} {label}] " + " ".join(f"`근거 {n}`" for n in c["cited"])
+                        + f"  \n{md_escape(c['text'])}  \n:gray[{md_escape(c['reason'])}]")

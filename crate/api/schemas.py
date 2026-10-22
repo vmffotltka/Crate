@@ -1,9 +1,9 @@
 """요청 · 응답 형식 (F2013: 화면과 서버 분리). 이 스키마가 프론트엔드와의 계약이며 /docs 에 그대로 노출된다."""
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
-Mode = Literal["qa", "guide", "factcheck"]
+Mode = Literal["qa", "guide", "factcheck", "compare", "person", "sample"]
 SearchType = Literal["similarity", "mmr"]
 
 
@@ -14,13 +14,21 @@ class HistoryTurn(BaseModel):
 
 
 class AskRequest(BaseModel):
-    item_id: str = Field(..., examples=["Q847541"], description="질문할 앨범 ID (Wikidata QID)")
-    question: str = Field(..., min_length=1, max_length=500, examples=["이 앨범의 프로듀서들은 각각 어떤 역할을 했어?"])
-    mode: Mode = Field("qa", description="qa=질의응답, guide=청취 가이드, factcheck=사실 판정")
+    item_id: str = Field(..., examples=["Q847541"], description="질문할 앨범 ID (Wikidata QID). person 모드는 인물 'E:<QID>'")
+    question: str = Field("", max_length=500, examples=["이 앨범의 프로듀서들은 각각 어떤 역할을 했어?"],
+                          description="질문. 청취 가이드 · 앨범 비교는 비워 두면 기본 요청을 쓴다")
+    mode: Mode = Field("qa", description="qa=질의응답, guide=청취 가이드, factcheck=사실 판정, compare=두 앨범 비교")
+    compare_with: str | None = Field(None, description="compare 모드: 비교할 두 번째 앨범 ID")
     top_k: int | None = Field(None, ge=2, le=12, description="외부 문서 근거 수. 비우면 settings.json 값")
     search_type: SearchType | None = Field(None, description="비우면 settings.json 값")
     history: list[HistoryTurn] = Field(default_factory=list, max_length=12,
                                        description="같은 앨범의 이전 대화(오래된 순). 질문 속 지시어를 풀어 검색하는 데만 쓴다")
+
+    @model_validator(mode="after")
+    def _question_needed(self):
+        if self.mode in ("qa", "factcheck") and not self.question.strip():
+            raise ValueError("질문을 입력해 주세요.")
+        return self
 
 
 class FollowupRequest(BaseModel):
@@ -32,6 +40,29 @@ class FollowupRequest(BaseModel):
 
 class FollowupResponse(BaseModel):
     followups: list[str] = Field(..., description="답변 아래에 띄울 후속 질문 (최대 3개, 없으면 빈 목록)")
+
+
+class VerifyEvidence(BaseModel):
+    n: int
+    title: str = ""
+    content: str = Field(..., max_length=6000)
+
+
+class VerifyRequest(BaseModel):
+    answer: str = Field(..., min_length=1, max_length=8000)
+    evidence: list[VerifyEvidence] = Field(..., max_length=16, description="답변이 인용한 근거 (번호 · 제목 · 원문)")
+
+
+class VerifiedClaim(BaseModel):
+    text: str
+    cited: list[int]
+    verdict: Literal["supported", "partial", "unsupported"]
+    reason: str
+
+
+class VerifyResponse(BaseModel):
+    claims: list[VerifiedClaim]
+    summary: dict[str, int] = Field(..., description="판정별 문장 수: supported / partial / unsupported")
 
 
 class ExploreRequest(BaseModel):
@@ -88,6 +119,8 @@ class ItemDetail(ItemSummary):
     album_type: str
     labels: list[str]
     producers: list[str]
+    artist_ids: list[str] = Field(default_factory=list, description="artists 와 같은 순서의 Wikidata QID (인물 페이지 링크)")
+    producer_ids: list[str] = Field(default_factory=list, description="producers 와 같은 순서의 Wikidata QID")
     urls: dict[str, str | None]
     collected: list[CollectedDoc]
     suggestions: dict[str, list[str]]
@@ -214,3 +247,62 @@ class TagInfo(BaseModel):
     label: str
     group: str = Field(..., description="style | region")
     count: int
+
+
+# ------------------------------------------------------------------ 아티스트 · 프로듀서
+class PersonSummary(BaseModel):
+    id: str
+    name: str
+    name_ko: str | None
+    albums: int = Field(..., description="아티스트로 낸 앨범 수 (크레이트 안)")
+    produced: int = Field(..., description="프로듀서로 참여한 다른 앨범 수")
+    has_docs: bool = Field(..., description="인물 위키 문서가 색인되어 있는지")
+    cover: str | None = None
+
+
+class PersonRef(BaseModel):
+    id: str
+    name: str
+    count: int
+
+
+class PersonTag(BaseModel):
+    key: str
+    label: str
+    count: int
+
+
+class PersonDoc(BaseModel):
+    title: str
+    url: str
+    lang: str
+    chunks: int
+
+
+class PersonProfile(BaseModel):
+    id: str
+    name: str
+    name_ko: str | None
+    years: list[int] | None
+    as_artist: list[ItemSummary]
+    as_producer: list[ItemSummary]
+    collaborators: list[PersonRef]
+    tags: list[PersonTag]
+    documents: list[PersonDoc]
+    suggestions: list[str]
+
+
+class SampleOriginalUse(BaseModel):
+    item: ItemSummary
+    track: str
+    producers: list[str]
+    year: int | None
+
+
+class SampleOriginalPage(BaseModel):
+    artist: str
+    title: str
+    key: str
+    albums: int
+    years: list[int] | None
+    uses: list[SampleOriginalUse]

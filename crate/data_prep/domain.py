@@ -31,6 +31,11 @@ SUGGESTIONS = {
         "{title} 은(는) 발매 첫 주에 빌보드 200 1위로 데뷔했다.",
         "{title} 은(는) 아티스트의 데뷔 앨범이다.",
     ],
+    "compare": [
+        "프로듀싱과 샘플 사용을 중심으로 비교해 줘.",
+        "가사 주제와 스토리텔링을 중심으로 비교해 줘.",
+        "발매 당시 평가와 이후 영향을 중심으로 비교해 줘.",
+    ],
 }
 
 EXPLORE_EXAMPLES = [
@@ -236,3 +241,28 @@ def tag_catalog(items: list[dict]) -> list[dict]:
             counts[key] += 1
     rows = [{"key": k, "label": label, "group": group, "count": counts[k]} for k, label, group, _ in STYLE_TAGS]
     return sorted(rows, key=lambda r: (r["group"] != "style", -r["count"]))
+
+
+# ------------------------------------------------------------------ 인물 (아티스트 · 프로듀서)
+@lru_cache(maxsize=1)
+def people_index() -> dict[str, dict]:
+    """앨범 메타데이터의 아티스트 · 프로듀서를 Wikidata QID 로 묶는다.
+    {QID: {"id", "name", "name_ko", "as_artist": [앨범 ID], "as_producer": [앨범 ID]}} (앨범은 발매 연도 순)"""
+    people: dict[str, dict] = {}
+    items = load_items()
+    for it in items:
+        ko = it.get("artists_ko") or []
+        for i, (qid, name) in enumerate(zip(it.get("artist_ids") or [], it["artists"])):
+            p = people.setdefault(qid, {"id": qid, "name": name, "name_ko": None, "as_artist": [], "as_producer": []})
+            if len(ko) == len(it["artists"]) and ko[i] and ko[i] != name:
+                p["name_ko"] = p["name_ko"] or ko[i]
+            p["as_artist"].append(it["id"])
+        for qid, name in zip(it.get("producer_ids") or [], it.get("producers") or []):
+            p = people.setdefault(qid, {"id": qid, "name": name, "name_ko": None, "as_artist": [], "as_producer": []})
+            if it["id"] not in p["as_producer"]:
+                p["as_producer"].append(it["id"])
+    year = {it["id"]: it.get("year") or 9999 for it in items}
+    for p in people.values():
+        p["as_artist"].sort(key=lambda i: year[i])
+        p["as_producer"] = sorted((i for i in p["as_producer"] if i not in p["as_artist"]), key=lambda i: year[i])
+    return people

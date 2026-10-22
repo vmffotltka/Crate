@@ -35,6 +35,8 @@ page = st.navigation(
     [
         st.Page("app_pages/archive.py", title="아카이브", icon=":material/album:", default=True),
         st.Page("app_pages/explore.py", title="디깅", icon=":material/manage_search:"),
+        st.Page("app_pages/people.py", title="아티스트", icon=":material/person:"),
+        st.Page("app_pages/samples.py", title="샘플 원곡", icon=":material/graph_3:"),
         st.Page("app_pages/collection.py", title="컬렉션 현황", icon=":material/insights:"),
     ],
     position="top",

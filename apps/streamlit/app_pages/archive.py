@@ -212,6 +212,8 @@ for idx, msg in enumerate(history):
     if msg["role"] == "user":
         with st.chat_message("user", avatar=":material/person:"):
             st.caption(ui.mode_label(msg["mode"]))
+            if msg.get("compare_with") in by_id:
+                st.caption(f":green[:material/compare_arrows: **{ui.md_escape(by_id[msg['compare_with']]['title'])}** 와 비교]")
             st.markdown(ui.md_escape(msg["content"]))
     else:
         with st.chat_message("assistant", avatar=ui.MODE_AVATAR[msg["mode"]]):
@@ -220,6 +222,7 @@ for idx, msg in enumerate(history):
             else:
                 st.caption(f":material/check: {ui.summary_label(msg['result'])}")
                 ui.render_result(msg["result"])
+                ui.verify_section(msg["result"], f"vf_{current}_{idx}")
                 if idx == len(history) - 1:
                     followup_chips(msg["result"], f"fu_{current}_{idx}")
 
@@ -240,10 +243,21 @@ placeholder = {
     "qa": f"{item['title']}에 대해 무엇이든 물어보세요",
     "guide": "원하는 가이드 방향을 적어 주세요 (예: 샘플 위주로)",
     "factcheck": "판정할 주장을 적어 주세요",
+    "compare": "비교할 관점을 적어 주세요 (예: 프로듀싱 위주로)",
 }[mode]
-if any(h.get("result") for h in history):   # 답이 하나라도 있으면 이어서 물을 수 있다고 알려 준다
+compare_id = None
+if mode == "compare":   # 두 앨범 비교: 두 번째 앨범을 고른다
+    others = [it["id"] for it in items if it["id"] != current]
+    compare_id = st.selectbox(
+        "비교할 앨범", others, index=None, key=f"cmp_{current}", placeholder="제목 · 아티스트로 찾기",
+        format_func=lambda i: f"{by_id[i]['title']} — {', '.join(by_id[i]['artists'])} ({by_id[i].get('year') or '?'})",
+    )
+    if not compare_id:
+        placeholder = "먼저 비교할 앨범을 고르세요"
+elif any(h.get("result") for h in history):   # 답이 하나라도 있으면 이어서 물을 수 있다고 알려 준다
     placeholder = "이어서 물어보세요 — 예: 그 프로듀서가 만든 다른 곡은?"
-prompt = st.chat_input(placeholder, disabled=bool(issue), submit_mode="disable", max_chars=500) or choice
+prompt = st.chat_input(placeholder, disabled=bool(issue) or (mode == "compare" and not compare_id),
+                       submit_mode="disable", max_chars=500) or choice
 if retry := st.session_state.pop("retry_prompt", None):
     prompt, mode = retry
 
@@ -255,9 +269,11 @@ if prompt:
     past = [{"role": "user", "text": h["content"]} if h["role"] == "user" else
             {"role": "assistant", "text": h["result"]["answer"][:1500]}
             for h in history if h["role"] == "user" or h.get("result")][-6:]
-    history.append({"role": "user", "mode": mode, "content": prompt})
+    history.append({"role": "user", "mode": mode, "content": prompt, "compare_with": compare_id})
     with st.chat_message("user", avatar=":material/person:"):
         st.caption(ui.mode_label(mode))
+        if compare_id:
+            st.caption(f":green[:material/compare_arrows: **{ui.md_escape(by_id[compare_id]['title'])}** 와 비교]")
         st.markdown(ui.md_escape(prompt))
 
     with st.chat_message("assistant", avatar=ui.MODE_AVATAR[mode]):
@@ -270,10 +286,11 @@ if prompt:
         # 보여줘야(shown) 끊기지 않고 일정한 속도로 흐른다. 스레드는 Streamlit 을 건드리지 않고 큐에만 넣는다.
         events: queue.Queue = queue.Queue()
 
-        def work(question=prompt, ask_mode=mode, item_id=current, k=prefs["top_k"], st_type=prefs["search_type"], past=past):
+        def work(question=prompt, ask_mode=mode, item_id=current, k=prefs["top_k"], st_type=prefs["search_type"], past=past,
+                 other=compare_id):
             try:
                 events.put(("done", svc.ask(item_id, question, ask_mode, lambda m: events.put(("progress", m)),
-                                            top_k=k, search_type=st_type, history=past,
+                                            top_k=k, search_type=st_type, history=past, compare_with=other,
                                             on_token=lambda t: events.put(("token", t)),
                                             on_evidence=lambda ev: events.put(("evidence", ev)))))
             except Exception as exc:  # 화면에는 안내 문구만 (NF2004)
@@ -319,6 +336,7 @@ if prompt:
             st.error(error, icon=":material/error:")
         else:
             ui.render_result(result)
+            ui.verify_section(result, f"vf_{current}_new_{len(history)}")
             with st.spinner("이어서 물어볼 질문을 고르는 중", show_time=False):
                 result["followups"] = svc.followups(
                     current, (result.get("retrieval") or {}).get("standalone") or result["question"], result["answer"],

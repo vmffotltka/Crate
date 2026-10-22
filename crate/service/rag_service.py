@@ -78,18 +78,31 @@ def ask(item_id: str, question: str, mode: str = "qa", progress: Progress | None
         top_k: int | None = None, search_type: str | None = None,
         on_token: Callable[[str], None] | None = None,
         on_evidence: Callable[[list[dict]], None] | None = None,
-        history: list[dict] | None = None) -> dict:
+        history: list[dict] | None = None, compare_with: str | None = None) -> dict:
     """on_token 을 주면 답변을 생성되는 대로 흘려보낸다(스트리밍). 반환값은 스트리밍 여부와 같다.
     history(같은 앨범의 이전 대화, [{"role", "text"}])를 주면 프롬프트 1 이 지시어를 풀어 완결된 질문으로 바꾸고,
     검색 · 수집 · 답변은 그 질문으로 한다. 이전 대화 자체는 답변 프롬프트에 넣지 않는다(근거 밖 내용 차단)."""
     progress = progress or _noop
     t0 = time.perf_counter()
+    if mode == "person":
+        return ask_person(item_id, question, progress, top_k, search_type, on_token, on_evidence, history)
+    if mode == "sample":
+        return ask_sample(item_id, question, progress, top_k, search_type, on_token, on_evidence)
     item = domain.items_by_id()[item_id]
 
     if mode == "guide":
         question = question.strip() or prompts.GUIDE_DEFAULT_REQUEST
+    other = None
+    if mode == "compare":   # 두 앨범 비교: 두 번째 앨범도 자체 문서는 항상 확보한다
+        other = domain.items_by_id().get(compare_with or "")
+        if other is None or other["id"] == item_id:
+            raise ValueError("비교할 다른 앨범을 골라 주세요.")
+        question = question.strip() or prompts.COMPARE_DEFAULT_REQUEST
+        pipeline.ensure_own_documents(other, pipeline.CollectReport(item_id=other["id"]), pipeline.WikipediaSource(), progress)
+        pipeline.collect_log().save()
 
-    report = pipeline.collect_for_question(item, question, progress, history=history)
+    collect_q = f"{domain.display_name(other)} 과 비교: {question}" if other else question
+    report = pipeline.collect_for_question(item, collect_q, progress, history=history, external=other is None)
     t_collect = time.perf_counter() - t0
     # 이전 대화가 있을 때만 다시 쓴 질문을 쓴다 (없으면 "이 앨범" → 제목 치환 정도라 원래 질문이 낫다)
     resolved = (report.standalone or question) if history else question
@@ -100,6 +113,7 @@ def ask(item_id: str, question: str, mode: str = "qa", progress: Progress | None
     progress("근거 검색 · 답변 생성 중")
     state = graph.run(item_id, resolved, mode=mode, search_query=search_query, top_k=top_k, search_type=search_type,
                       extra_queries=[report.rewrite_en] if report.rewrite_en else [], keywords=report.keywords,
+                      compare_with=other["id"] if other else None,
                       on_token=on_token, on_evidence=on_evidence)
 
     verdict, body = split_verdict(state["answer"]) if mode == "factcheck" else (None, state["answer"])
@@ -120,8 +134,84 @@ def ask(item_id: str, question: str, mode: str = "qa", progress: Progress | None
             "search_type": search_type or settings()["retrieval"]["search_type"],
             "rewrite_en": report.rewrite_en,
             "standalone": resolved if resolved != question else "",
+            "compare_with": other["id"] if other else None,
         },
     }
+
+
+def ask_person(person_id: str, question: str, progress: Progress, top_k: int | None, search_type: str | None,
+               on_token, on_evidence, history: list[dict] | None) -> dict:
+    """아티스트 · 프로듀서 질문 (person_id = "E:<QID>" 또는 QID). 새 문서는 수집하지 않는다 —
+    인물 위키 문서와 참여 앨범 문서는 이미 색인되어 있다. 프롬프트 1 은 영어 검색문 · 어휘 검색어 · 지시어 풀이에만 쓴다."""
+    from crate.service import people
+
+    t0 = time.perf_counter()
+    qid = person_id.removeprefix(domain.ENTITY_PREFIX)
+    subject = people.pseudo_item(qid)
+    if subject is None:
+        raise ValueError("인물을 찾을 수 없습니다.")
+    progress("검색어 추출 중 (프롬프트 1)")
+    report = pipeline.CollectReport(item_id=subject["id"])
+    try:
+        plan = pipeline.extract_queries(subject, question, history)
+        report.queries, report.rewrite_en, report.standalone, report.keywords = (
+            plan.queries, plan.rewrite_en, plan.standalone, plan.keywords)
+    except ValueError:
+        report.notes.append("검색어 추출 결과를 해석하지 못해 질문 그대로 검색합니다.")
+    report.notes.append("인물 질문은 그 인물의 위키 문서와 참여 앨범 문서를 근거로 씁니다(새로 수집하지 않음).")
+    resolved = (report.standalone or question) if history else question
+    if resolved != question:
+        progress(f"이전 대화를 반영한 질문: {resolved}")
+    progress("근거 검색 · 답변 생성 중")
+    state = graph.run(subject["id"], resolved, mode="person", top_k=top_k, search_type=search_type,
+                      extra_queries=[report.rewrite_en] if report.rewrite_en else [], keywords=report.keywords,
+                      subject_title=f"{subject['title']}" + (f" ({subject['artists_ko'][0]})" if subject["artists_ko"] else ""),
+                      on_token=on_token, on_evidence=on_evidence)
+    return {
+        "item_id": subject["id"], "mode": "person", "question": question, "answer": state["answer"], "verdict": None,
+        "cited": state["cited"], "evidence": state["evidence"], "no_citation": state["no_citation"],
+        "collect": report.to_dict(),
+        "collected_docs": len(pipeline.collected_documents(subject["id"])),
+        "timing": {"collect": 0.0, "total": round(time.perf_counter() - t0, 2)},
+        "retrieval": {
+            "top_k": top_k or settings()["retrieval"]["top_k"],
+            "search_type": search_type or settings()["retrieval"]["search_type"],
+            "rewrite_en": report.rewrite_en, "standalone": resolved if resolved != question else "", "compare_with": None,
+        },
+    }
+
+
+def ask_sample(key: str, question: str, progress: Progress, top_k: int | None, search_type: str | None,
+               on_token, on_evidence) -> dict:
+    """샘플 원곡 질문 (item_id = 원곡 키 '아티스트 – 제목'). 그 원곡을 쓴 곡이 실린 앨범들의 문서를 근거로 쓴다(새로 수집하지 않음)."""
+    from crate.service import samples
+
+    t0 = time.perf_counter()
+    o = samples.original(key)
+    if o is None:
+        raise ValueError("샘플 원곡을 찾을 수 없습니다.")
+    question = question.strip() or f"{o['artist']}의 “{o['title']}”을 샘플링한 곡들은 이 샘플을 각각 어떻게 썼어?"
+    uses = "\n".join(f"- {u['track']} ({samples_album_label(u['item_id'])})" for u in o["uses"][:12])
+    progress("근거 검색 · 답변 생성 중")
+    state = graph.run(key, f"{question}\n\n[이 원곡을 쓴 곡]\n{uses}", mode="sample", top_k=top_k, search_type=search_type,
+                      subject_title=f"{o['artist']} – {o['title']} (크레이트에서 {o['albums']}장이 샘플링)",
+                      on_token=on_token, on_evidence=on_evidence)
+    report = pipeline.CollectReport(item_id=key)
+    report.notes.append("샘플 원곡 질문은 그 원곡을 쓴 곡이 실린 앨범들의 문서를 근거로 씁니다(새로 수집하지 않음).")
+    return {
+        "item_id": key, "mode": "sample", "question": question, "answer": state["answer"], "verdict": None,
+        "cited": state["cited"], "evidence": state["evidence"], "no_citation": state["no_citation"],
+        "collect": report.to_dict(), "collected_docs": 0,
+        "timing": {"collect": 0.0, "total": round(time.perf_counter() - t0, 2)},
+        "retrieval": {"top_k": top_k or settings()["retrieval"]["top_k"],
+                      "search_type": search_type or settings()["retrieval"]["search_type"],
+                      "rewrite_en": "", "standalone": "", "compare_with": None},
+    }
+
+
+def samples_album_label(item_id: str) -> str:
+    it = domain.items_by_id().get(item_id)
+    return f"{it['title']} — {', '.join(it['artists'])}, {it.get('year') or '?'}" if it else item_id
 
 
 # ------------------------------------------------------------------ 이어서 물어보기
@@ -149,6 +239,55 @@ def followups(item_id: str, question: str, answer: str, evidence_titles: list[st
         if 4 <= len(q) <= 80 and q != question.strip() and q not in out:
             out.append(q)
     return out[:limit]
+
+
+# ------------------------------------------------------------------ 근거 검증
+VERDICTS = ("supported", "partial", "unsupported")
+# 문장 경계: 마침표 또는 근거 표기 뒤의 공백. 단, 바로 뒤에 근거 표기가 이어지면 아직 같은 문장이다.
+#   "…만들었습니다.[근거 2][근거 3] 피아노…" → 근거 뒤에서 나눔 / "…입니다. [근거 4]" → 나누지 않음
+#   마침표는 앞 글자가 한글 · 닫는 괄호 · 따옴표일 때만 문장 끝으로 본다 ("Eric B. & Rakim", "Dr. Dre" 에서 자르지 않도록)
+SENTENCE_END = re.compile(r"(?<=[가-힣)\"”’]\.)(?!\s*\[근거)\s+|(?<=[!?])(?!\s*\[근거)\s+|(?<=\])\s+(?!\[근거)")
+
+
+def answer_claims(answer: str, limit: int = 14) -> list[dict]:
+    """답변 → 근거 번호가 붙은 문장 목록 [{"text", "cited": [N]}]. 표 · 목록도 줄 단위로 나눠 본다."""
+    out = []
+    pieces = [p for line in answer.splitlines() for p in SENTENCE_END.split(line)]
+    for raw in pieces:
+        sentence = raw.strip().lstrip("-*#>| ").strip()
+        nums = []
+        for m in pipeline.CITE_MARK.finditer(sentence):
+            nums += [int(x) for x in re.findall(r"\d+", m.group(0)) if int(x) not in nums]
+        text = pipeline.CITE_MARK.sub("", sentence).strip(" |")
+        if nums and len(text) >= 8:
+            out.append({"text": text[:400], "cited": nums})
+    return out[:limit]
+
+
+def verify_answer(answer: str, evidence: list[dict]) -> dict:
+    """답변의 근거 번호가 붙은 문장마다, 인용한 근거 원문이 그 문장을 뒷받침하는지 LLM 으로 판정한다.
+    evidence: [{"n", "title", "content"}] (답변이 인용한 근거). 실패하면 claims 가 빈 목록."""
+    by_n = {int(e["n"]): e for e in evidence}
+    claims = [c for c in answer_claims(answer) if any(n in by_n for n in c["cited"])]
+    if not claims:
+        return {"claims": [], "summary": {v: 0 for v in VERDICTS}}
+    blocks = []
+    for i, c in enumerate(claims, 1):
+        refs = "\n".join(f"  [근거 {n}] {by_n[n]['title']}: {str(by_n[n]['content'])[:900]}" for n in c["cited"] if n in by_n)
+        blocks.append(f"{i}. 문장: {c['text']}\n{refs}")
+    messages = [SystemMessage(prompts.VERIFY_SYSTEM), HumanMessage(prompts.VERIFY_USER.format(claims="\n\n".join(blocks)))]
+    try:
+        raw = llm.parse_json(llm.chat_model("verify").invoke(messages).content)
+    except Exception:
+        log.exception("근거 검증 실패")
+        return {"claims": [], "summary": {v: 0 for v in VERDICTS}}
+    judged = {int(x["id"]): x for x in raw if isinstance(x, dict) and str(x.get("id", "")).isdigit()} if isinstance(raw, list) else {}
+    for i, c in enumerate(claims, 1):
+        j = judged.get(i, {})
+        c["verdict"] = j.get("verdict") if j.get("verdict") in VERDICTS else "partial"
+        c["reason"] = str(j.get("reason", "판정 결과를 받지 못했습니다."))[:300]
+    summary = {v: sum(1 for c in claims if c["verdict"] == v) for v in VERDICTS}
+    return {"claims": claims, "summary": summary}
 
 
 # ------------------------------------------------------------------ 조건 탐색

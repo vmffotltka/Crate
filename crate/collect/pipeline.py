@@ -163,18 +163,15 @@ class CollectReport:
 
 
 # ------------------------------------------------------------------ 색인
-def index_document(item: dict, doc: SourceDocument, query: str, own: bool = False, scope_title: str | None = None) -> int:
-    """문서 1개를 청킹해 docs 컬렉션에 넣는다. 같은 (범위, 문서)의 이전 청크는 먼저 지운다(청크 설정 변경 대비).
+def prepare_document(item: dict, doc: SourceDocument, query: str, own: bool = False, scope_title: str | None = None):
+    """문서 1개 → (청크 Document 목록, 청크 ID 목록, 수집 기록 항목). 색인은 하지 않는다 (일괄 색인 · 재색인에서 함께 쓴다).
     item["id"] 가 검색 범위(item_id)가 된다: 앨범 ID, 또는 아티스트 · 프로듀서 문서는 "E:<QID>"."""
     from langchain_core.documents import Document
 
     cfg = settings()["chunking"]
     chunker = CHUNKERS.get(doc.source_type, chunk_document)
     chunks = chunker(doc.text, doc.title, cfg["chunk_size"], cfg["chunk_overlap"])
-    if not chunks:
-        return 0
     item_id = item["id"]
-    store.delete_where("docs", {"$and": [{"item_id": item_id}, {"doc_id": doc.doc_id}]})
     base = {
         "source_type": doc.source_type,
         "doc_id": doc.doc_id,
@@ -189,13 +186,23 @@ def index_document(item: dict, doc: SourceDocument, query: str, own: bool = Fals
     }
     documents = [Document(page_content=c.content, metadata={**base, "section": c.section, "chunk_index": c.index}) for c in chunks]
     ids = [f"{item_id}:{doc.doc_id}:{c.index}" for c in chunks]
-    store.store("docs").add_documents(documents, ids=ids)
-    collect_log().docs(item_id)[doc.doc_id] = {
+    entry = {
         "title": doc.title, "url": doc.url, "lang": doc.lang, "pageid": doc.pageid,
         "source_type": doc.source_type, "query": query, "own": own, "chunks": len(chunks),
         "chunk_size": cfg["chunk_size"], "chunk_overlap": cfg["chunk_overlap"], "indexed_at": _now(),
     }
-    return len(chunks)
+    return documents, ids, entry
+
+
+def index_document(item: dict, doc: SourceDocument, query: str, own: bool = False, scope_title: str | None = None) -> int:
+    """문서 1개를 청킹해 docs 컬렉션에 넣는다. 같은 (범위, 문서)의 이전 청크는 먼저 지운다(청크 설정 변경 대비)."""
+    documents, ids, entry = prepare_document(item, doc, query, own, scope_title)
+    if not documents:
+        return 0
+    store.delete_where("docs", {"$and": [{"item_id": item["id"]}, {"doc_id": doc.doc_id}]})
+    store.store("docs").add_documents(documents, ids=ids)
+    collect_log().docs(item["id"])[doc.doc_id] = entry
+    return len(documents)
 
 
 # ------------------------------------------------------------------ 프롬프트 1 · 2
@@ -329,7 +336,9 @@ def ensure_own_documents(item: dict, report: CollectReport, wiki: WikipediaSourc
 
 
 def collect_for_question(item: dict, question: str, progress: Progress | None = None,
-                         history: list[dict] | None = None) -> CollectReport:
+                         history: list[dict] | None = None, external: bool = True) -> CollectReport:
+    """external=False 면 프롬프트 1(검색문 · 어휘 검색어)까지만 하고 외부 문서는 찾지 않는다.
+    두 앨범 비교처럼, 질문에 다른 앨범이 나와 그 앨범 문서가 이 앨범 범위에 섞여 들어오면 안 되는 경우."""
     progress = progress or (lambda _msg: None)
     cfg = settings()["collect"]
     log = collect_log()
@@ -346,6 +355,11 @@ def collect_for_question(item: dict, question: str, progress: Progress | None = 
             plan.queries, plan.rewrite_en, plan.standalone, plan.keywords)
     except ValueError:
         report.notes.append("검색어 추출 결과를 해석하지 못해 항목 문서만 사용합니다.")
+
+    if not external:
+        report.notes.append("두 앨범 비교는 두 앨범이 이미 가진 문서(앨범 · 인물)만 근거로 씁니다.")
+        log.save()
+        return report
 
     new_queries = []
     for q in report.queries:
