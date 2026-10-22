@@ -86,7 +86,7 @@ button { font: inherit; color: inherit; }
 .brand:hover .brand-disc { animation: spin 1.6s linear infinite; }
 .brand-text { display: grid; line-height: 1; }
 .brand-text b { font: 400 21px/1 var(--font-display); letter-spacing: 0.12em; }
-.brand-text small { font: 500 8.5px/1 var(--font-mono); letter-spacing: 0.2em; color: var(--muted); margin-top: 5px; }
+.brand-text small { white-space: nowrap; font: 500 8.5px/1 var(--font-mono); letter-spacing: 0.2em; color: var(--muted); margin-top: 5px; }
 .tabs { display: flex; gap: 4px; margin-left: 10px; }
 .tab { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; color: var(--text-2); font-weight: 500; font-size: 14px; white-space: nowrap; }
 .tab svg { width: 16px; height: 16px; }
@@ -1041,7 +1041,10 @@ svg.tt-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* ------------------------------------------------------------- 오늘의 크레이트 (오래된 월넛 상자 + 레코드) */
 .crate-scene { --rec: clamp(118px, 11.5vw, 168px); --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.14' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.08 0 0 0 0 0.05 4.2 0 0 0 -1.75'/%3E%3C/filter%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0016 0.75' numOctaves='1' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.03 0 0 0 0 0.02 11 0 0 0 -7.6'/%3E%3C/filter%3E%3Cfilter id='l' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.4' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.80 0 0 0 0 0.76 0 0 0 0 0.68 0 5 0 0 -3.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23l)' opacity='.55'/%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"); --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.12 1.4 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --walnut: #6b5845; --walnut-lt: #8d7962; --walnut-dk: #2b2219; --chip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='60'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55 0.9' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -7 0 0 0 4.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
-  --brass: linear-gradient(135deg, #b9975a 0%, #8a6a35 22%, #5a4220 46%, #9a7a40 62%, #4a3518 84%, #7a5f32 100%);
+  --brass: linear-gradient(135deg, #8f7a52 0%, #6a5634 24%, #463620 48%, #75603b 64%, #3a2c18 86%, #5c4a2e 100%);
+  --iron: linear-gradient(135deg, #4a4540 0%, #2c2825 40%, #3a3430 62%, #24201d 100%);
+  --rust: radial-gradient(35% 30% at 30% 22%, rgba(150,72,24,.7), transparent 70%), radial-gradient(28% 40% at 18% 70%, rgba(120,55,18,.6), transparent 70%),
+    radial-gradient(30% 22% at 75% 20%, rgba(160,82,30,.5), transparent 70%);
   --patina: radial-gradient(60% 50% at 25% 70%, rgba(96,140,112,.42), transparent 70%), radial-gradient(40% 40% at 80% 25%, rgba(80,120,96,.3), transparent 70%);
   position: relative; padding: calc(var(--rec) * 0.12) 0 48px; }
 .crate-scene::before { content: ""; position: absolute; left: 10%; right: 10%; top: 0; height: 75%; pointer-events: none;
@@ -1083,7 +1086,11 @@ svg.tt-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
     radial-gradient(9% 30% at 14% 62%, rgba(20,8,0,.45), transparent 70%), radial-gradient(6% 22% at 63% 30%, rgba(20,8,0,.35), transparent 70%),
     radial-gradient(12% 40% at 84% 78%, rgba(20,8,0,.4), transparent 70%), radial-gradient(5% 14% at 36% 85%, rgba(20,8,0,.35), transparent 70%),
     radial-gradient(20% 50% at 50% 18%, rgba(255,225,180,.10), transparent 70%),
-    radial-gradient(130% 120% at 50% 35%, transparent 40%, rgba(8,4,0,.75)), var(--noise) 0 0 / 160px 160px, var(--noise) 40px 70px / 90px 90px;
+    linear-gradient(172deg, transparent 0 30%, rgba(225,210,185,.16) 30.2% 30.5%, transparent 30.7%) 12% 30% / 28% 60% no-repeat,
+    linear-gradient(186deg, transparent 0 48%, rgba(225,210,185,.13) 48.2% 48.6%, transparent 48.8%) 58% 70% / 22% 50% no-repeat,
+    linear-gradient(168deg, transparent 0 60%, rgba(10,5,0,.5) 60.2% 60.7%, transparent 61%) 80% 20% / 18% 70% no-repeat,
+    linear-gradient(180deg, transparent 55%, rgba(12,6,0,.45)),
+    radial-gradient(130% 120% at 50% 35%, transparent 32%, rgba(8,4,0,.82)), var(--noise) 0 0 / 160px 160px, var(--noise) 40px 70px / 90px 90px, var(--noise) 13px 5px / 60px 60px;
   mix-blend-mode: multiply; }
 .crate-front::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;   /* 모서리가 닳아 밝아진 부분 */
   background: linear-gradient(180deg, rgba(255,215,160,.16), transparent 6%), radial-gradient(14% 30% at 2% 4%, rgba(255,215,160,.14), transparent),
@@ -1101,29 +1108,29 @@ svg.tt-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
   box-shadow: inset 0 -3px 0 #140d07, inset 0 -6px 8px rgba(0,0,0,.6), inset 0 1px 0 rgba(0,0,0,.45); }
 .plank::before { content: ""; position: absolute; top: 18%; height: 2px; width: 16%; pointer-events: none;   /* 판자 끝이 결 따라 쪼개진 틈 */
   background: linear-gradient(90deg, rgba(15,9,4,.9), rgba(15,9,4,.4) 60%, transparent); left: var(--split-l, -100%); }
-.plank:nth-child(1) { --gx: -40px; --gy: -20px; --kx: 27%; --sx: 72%; --split-l: 0; flex: 1.04; filter: saturate(.75) brightness(.98); }
-.plank:nth-child(2) { --gx: -380px; --gy: -90px; --kx: 81%; --sx: 22%; flex: .97; transform: translateX(1.5px); filter: saturate(.7) brightness(.88); }
-.plank:nth-child(3) { --gx: -610px; --gy: -40px; --kx: 58%; --sx: 38%; --split-l: 0; flex: .99; transform: translateX(-1px); filter: saturate(.7) brightness(.8); box-shadow: none; }
+.plank:nth-child(1) { --gx: -40px; --gy: -20px; --kx: 27%; --sx: 72%; --split-l: 0; flex: 1.04; filter: saturate(.55) brightness(.9) contrast(1.05); }
+.plank:nth-child(2) { --gx: -380px; --gy: -90px; --kx: 81%; --sx: 22%; flex: .97; transform: translateX(1.5px); filter: saturate(.5) brightness(.8) contrast(1.05); }
+.plank:nth-child(3) { --gx: -610px; --gy: -40px; --kx: 58%; --sx: 38%; --split-l: 0; flex: .99; transform: translateX(-1px); filter: saturate(.5) brightness(.72) contrast(1.05); box-shadow: none; }
 .plank:nth-child(3)::before { top: 64%; width: 11%; }
 .plank::after { content: ""; position: absolute; inset: 0; pointer-events: none;   /* 판자 양 끝의 녹슨 못 */
   background: radial-gradient(circle at 2.6% 50%, #8a6a52 0 1.5px, #3a2414 2.6px, rgba(60,30,10,.5) 4px, transparent 6px),
     radial-gradient(circle at 97.4% 50%, #8a6a52 0 1.5px, #3a2414 2.6px, rgba(60,30,10,.5) 4px, transparent 6px); }
 /* 인두로 지진 낙인 글씨 */
-.brand { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%) rotate(-.4deg); font: 400 clamp(13px, 1.4vw, 19px)/1 "IM Fell English SC", Georgia, serif;
-  letter-spacing: .2em; color: #e8d6ab; opacity: .78; text-shadow: 0 0 1px rgba(232,214,171,.5); white-space: nowrap;
+.crate-mark { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%) rotate(-.4deg); font: 400 clamp(13px, 1.4vw, 19px)/1 "IM Fell English SC", Georgia, serif;
+  letter-spacing: .2em; color: #ddcba0; opacity: .66; text-shadow: 0 0 1px rgba(232,214,171,.5); white-space: nowrap;
   -webkit-mask-image: var(--chip); mask-image: var(--chip); -webkit-mask-size: 220px 60px; mask-size: 220px 60px; }
-.brand-l { left: 8%; }
-.brand-r { right: 8%; }
+.crate-mark-l { left: 8%; }
+.crate-mark-r { right: 8%; }
 /* 황동 라벨 홀더 + 바랜 종이 카드 (오래된 카드 목록함처럼) */
 .label-holder { position: absolute; left: 50%; top: 8%; z-index: 2; width: clamp(140px, 14vw, 190px); height: 44%; transform: translateX(-50%) rotate(.6deg); padding: 5px 7px; border-radius: 3px;
   background: var(--patina), var(--noise) 0 0 / 160px 160px, var(--brass); box-shadow: 0 2px 3px rgba(0,0,0,.6), inset 0 1px 0 rgba(230,205,150,.35), inset 0 -1px 0 rgba(40,25,5,.7); }
 .label-holder::before, .label-holder::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff1c4, #a77d34 55%, #4d3510); box-shadow: 0 1px 1px rgba(0,0,0,.7); }
+  background: radial-gradient(circle at 35% 30%, #9a8466, #4a3624 55%, #22170e); box-shadow: 0 1px 1px rgba(0,0,0,.7); }
 .label-holder::before { left: -10px; }
 .label-holder::after { right: -10px; }
 .label-card { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; height: 100%; border-radius: 1px;
   background: radial-gradient(5% 12% at 18% 70%, rgba(120,70,20,.35), transparent 70%), radial-gradient(4% 10% at 82% 30%, rgba(120,70,20,.3), transparent 70%),
-    radial-gradient(30% 60% at 70% 80%, rgba(140,90,30,.25), transparent 70%), var(--noise) 0 0 / 160px 160px, linear-gradient(180deg, #d8c497, #b9a06c);
+    radial-gradient(30% 60% at 70% 80%, rgba(140,90,30,.25), transparent 70%), radial-gradient(25% 45% at 12% 25%, rgba(110,70,25,.3), transparent 70%), var(--noise) 0 0 / 160px 160px, var(--noise) 30px 10px / 70px 70px, linear-gradient(180deg, #ccb685, #a88f5c);
   box-shadow: inset 0 0 8px rgba(80,50,15,.6), inset 0 1px 2px rgba(0,0,0,.4); color: #36220f;
   clip-path: polygon(0 0, 100% 0, 100% 72%, 91% 100%, 0 100%); }
 .label-card::after { content: ""; position: absolute; right: 0; bottom: 0; width: 9%; height: 28%; background: linear-gradient(225deg, #8f7849 50%, transparent 50%); opacity: .9; }
@@ -1134,11 +1141,13 @@ svg.tt-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
   background: radial-gradient(70% 90% at 50% 0%, rgba(20,10,0,.85) 0 45%, transparent 48%), var(--patina), var(--brass); z-index: 2;
   box-shadow: 0 3px 4px rgba(0,0,0,.65), inset 0 -2px 2px rgba(60,35,5,.6), inset 0 1px 0 rgba(255,245,210,.5); }
 /* 황동 모서리 보강판 + 리벳 */
-.brace { position: absolute; z-index: 2; width: clamp(26px, 2.6vw, 36px); height: clamp(26px, 2.6vw, 36px); background: var(--patina), var(--noise) 0 0 / 160px 160px, var(--brass);
-  clip-path: polygon(0 0, 100% 0, 100% 34%, 34% 34%, 34% 100%, 0 100%); filter: drop-shadow(0 1px 1px rgba(0,0,0,.7)); }
-.brace::after { content: ""; position: absolute; inset: 0;
-  background: radial-gradient(circle at 17% 17%, #fff1c4 0 1px, #6b4b17 2.2px, transparent 3px), radial-gradient(circle at 72% 17%, #fff1c4 0 1px, #6b4b17 2.2px, transparent 3px),
-    radial-gradient(circle at 17% 72%, #fff1c4 0 1px, #6b4b17 2.2px, transparent 3px), radial-gradient(70% 70% at 30% 30%, rgba(110,140,110,.25), transparent);   /* 리벳 · 녹청 */ }
+.brace { position: absolute; z-index: 2; width: clamp(26px, 2.6vw, 36px); height: clamp(26px, 2.6vw, 36px);
+  background: var(--rust), var(--noise) 0 0 / 160px 160px, var(--iron);
+  clip-path: polygon(0 0, 100% 0, 100% 30%, 30% 30%, 30% 100%, 0 100%); filter: drop-shadow(0 1px 1px rgba(0,0,0,.8)) saturate(.8); opacity: .92; }
+.brace::after { content: ""; position: absolute; inset: 0;   /* 녹슨 리벳 */
+  background: radial-gradient(circle at 15% 15%, #8a6a50 0 .8px, #2a1d14 2px, rgba(110,50,15,.6) 3px, transparent 3.6px),
+    radial-gradient(circle at 72% 15%, #8a6a50 0 .8px, #2a1d14 2px, rgba(110,50,15,.6) 3px, transparent 3.6px),
+    radial-gradient(circle at 15% 72%, #8a6a50 0 .8px, #2a1d14 2px, rgba(110,50,15,.6) 3px, transparent 3.6px); }
 .brace.tl { left: 0; top: 0; }
 .brace.tr { right: 0; top: 0; transform: scaleX(-1); }
 .brace.bl { left: 0; bottom: 0; transform: scaleY(-1); }
@@ -1157,6 +1166,16 @@ svg.tt-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
   .crate-records { justify-content: flex-start; overflow-x: auto; inset: 0 18px; padding-left: 8px; padding-right: 60px; scrollbar-width: none; }
   .crate-records::-webkit-scrollbar { display: none; }
   .record { margin-left: calc(var(--rec) * -0.42); }
-  .brand { display: none; }
+  .crate-mark { display: none; }
   .crate-caption em { margin-left: 0; }
 }
+
+/* 좁은 폭: 로고 부제를 숨겨 상단 바가 넘치지 않게 */
+@media (max-width: 760px) { .brand-text small { display: none; } }
+@media (max-width: 640px) { .brand-text { display: none; } }
+@media (max-width: 900px) {
+  .tabs { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .topbar-end { flex: none; }
+}
+@media (max-width: 700px) { .tab svg { display: none; } .tab { padding: 7px 10px; } }

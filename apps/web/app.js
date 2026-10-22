@@ -326,7 +326,7 @@ function crateBox(items) {
           aria-label="${esc(`${it.title} — ${it.artists.join(", ")}${it.year ? `, ${it.year}` : ""}`)}">${sleeve(it, "crate").replace('loading="lazy"', 'loading="eager"')}</button>`).join("")}</div>
       <div class="crate-front" aria-hidden="true">
         <span class="plank"></span><span class="plank"></span><span class="plank"></span>
-        <span class="brand brand-l">Crate Record Co.</span><span class="brand brand-r">Est. MCMLXXIII</span>
+        <span class="crate-mark crate-mark-l">Crate Record Co.</span><span class="crate-mark crate-mark-r">Est. MCMLXXIII</span>
         <span class="label-holder"><span class="label-card"><small>Hip · Hop · Records</small><b>N° ${no}</b></span></span>
         <span class="pull"></span>
         <span class="brace tl"></span><span class="brace tr"></span><span class="brace bl"></span><span class="brace br"></span>
