@@ -290,7 +290,7 @@ function renderAlbumList({ reset = false } = {}) {
 
 // ---------------------------------------------------------------- 첫 화면
 async function renderLanding() {
-  const featured = await api("/api/featured").catch(() => []);
+  const featured = await api("/api/featured?k=12").catch(() => []);
   const ticker = state.items.slice(0, 28).map((it) =>
     `<button type="button" data-album="${esc(it.id)}" tabindex="-1">${esc(it.title)}<small>${esc(it.artists[0])}</small></button>`).join("");
   $("#landing").innerHTML = `
@@ -310,8 +310,47 @@ async function renderLanding() {
     <div class="features">
       ${Object.values(MODES).map((m) => `<div class="feature">${m.icon}<h3>${m.label}</h3><p>${m.desc}</p></div>`).join("")}
     </div>
-    <div class="section-title"><h2>오늘의 크레이트</h2><span>인지도 상위 앨범 중 매일 여섯 장</span></div>
-    <div class="grid">${featured.map((it) => albumCard(it)).join("")}</div>`;
+    <div class="section-title"><h2>오늘의 크레이트</h2><span>인지도 상위 앨범 중 매일 열두 장 · ${matchMedia("(hover: none)").matches ? "판을 눌러 열어 보세요" : "판에 마우스를 올려 꺼내 보세요"}</span></div>
+    ${crateBox(featured)}`;
+  bindCrate();
+}
+
+// ---------------------------------------------------------------- 오늘의 크레이트: 나무 상자에 꽂힌 레코드를 뒤적이는 화면
+function crateBox(items) {
+  if (!items.length) return "";
+  const no = String(new Date().getDate()).padStart(2, "0");
+  return `<div class="crate-scene">
+    <div class="crate" role="list" aria-label="오늘의 크레이트 앨범 ${items.length}장">
+      <div class="crate-back" aria-hidden="true"></div>
+      <div class="crate-records">${items.map((it, i) => `<button type="button" class="record" role="listitem" data-id="${esc(it.id)}" style="--i:${i}"
+          aria-label="${esc(`${it.title} — ${it.artists.join(", ")}${it.year ? `, ${it.year}` : ""}`)}">${sleeve(it, "crate").replace('loading="lazy"', 'loading="eager"')}</button>`).join("")}</div>
+      <div class="crate-front" aria-hidden="true"><span class="crate-handle"></span><span class="crate-stencil">CRATE · NO.${no}</span></div>
+    </div>
+    <div class="crate-caption" id="crateCaption" aria-live="polite"></div>
+  </div>`;
+}
+
+function crateCaption(btn) {
+  const it = state.items.find((x) => x.id === btn?.dataset.id);
+  if (!it) return;
+  $("#crateCaption").innerHTML = `<b>${esc(it.title)}</b><span>${esc(it.artists.join(", "))}${it.year ? ` · ${esc(it.year)}` : ""}</span>
+    ${(it.genres || []).slice(0, 2).map((g) => `<span class="chip">${esc(g)}</span>`).join("")}<em>눌러서 앨범 열기 ${ICON.arrow}</em>`;
+}
+
+function bindCrate() {
+  const box = $(".crate-records");
+  if (!box) return;
+  const pick = (e) => {
+    const r = e.target.closest(".record");
+    if (!r) return;
+    box.querySelectorAll(".record.up").forEach((x) => x !== r && x.classList.remove("up"));
+    r.classList.add("up");
+    crateCaption(r);
+  };
+  box.addEventListener("mouseover", pick);
+  box.addEventListener("focusin", pick);
+  box.addEventListener("mouseleave", () => box.querySelectorAll(".record.up").forEach((x) => x.classList.remove("up")));
+  crateCaption(box.querySelector(".record"));
 }
 
 function albumCard(it, reason = null) {
@@ -1576,7 +1615,7 @@ function bind() {
     if (t.id === "miniOpen" && player.itemId) { location.hash = `#/album/${encodeURIComponent(player.itemId)}`; return; }
     if (t.id === "nextBtn") { nextTrack(); return; }
     if (t.id === "listBtn") { player.open = !player.open; updateDeck(); return; }
-    if (t.matches(".album-item, .card")) { location.hash = `#/album/${encodeURIComponent(t.dataset.id)}`; return; }
+    if (t.matches(".album-item, .card, .record")) { location.hash = `#/album/${encodeURIComponent(t.dataset.id)}`; return; }
     if (t.matches(".mode-tab")) { state.mode = t.dataset.mode; renderModes(); syncComposer(); $("#prompt").focus(); return; }
     if (t.dataset.suggest) { ask(t.dataset.suggest); return; }
     if (t.dataset.dig) { dig(t.dataset.dig); return; }
