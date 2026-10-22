@@ -182,7 +182,8 @@ function inline(text) {
 }
 
 function markdown(text) {
-  const blocks = String(text || "").replace(/\r/g, "").split(/\n{2,}/);
+  // 모델이 소제목을 앞 문장에 붙여 쓰면("…[근거 7]### 소제목") 줄을 나눠 소제목으로 보이게 한다
+  const blocks = String(text || "").replace(/\r/g, "").replace(/([^\n#])[ \t]*(#{2,4}[ \t]+\S)/g, "$1\n\n$2").split(/\n{2,}/);
   return blocks.map((block) => {
     const lines = block.split("\n").filter((l) => l.trim());
     if (!lines.length) return "";
@@ -504,7 +505,7 @@ function renderMessage(m, i) {
     body = `<div class="error-box">${esc(m.error)}</div>`;
   } else {
     const r = m.result;
-    body = `<div class="answer${state.active === i ? " active" : ""}" data-index="${i}">
+    body = `<div class="answer${state.active === i ? " active" : ""}${m.verifyAll ? " verify-all" : ""}" data-index="${i}">
       ${r.retrieval?.standalone ? `<div class="resolved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>이전 대화를 이어서 <b>${esc(r.retrieval.standalone)}</b> 로 이해하고 답했습니다</span></div>` : ""}
       ${r.verdict ? `<div class="stamp ${VERDICT[r.verdict] ?? "v-unknown"}"><small>판정</small>${esc(r.verdict)}</div>` : ""}
       <div class="md">${markdown(r.answer)}</div>
@@ -1176,7 +1177,8 @@ function verifyChip(m, i) {
   const s = m.verify.summary || {};
   if (!m.verify.claims?.length) return "";
   const weak = (s.unsupported || 0) > 0 ? "weak" : (s.partial || 0) > 0 ? "mixed" : "ok";
-  return `<button type="button" class="ghost-btn verify-chip ${weak}" data-open="${i}" data-tab="verify" title="문장마다 인용 근거가 뒷받침하는지 확인한 결과">
+  return `<button type="button" class="ghost-btn verify-chip ${weak}" data-vtoggle="${i}" aria-pressed="${!!m.verifyAll}"
+    title="${m.verifyAll ? "누르면 답변의 판정 표시를 문제 문장만 남깁니다" : "누르면 답변의 모든 문장에 판정(지지 · 부분 · 근거 약함)을 표시하고 문장별 이유를 엽니다"}">
     ${ICON.check}검증 · 지지 ${s.supported || 0}${s.partial ? ` · 부분 ${s.partial}` : ""}${s.unsupported ? ` · 약함 ${s.unsupported}` : ""}</button>`;
 }
 
@@ -1186,12 +1188,121 @@ function verifyView(v) {
   return `<div class="verify">
     <p class="muted small">답변에서 근거 번호가 붙은 문장 ${v.claims.length}개를, 그 문장이 인용한 근거 원문과 하나씩 대조했습니다.
       <b class="v-supported">지지 ${s.supported}</b> · <b class="v-partial">부분 ${s.partial}</b> · <b class="v-unsupported">근거 약함 ${s.unsupported}</b></p>
-    ${v.claims.map((c) => `<div class="claim v-${c.verdict}">
+    <p class="muted small verify-legend">답변에서 <span class="lg lg-partial">점선 밑줄</span>은 부분, <span class="lg lg-unsupported">물결 밑줄</span>은 근거 약함인 문장입니다.
+      카드에 마우스를 올리면 답변의 그 문장이 강조되고, 누르면 그 문장으로 이동합니다.</p>
+    ${v.claims.map((c, k) => `<div class="claim v-${c.verdict}" data-claim="${k}" tabindex="0">
       <div class="claim-head"><span class="claim-tag">${VERDICT_ICON[c.verdict]}${VERIFY_LABEL[c.verdict]}</span>
         ${c.cited.map((n) => `<button type="button" class="cite" data-n="${n}">근거 ${n}</button>`).join("")}</div>
-      <p class="claim-text">${esc(c.text)}</p><p class="claim-why">${esc(c.reason)}</p></div>`).join("")}
+      <p class="claim-text">${esc(c.text.replace(/\*\*|`/g, ""))}</p><p class="claim-why">${esc(c.reason)}</p></div>`).join("")}
   </div>`;
 }
+// 답변 본문에서 검증한 문장을 찾아 감싼다: 부분 · 근거 약함은 늘 밑줄, 지지는 배지를 눌러 '전체 표시'일 때만 보인다.
+// 판정 문장은 원문(마크다운)에서 근거 표기를 뺀 글이므로, 화면 글자에서 공백 · 마크다운 기호를 빼고 맞춘다.
+const squeeze = (t) => t.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/^\s*\d+[.)]\s+/, "").replace(/[*`|#]/g, "").replace(/\s+/g, "");
+
+function textChars(md) {
+  const chars = [];
+  const walk = document.createTreeWalker(md, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.parentElement.closest(".cite") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  });
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    for (let o = 0; o < n.data.length; o += 1) if (!/\s/.test(n.data[o])) chars.push({ node: n, o, ch: n.data[o] });
+  }
+  return chars;
+}
+
+function markClaims(answerEl, m) {
+  const md = answerEl.querySelector(".md");
+  const claims = m?.verify?.claims;
+  if (!md || !claims?.length || answerEl.dataset.vmarked) return;
+  answerEl.dataset.vmarked = "1";
+  let from = 0;
+  claims.forEach((c, k) => {
+    const want = squeeze(c.text);
+    if (want.length < 4) return;
+    const chars = textChars(md);
+    const flat = chars.map((x) => x.ch).join("");
+    let at = flat.indexOf(want, from);
+    if (at < 0) at = flat.indexOf(want);
+    let len = want.length;
+    if (at < 0) {   // 글자가 조금 다르면 앞부분으로 위치를 찾고 길이만큼 표시
+      const head = want.slice(0, Math.min(24, want.length));
+      at = flat.indexOf(head, from);
+      if (at < 0) at = flat.indexOf(head);
+      len = Math.min(want.length, flat.length - at);
+    }
+    if (at < 0) return;
+    from = at + len;
+    const span = chars.slice(at, at + len);
+    if (span.some((x) => x.node.parentElement.closest(".vc"))) return;   // 다른 문장과 겹치면 건너뛴다
+    const byNode = new Map();
+    for (const x of span) {
+      const r = byNode.get(x.node) ?? { a: x.o, b: x.o };
+      r.b = x.o;
+      byNode.set(x.node, r);
+    }
+    for (const [node, { a, b }] of byNode) {
+      const tail = node.splitText(b + 1);
+      const mid = node.splitText(a);
+      const w = document.createElement("span");
+      w.className = `vc vc-${c.verdict}`;
+      w.dataset.claim = String(k);
+      mid.parentNode.insertBefore(w, tail);
+      w.appendChild(mid);
+    }
+  });
+}
+
+function markAllClaims() {
+  const msgs = chat();
+  document.querySelectorAll("#thread .answer[data-index]:not(.streaming)").forEach((el) => markClaims(el, msgs[Number(el.dataset.index)]));
+}
+
+// 지지 문장은 '전체 표시'일 때만 반응한다
+const claimMarkActive = (mark) => !mark.classList.contains("vc-supported") || mark.closest(".answer")?.classList.contains("verify-all");
+
+function setClaimFocus(index, k, on) {
+  document.querySelectorAll(`#thread .answer[data-index="${index}"] .vc[data-claim="${k}"]`).forEach((x) => x.classList.toggle("vc-focus", on));
+}
+
+function showClaimTip(mark) {
+  const i = Number(mark.closest(".answer")?.dataset.index);
+  const c = chat()[i]?.verify?.claims?.[Number(mark.dataset.claim)];
+  if (!c) return;
+  const tip = $("#citeTip");
+  tip.innerHTML = `<div class="ev-head"><span class="claim-tag tip-${c.verdict}">${VERDICT_ICON[c.verdict]}${VERIFY_LABEL[c.verdict]}</span>
+      ${c.cited.map((n) => `<span class="ev-n">근거 ${n}</span>`).join("")}</div>
+    <p>${esc(c.reason)}</p><div class="tip-foot">누르면 라이너 노트의 검증 결과로 이동합니다</div>`;
+  tip.hidden = false;
+  const r = [...mark.closest(".answer").querySelectorAll(`.vc[data-claim="${mark.dataset.claim}"]`)].pop().getBoundingClientRect();
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  const left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8));
+  const above = mark.getBoundingClientRect().top - h - 10;
+  tip.style.left = `${left}px`;
+  tip.style.top = `${above > 70 ? above : r.bottom + 10}px`;
+  tip.classList.toggle("below", above <= 70);
+}
+
+function focusClaimCard(mark) {
+  const i = Number(mark.closest(".answer").dataset.index);
+  const k = mark.dataset.claim;
+  hideTip();
+  state.active = i;
+  state.notesTab = "verify";
+  renderNotes();
+  openNotes();
+  const card = $(`#notesBody .claim[data-claim="${k}"]`);
+  if (card) { card.scrollIntoView({ block: "center", behavior: "smooth" }); card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
+}
+
+function focusClaimSentence(k) {
+  const marks = [...document.querySelectorAll(`#thread .answer[data-index="${state.active}"] .vc[data-claim="${k}"]`)];
+  if (!marks.length) return;
+  if (narrow(1280)) closeDrawers();
+  marks[0].scrollIntoView({ block: "center", behavior: "smooth" });
+  marks.forEach((x) => { x.classList.remove("vc-flash"); void x.offsetWidth; x.classList.add("vc-flash"); });
+}
+
 const VERDICT_ICON = {
   supported: '<svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg>',
   partial: '<svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>',
@@ -1589,6 +1700,21 @@ function bind() {
     if (e.target.id === "volRange") { const v = Number(e.target.value); audio.volume = v; audio.muted = v === 0; }
   });
   document.addEventListener("click", (e) => {
+    const vtoggle = e.target.closest("[data-vtoggle]");
+    if (vtoggle) {   // 검증 배지: 답변 전체 판정 표시 켜기 / 끄기 (켤 때 라이너 노트의 검증 탭도 연다)
+      const i = Number(vtoggle.dataset.vtoggle);
+      const m = chat()[i];
+      if (!m?.verify?.claims) return;
+      m.verifyAll = !m.verifyAll;
+      $(`#thread .answer[data-index="${i}"]`)?.classList.toggle("verify-all", m.verifyAll);
+      vtoggle.setAttribute("aria-pressed", String(m.verifyAll));
+      if (m.verifyAll) { state.active = i; state.notesTab = "verify"; renderNotes(); openNotes(); }
+      return;
+    }
+    const mark = e.target.closest(".vc");
+    if (mark && !e.target.closest(".cite") && claimMarkActive(mark)) { focusClaimCard(mark); return; }
+    const card = e.target.closest(".claim[data-claim]");
+    if (card && !e.target.closest(".cite")) { focusClaimSentence(Number(card.dataset.claim)); return; }
     const regen = e.target.closest("[data-regen]");
     if (regen && !state.busy) {   // 저장된 답변 → 같은 질문을 새로 생성 (마지막 질문 · 답변 쌍을 바꾼다)
       const msgs = chat();
@@ -1670,12 +1796,30 @@ function bind() {
   // 터치 화면에는 호버가 없다: 근거 번호를 누르면 라이너 노트(서랍)가 그 근거를 펼치므로 말풍선은 띄우지 않는다
   const touch = matchMedia("(hover: none)").matches;
   document.addEventListener("mouseover", (e) => { const c = e.target.closest?.(".cite"); if (c && !touch) showTip(c); });
+  // 검증 문장 ↔ 검증 카드 (답변 · 라이너 노트 양쪽에서 같은 문장을 함께 강조)
+  new MutationObserver(markAllClaims).observe($("#thread"), { childList: true });
+  document.addEventListener("mouseover", (e) => {
+    const mark = e.target.closest?.(".vc");
+    if (mark && !e.target.closest(".cite") && claimMarkActive(mark)) {
+      setClaimFocus(mark.closest(".answer").dataset.index, mark.dataset.claim, true);
+      if (!touch) showClaimTip(mark);
+    }
+    const card = e.target.closest?.("#notesBody .claim[data-claim]");
+    if (card) setClaimFocus(state.active, card.dataset.claim, true);
+  });
+  document.addEventListener("mouseout", (e) => {
+    const mark = e.target.closest?.(".vc");
+    if (mark && !mark.contains(e.relatedTarget)) { setClaimFocus(mark.closest(".answer").dataset.index, mark.dataset.claim, false); if (!e.relatedTarget?.closest?.(".cite")) hideTip(); }
+    const card = e.target.closest?.("#notesBody .claim[data-claim]");
+    if (card && !card.contains(e.relatedTarget)) setClaimFocus(state.active, card.dataset.claim, false);
+  });
   document.addEventListener("mouseout", (e) => { if (e.target.closest?.(".cite") && !e.relatedTarget?.closest?.(".cite")) hideTip(); });
   document.addEventListener("focusin", (e) => { if (e.target.matches?.(".cite") && !touch) showTip(e.target); });
   document.addEventListener("focusout", (e) => { if (e.target.matches?.(".cite")) hideTip(); });
   $("#main").addEventListener("scroll", hideTip, { passive: true });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { closeDrawers(); hideTip(); }
+    if (e.key === "Enter" && e.target.matches?.("#notesBody .claim[data-claim]")) focusClaimSentence(Number(e.target.dataset.claim));
     const track = e.target.closest?.(".track");
     if (track && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); playFromDeck(Number(track.dataset.track)); }
   });

@@ -230,6 +230,18 @@ def main() -> None:
           [c["group"] for c in cat] == sorted([c["group"] for c in cat], key=lambda g: g != "style")
           and all(a["count"] >= b["count"] for a, b in zip(cat, cat[1:]) if a["group"] == b["group"]))
 
+    print("\n[추가] 근거 검증 문장 표시 (Streamlit)")
+    from apps.streamlit.components import mark_weak_claims
+    ans = "DJ 프리미어가 프로듀싱했습니다.[근거 2] 피아노 루프는 Mind Rain 에서 왔습니다.[근거 3] 녹음은 1993년에 끝났습니다.[근거 4]"
+    marked, n = mark_weak_claims(ans, {"claims": [
+        {"text": "DJ 프리미어가 프로듀싱했습니다.", "verdict": "supported"},
+        {"text": "피아노 루프는 Mind Rain 에서 왔습니다.", "verdict": "partial"},
+        {"text": "녹음은 1993년에 끝났습니다.", "verdict": "unsupported"}]})
+    check("부분 → 주황 · 근거 약함 → 빨강, 지지는 그대로",
+          n == 2 and ":orange[피아노 루프는" in marked and ":red[녹음은" in marked and ":green[" not in marked
+          and marked.startswith("DJ 프리미어가") and "[근거 3]" in marked, marked)
+    check("검증 결과가 없으면 본문 그대로", mark_weak_claims(ans, None) == (ans, 0))
+
     print("\n[그래프 구조]")
     g = graph.build_graph().get_graph()
     print(g.draw_mermaid())

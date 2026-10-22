@@ -197,6 +197,23 @@ def with_cite_badges(answer: str, evidence: list[dict] | None = None) -> str:
     return CITE_RE.sub(repl, answer.replace("$", "\\$"))
 
 
+CLAIM_COLOR = {"partial": "orange", "unsupported": "red"}
+
+
+def mark_weak_claims(answer: str, verify: dict | None) -> tuple[str, int]:
+    """근거 검증에서 '부분' · '근거 약함'으로 나온 문장을 본문에서 찾아 색 글씨로 바꾼다 (지지 문장은 그대로).
+    판정 문장은 원문에서 근거 표기를 뺀 글이므로 원문에 그대로 있을 때만 바꾼다. (바꾼 본문, 표시한 문장 수)"""
+    n = 0
+    for c in (verify or {}).get("claims", []):
+        color = CLAIM_COLOR.get(c["verdict"])
+        text = c["text"].strip()
+        if not color or len(text) < 8 or "[" in text or "]" in text or text not in answer:
+            continue
+        answer = answer.replace(text, f":{color}[{text}]", 1)
+        n += 1
+    return answer, n
+
+
 def source_badge(source_type: str, label: str) -> str:
     color, icon = SOURCE_STYLE.get(source_type, ("gray", ":material/description:"))
     return f":{color}-badge[{icon} {label}]"
@@ -264,7 +281,10 @@ def render_result(result: dict) -> None:
         color, icon = VERDICT_STYLE.get(result["verdict"], ("gray", ":material/help:"))
         st.badge(f"판정 · {result['verdict']}", icon=icon, color=color)
 
-    st.markdown(with_cite_badges(result["answer"], result.get("evidence")))
+    body, marked = mark_weak_claims(result["answer"], result.get("verify"))
+    st.markdown(with_cite_badges(body, result.get("evidence")))
+    if marked:
+        st.caption(":orange[주황 글씨]는 근거가 일부만 뒷받침하는 문장, :red[빨강 글씨]는 근거가 약한 문장입니다 (아래 '근거 검증'에서 이유 확인).")
 
     if result["no_citation"]:
         st.warning("이 답변에는 인용된 근거가 없습니다. 수집한 문서에서 확인된 내용이 아닐 수 있습니다.",

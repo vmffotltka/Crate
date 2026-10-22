@@ -1179,3 +1179,28 @@ svg.tt-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
   .topbar-end { flex: none; }
 }
 @media (max-width: 700px) { .tab svg { display: none; } .tab { padding: 7px 10px; } }
+
+/* 근거 검증 문장 표시: 부분 · 근거 약함은 늘, 지지는 '전체 표시'(검증 배지)일 때만 */
+.vc { border-radius: 3px; transition: background .15s, box-shadow .15s; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.vc-partial, .vc-unsupported { cursor: pointer; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.vc-partial { text-decoration: underline dotted rgba(252, 211, 77, .9); text-decoration-thickness: 2px; }
+.vc-unsupported { text-decoration: underline wavy rgba(252, 165, 165, .95); text-decoration-thickness: 1.2px; }
+.answer.verify-all .vc { cursor: pointer; }
+.answer.verify-all .vc-supported { text-decoration: underline solid rgba(134, 239, 172, .55); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.answer.verify-all .vc-partial { background: rgba(252, 211, 77, .08); }
+.answer.verify-all .vc-unsupported { background: rgba(252, 165, 165, .09); }
+.vc-supported.vc-focus { background: rgba(134, 239, 172, .14); }
+.vc-partial.vc-focus { background: rgba(252, 211, 77, .18); }
+.vc-unsupported.vc-focus { background: rgba(252, 165, 165, .2); }
+@keyframes vcflash { 0%, 60% { box-shadow: 0 0 0 3px rgba(255, 255, 255, .25); } 100% { box-shadow: 0 0 0 3px transparent; } }
+.vc-flash { animation: vcflash 1.6s ease; }
+.verify-chip[aria-pressed="true"] { background: var(--surface-2); box-shadow: inset 0 0 0 1px currentColor; }
+.claim[data-claim] { cursor: pointer; transition: border-color .15s, background .15s; }
+.claim[data-claim]:hover, .claim[data-claim]:focus-visible { background: var(--surface-2); outline: none; }
+.claim.flash { animation: vcflash 1.6s ease; }
+.verify-legend .lg { color: var(--text-2); text-underline-offset: 3px; }
+.verify-legend .lg-partial { text-decoration: underline dotted rgba(252, 211, 77, .9) 2px; }
+.verify-legend .lg-unsupported { text-decoration: underline wavy rgba(252, 165, 165, .95) 1.2px; }
+.cite-tip .claim-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; }
+.cite-tip .claim-tag svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+.cite-tip .tip-supported { color: #86efac; } .cite-tip .tip-partial { color: #fcd34d; } .cite-tip .tip-unsupported { color: #fca5a5; }
