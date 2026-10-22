@@ -1036,6 +1036,8 @@ if ("mediaSession" in navigator) {
 
 // ---------------------------------------------------------------- 질문 보내기
 async function ask(question, { fresh = false } = {}) {
+  // 인물 · 원곡 대화는 그 대상의 모드로만 보낸다 (앨범 모드로 보내면 서버가 "앨범을 찾을 수 없습니다"로 거절)
+  if (state.subject && state.mode !== state.subject.kind) { state.mode = state.subject.kind; renderModes(); }
   const compare = state.mode === "compare";
   if (compare && !state.compareWith) { flashComparePick(); return; }
   const text = question.trim() || (compare ? "두 앨범을 비교해 줘." : "");
@@ -1596,8 +1598,9 @@ function bind() {
       return;
     }
     const fchip = e.target.closest(".fchip");
-    if (fchip) {   // 이어서 물어보기 칩 → 질의응답 모드로 바로 보낸다
-      if (state.mode !== "qa") { state.mode = "qa"; renderModes(); }
+    if (fchip) {   // 이어서 물어보기 칩 → 앨범은 질의응답, 인물 · 원곡은 그 대상의 모드로 바로 보낸다
+      const mode = state.subject ? state.subject.kind : "qa";
+      if (state.mode !== mode) { state.mode = mode; renderModes(); }
       ask(fchip.dataset.followup);
       return;
     }
