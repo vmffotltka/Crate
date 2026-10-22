@@ -31,6 +31,7 @@ class RAGState(TypedDict, total=False):
     mode: Mode
     search_query: str      # 비어 있으면 question 으로 검색
     extra_queries: list[str]  # 함께 검색할 문장 (프롬프트 1 의 영어 검색문)
+    keywords: list[str]       # 어휘 검색할 고유명사 (프롬프트 1)
     top_k: int | None
     search_type: str | None
     evidence: list[dict]   # 검색된 근거 전체
@@ -41,7 +42,8 @@ class RAGState(TypedDict, total=False):
 
 def retrieve_node(state: RAGState) -> dict:
     query = state.get("search_query") or state["question"]
-    ev = retrieve(state["item_id"], query, state.get("top_k"), state.get("search_type"), state.get("extra_queries"))
+    ev = retrieve(state["item_id"], query, state.get("top_k"), state.get("search_type"), state.get("extra_queries"),
+                  state.get("keywords"))
     return {"evidence": [e.to_dict() for e in ev]}
 
 
@@ -75,13 +77,14 @@ def build_graph():
 
 def run(item_id: str, question: str, mode: Mode = "qa", search_query: str = "",
         top_k: int | None = None, search_type: str | None = None, extra_queries: list[str] | None = None,
+        keywords: list[str] | None = None,
         on_token: Callable[[str], None] | None = None,
         on_evidence: Callable[[list[dict]], None] | None = None) -> RAGState:
     """그래프 실행. on_token · on_evidence 가 있으면 스트림 모드로 돌려
     retrieve 가 끝나는 즉시 근거를, generate 의 LLM 토큰을 생성되는 대로 넘긴다 (그래프 구조는 그대로)."""
     inputs = {
         "item_id": item_id, "question": question, "mode": mode, "search_query": search_query,
-        "top_k": top_k, "search_type": search_type, "extra_queries": extra_queries or [],
+        "top_k": top_k, "search_type": search_type, "extra_queries": extra_queries or [], "keywords": keywords or [],
     }
     if on_token is None and on_evidence is None:
         return build_graph().invoke(inputs)

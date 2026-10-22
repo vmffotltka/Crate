@@ -30,20 +30,41 @@ QUERY_SYSTEM = """\
   한국어 문서가 있을 법한 일반 개념(장르, 널리 알려진 사건)만 lang "ko" 로도 쓸 수 있다.
 - 질문과 무관한 일반 검색어(예: "hip hop", "rap")는 만들지 않는다.
 
-- rewrite_en: 수집된 문서(대부분 영어) 안에서 답을 찾기 위한 영어 검색 문장. 질문의 뜻을 그대로 영어로 옮기되
+- standalone: [이전 대화]가 있으면, 질문 속 지시어 · 생략("그 사람", "그 곡", "거기서", "더 자세히")을 이전 대화로 풀어
+  이전 대화 없이도 뜻이 통하는 한국어 질문 한 문장으로 다시 쓴다. 무엇을 묻는지만 풀어 쓰고,
+  이전 답변에 나온 내용을 사실로 덧붙이지 않는다. 이전 대화가 없거나 질문이 이미 완결되면 질문을 그대로 쓴다.
+  예) 이전: "Illmatic 프로듀서는?" → 답: "DJ Premier, Pete Rock …" / 질문: "그 중 첫 번째 사람의 다른 대표작은?"
+      → "DJ Premier 가 프로듀싱한 다른 대표작은 무엇인가?"
+- 검색어 · rewrite_en · keywords 는 standalone 을 기준으로 만든다.
+- keywords: standalone 에 **이미 나온** 고유명사(인물 · 곡 · 앨범 · 상 · 레이블 이름)와 핵심 용어를, 영어 위키백과
+  문서에 글자 그대로 나올 원어 표기로 옮긴 것. 최대 5개. 질문이 여러 가지를 함께 물으면 각각의 핵심 용어를 넣는다.
+  예) "DJ 프리미어가 만든 다른 곡은?" → ["DJ Premier"] / "총괄 프로듀서는 누구고 첫 주에 몇 장 팔렸어?"
+  → ["executive producer", "first week"]. "album", "song" 같은 일반 단어는 넣지 않는다.
+  답을 추측해 넣지 않는다(질문에 없는 곡 이름 등 금지). 선택한 앨범 제목과 그 앨범 아티스트 이름은
+  모든 문서에 나오므로 넣지 않는다. 해당하는 이름이 없으면 빈 배열.
+- rewrite_en: 수집된 문서(대부분 영어) 안에서 답을 찾기 위한 영어 검색 문장. standalone 의 뜻을 그대로 영어로 옮기되
   앨범 · 아티스트 이름과 핵심 용어를 넣는다. 예) "Was My Beautiful Dark Twisted Fantasy nominated for Grammy Album of the Year?"
 
 [출력]
 JSON 객체만 출력한다. 다른 문장, 코드펜스를 붙이지 않는다.
-{{"rewrite_en": "Who produced Illmatic and what did each producer contribute?",
+{{"standalone": "Illmatic 의 프로듀서들은 각각 어떤 곡을 맡았나?",
+  "rewrite_en": "Who produced Illmatic and what did each producer contribute?",
+  "keywords": ["DJ Premier", "Pete Rock", "Large Professor"],
   "queries": [{{"query": "DJ Premier", "lang": "en", "reason": "앨범 프로듀서에 대한 질문"}}]}}"""
 
 QUERY_USER = """\
 [앨범]
 {item}
 
-[질문]
+{history}[질문]
 {question}"""
+
+# 프롬프트 1 에 넣는 이전 대화 (지시어를 풀기 위한 것. 답변 생성에는 넣지 않는다 — 근거 밖 지식이 섞이지 않게)
+HISTORY_BLOCK = """\
+[이전 대화] (오래된 순)
+{turns}
+
+"""
 
 # --------------------------------------------------------- 프롬프트 2: 후보 문서 선별
 SELECT_SYSTEM = """\

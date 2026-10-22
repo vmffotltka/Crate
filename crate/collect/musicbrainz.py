@@ -78,6 +78,44 @@ def track_line(t: dict) -> str:
     return " | ".join(parts)
 
 
+def parse_track_line(line: str) -> dict | None:
+    """track_line 의 역: "2. N.Y. State of Mind (4:53) | 프로듀서: DJ Premier | 샘플 원곡: A – T; …" → dict.
+    샘플 계보 화면이 캐시된 문서 텍스트에서 곡 단위 구조를 다시 꺼낼 때 쓴다."""
+    head, *fields = line.split(" | ")
+    if ". " not in head:
+        return None
+    number, _, title = head.partition(". ")
+    if title.endswith(")") and " (" in title and ":" in title.rsplit(" (", 1)[1]:
+        title = title.rsplit(" (", 1)[0]          # 끝의 길이 "(4:53)" 제거
+    track = {"number": number.strip(), "title": title.strip(), "artist": "", "credits": {}, "samples": [], "sampled_by": []}
+
+    def pairs(value: str) -> list[dict]:
+        out = []
+        for part in value.split("; "):
+            artist, sep, song = part.partition(" – ")
+            if sep and song.strip():
+                out.append({"artist": artist.strip(), "title": song.strip()})
+        return out
+
+    for f in fields:
+        key, _, value = f.partition(": ")
+        if key == "아티스트":
+            track["artist"] = value
+        elif key == "샘플 원곡":
+            track["samples"] = pairs(value)
+        elif key == "이 곡을 샘플링한 곡":
+            track["sampled_by"] = pairs(value)
+        elif value:
+            track["credits"][key] = [v.strip() for v in value.split(", ")]
+    return track
+
+
+def parse_release_text(text: str) -> list[dict]:
+    """release_text 로 만든 문서 → 곡 목록 (머리말은 건너뛴다)."""
+    _, _, body = text.partition("\n\n")
+    return [t for t in (parse_track_line(l) for l in body.split("\n") if l.strip()) if t]
+
+
 def release_text(album_title: str, artist: str, release: dict) -> str:
     """머리말(앨범 · 발매 정보) + 빈 줄 + 곡당 한 줄. 청커는 이 구조를 그대로 쓴다."""
     labels = sorted({li["label"]["name"] for li in release.get("label-info", []) if li.get("label")})

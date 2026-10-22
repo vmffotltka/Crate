@@ -179,6 +179,14 @@ with record_col:
     st.caption(domain.COVER_ATTRIBUTION)
 with head_col:
     ui.album_header(item)
+
+
+def ask_sample(prompt_text: str) -> None:
+    st.session_state.mode = "qa"
+    st.session_state.retry_prompt = (prompt_text, "qa")   # 다음 실행에서 이 질문을 바로 보낸다
+
+
+ui.lineage_section(current, ask_sample, select_item)
 with st.container(horizontal=True, vertical_alignment="center"):
     mode = st.segmented_control(
         "모드", list(ui.MODE_META), default="qa", required=True, key="mode",
@@ -229,6 +237,10 @@ if prompt:
     suggestion_slot.empty()
     if history and history[-1]["role"] == "user":
         history.pop()  # 중단된 질문은 새 질문으로 대체
+    # 이 앨범의 최근 대화(최대 3왕복) — "그 사람", "그 곡" 같은 지시어를 푸는 데만 쓴다
+    past = [{"role": "user", "text": h["content"]} if h["role"] == "user" else
+            {"role": "assistant", "text": h["result"]["answer"][:1500]}
+            for h in history if h["role"] == "user" or h.get("result")][-6:]
     history.append({"role": "user", "mode": mode, "content": prompt})
     with st.chat_message("user", avatar=":material/person:"):
         st.caption(ui.mode_label(mode))
@@ -244,10 +256,10 @@ if prompt:
         # 보여줘야(shown) 끊기지 않고 일정한 속도로 흐른다. 스레드는 Streamlit 을 건드리지 않고 큐에만 넣는다.
         events: queue.Queue = queue.Queue()
 
-        def work(question=prompt, ask_mode=mode, item_id=current, k=prefs["top_k"], st_type=prefs["search_type"]):
+        def work(question=prompt, ask_mode=mode, item_id=current, k=prefs["top_k"], st_type=prefs["search_type"], past=past):
             try:
                 events.put(("done", svc.ask(item_id, question, ask_mode, lambda m: events.put(("progress", m)),
-                                            top_k=k, search_type=st_type,
+                                            top_k=k, search_type=st_type, history=past,
                                             on_token=lambda t: events.put(("token", t)),
                                             on_evidence=lambda ev: events.put(("evidence", ev)))))
             except Exception as exc:  # 화면에는 안내 문구만 (NF2004)
@@ -304,6 +316,9 @@ with sidebar_card.container():
     same_artist = [it for it in items if it["id"] != current and set(it["artists"]) & set(item["artists"])]
     if same_artist:
         with st.container(gap="xxsmall"):
+            # 제목이 두 줄로 넘어가도 목록처럼 읽히도록 왼쪽 정렬 (tertiary 버튼은 기본이 가운데 정렬)
+            st.html("<style>[class*='st-key-same_'] button{justify-content:flex-start;text-align:left;width:100%}"
+                    "[class*='st-key-same_'] button p{text-align:left}</style>")
             st.caption(f"{ui.md_escape(item['artists'][0])}의 다른 앨범")
             for it in sorted(same_artist, key=lambda x: x.get("year") or 0)[:6]:
                 st.button(f"{it['title']} · {it.get('year')}", key=f"same_{it['id']}", type="tertiary",

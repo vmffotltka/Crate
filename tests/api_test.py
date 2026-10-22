@@ -56,11 +56,30 @@ def main() -> None:
     check("미리듣기 URL · Apple 출처 표기", all(t["preview_url"].startswith("https://") for t in p["tracks"]) and "Apple" in p["attribution"])
     check("없는 앨범 미리듣기 404", c.get("/api/items/Q0/previews").status_code == 404)
 
+    print("\n[샘플 계보]")
+    r = c.get("/api/items/Q847541/samples")
+    body = r.json()
+    check("샘플 계보 200 · 스키마", r.status_code == 200 and schemas.LineageResponse(**body) and body["available"])
+    shared = [u for t in body["tracks"] for s in t["samples"] for u in s["shared"]]
+    check("같은 원곡을 쓴 다른 앨범은 요약 카드로", bool(shared) and all(u["item"]["id"] != "Q847541" for u in shared), str(len(shared)))
+    check("없는 앨범 샘플 계보 404", c.get("/api/items/Q0/samples").status_code == 404)
+    r = c.get("/api/samples/top?limit=5")
+    check("가장 많이 샘플링된 원곡 200", r.status_code == 200 and len(schemas.TopOriginalsResponse(**r.json()).originals) == 5)
+
     print("\n[질의]")
     r = c.post("/api/ask", json={"item_id": "Q847541", "question": "", "mode": "qa"})
     check("빈 질문 422", r.status_code == 422)
     r = c.post("/api/ask", json={"item_id": "Q847541", "question": "x", "mode": "rap"})
     check("잘못된 모드 422", r.status_code == 422)
+    too_long = [{"role": "user", "text": "질문"}] * 13
+    r = c.post("/api/ask", json={"item_id": "Q847541", "question": "그 사람은?", "mode": "qa", "history": too_long})
+    check("이전 대화 13개 이상 422", r.status_code == 422)
+    r = c.post("/api/ask", json={"item_id": "Q847541", "question": "x", "mode": "qa", "history": [{"role": "system", "text": "x"}]})
+    check("이전 대화 role 검증 422", r.status_code == 422)
+    r = c.post("/api/ask", json={"item_id": "Q847541", "question": "그 사람의 다른 곡은?", "mode": "qa",
+                                 "history": [{"role": "user", "text": "N.Y. State of Mind 프로듀서는?"},
+                                             {"role": "assistant", "text": "DJ 프리미어입니다.[근거 2]"}]})
+    check("이전 대화와 함께 질문 200", r.status_code == 200 and "standalone" in r.json()["retrieval"])
     r = c.post("/api/ask", json={"item_id": "Q847541", "question": "N.Y. State of Mind 프로듀서는?", "mode": "qa", "top_k": 4, "search_type": "mmr"})
     body = r.json()
     check("ask 200 · 응답 스키마", r.status_code == 200 and schemas.AskResponse(**body) is not None)

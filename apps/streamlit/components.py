@@ -255,7 +255,9 @@ def album_tile(item: dict, reason: str | None = None) -> None:
 
 # ------------------------------------------------------------------ 답변
 def render_result(result: dict) -> None:
-    """서비스 ask() 결과 1건: 판정 배지 → 본문 → 근거 목록 → 수집 과정."""
+    """서비스 ask() 결과 1건: (이어지는 질문 해석) → 판정 배지 → 본문 → 근거 목록 → 수집 과정."""
+    if standalone := (result.get("retrieval") or {}).get("standalone"):
+        st.caption(f":material/subdirectory_arrow_right: 이전 대화를 이어서 **{md_escape(standalone)}** 로 이해하고 답했습니다")
     if result.get("verdict"):
         color, icon = VERDICT_STYLE.get(result["verdict"], ("gray", ":material/help:"))
         st.badge(f"판정 · {result['verdict']}", icon=icon, color=color)
@@ -341,3 +343,74 @@ def blocking_notice(issue: dict) -> None:
 def disclaimer() -> None:
     if domain.DISCLAIMER:
         st.caption(f":material/health_and_safety: {domain.DISCLAIMER}")
+
+
+# ------------------------------------------------------------------ 샘플 계보
+def _dot_label(text: str, limit: int = 34) -> str:
+    text = text if len(text) <= limit else text[: limit - 1] + "…"
+    return text.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def lineage_dot(data: dict) -> str:
+    """수록곡 → 샘플 원곡 그래프 (Graphviz DOT). 크레이트의 다른 앨범도 쓴 원곡은 주황 테두리."""
+    lines = [
+        "digraph G {", 'rankdir=LR; bgcolor="transparent"; nodesep=0.18; ranksep=0.9;',
+        'node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#2e2a26", '
+        'fillcolor="#1a1816", fontcolor="#f2ede6", margin="0.14,0.06"];',
+        'edge [color="#7a3a1c", arrowsize=0.6];',
+    ]
+    seen = set()
+    # 앨범 → 수록곡(순서대로) → 원곡. ordering=out 이라 앨범에서 나가는 간선 순서대로 트랙이 위에서부터 놓인다
+    album = domain.items_by_id().get(data["item_id"], {})
+    lines.append('ordering=out;')
+    lines.append(f'"album" [label="{_dot_label(album.get("title", ""), 24)}", shape=box, fillcolor="#d9480f", '
+                 f'color="#d9480f", fontcolor="#ffffff", fontsize=12];')
+    for t in data["tracks"]:
+        if not t["samples"]:
+            continue
+        tid = f"t{t['number']}"
+        lines.append(f'"album" -> "{tid}" [color="#5c2a14"];')
+        lines.append(f'"{tid}" [label="{_dot_label(t["number"] + ". " + t["title"])}", fillcolor="#2a1a12", color="#d9480f"];')
+        for s in t["samples"]:
+            oid = "o" + str(abs(hash(s["key"])))
+            if oid not in seen:
+                seen.add(oid)
+                shared = f"\n크레이트 {s['shared_total']}장도 사용" if s["shared_total"] else ""
+                border = ', color="#ff9a5a", penwidth=1.6' if s["shared_total"] else ""
+                lines.append(f'"{oid}" [label="{_dot_label(s["title"])}\n{_dot_label(s["artist"], 30)}{shared}"{border}];')
+            lines.append(f'"{tid}" -> "{oid}";')
+    lines.append("}")
+    return "\n".join(lines)
+
+
+def lineage_section(item_id: str, ask, open_album) -> None:
+    """앨범 화면의 '샘플 계보' 펼침. ask(prompt) 는 그 샘플 질문을 바로 보내고, open_album(id) 은 다른 앨범을 연다."""
+    from crate.service import samples
+
+    data = samples.lineage(item_id)
+    if not data or not data["stats"]["samples"]:
+        return
+    st_ = data["stats"]
+    with st.expander(f"샘플 계보 · 수록곡 {st_['tracks_with_samples']}곡이 원곡 {st_['samples']}곡을 샘플링",
+                     icon=":material/graph_3:"):
+        st.caption(f"그중 {st_['shared']}곡은 크레이트의 다른 앨범도 샘플링했습니다(주황 테두리). "
+                   f"샘플 관계: MusicBrainz (CC0) · [원문 보기]({data['source_url']})")
+        st.graphviz_chart(lineage_dot(data), width="stretch")
+        by_id = domain.items_by_id()
+        pairs = [(t, smp) for t in data["tracks"] for smp in t["samples"]]
+        pairs.sort(key=lambda p: -p[1]["shared_total"])   # 다른 앨범도 쓴 원곡부터
+        pick = st.selectbox(
+            "샘플 골라 보기", range(len(pairs)), key=f"lin_pick_{item_id}",
+            format_func=lambda i: (f"{pairs[i][1]['title']} · {pairs[i][1]['artist']} ← {pairs[i][0]['title']}"
+                                   + (f"  (크레이트 {pairs[i][1]['shared_total']}장도 사용)" if pairs[i][1]["shared_total"] else "")),
+        )
+        t, smp = pairs[pick]
+        with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+            st.button("이 샘플에 대해 질문", icon=":material/forum:", type="primary", key=f"lin_ask_{item_id}",
+                      on_click=ask, args=(f"“{t['title']}”은 {smp['artist']}의 “{smp['title']}”을 어떻게 샘플링했어?",))
+            for u in smp["shared"]:
+                other = by_id.get(u["item_id"])
+                if other:
+                    st.button(f"{other['title']} — {', '.join(other['artists'])}", key=f"lin_open_{item_id}_{u['item_id']}",
+                              help=f"이 앨범의 “{u['track']}”도 같은 원곡을 샘플링했습니다", icon=":material/album:",
+                              type="tertiary", on_click=open_album, args=(u["item_id"],))

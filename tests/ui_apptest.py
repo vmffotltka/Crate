@@ -84,6 +84,10 @@ def run_with_fakes() -> None:
     at.sidebar.selectbox[0].set_value(illmatic["id"]).run()
     check("앨범 헤더", any(t.value == "Illmatic" for t in at.title))
     check("미리듣기 트랙 선택 · 재생 버튼", len(at.sidebar.selectbox) == 2 and len(at.sidebar.get("audio")) == 0)
+    check("샘플 계보 그래프 (수록곡 → 원곡)", len(at.get("graphviz_chart")) == 1 and not at.exception)
+    at.button(key=f"lin_ask_{illmatic['id']}").click().run()
+    check("샘플 질문 버튼 → 그 샘플에 대한 질문이 바로 전송", not at.exception and any(
+        "샘플링했어?" in m.markdown[0].value for m in at.chat_message if m.markdown), str(at.exception))
     at.button(key=f"play_{illmatic['id']}").click().run()
     check("재생 → 사이드바 맨 위 미니 플레이어", len(at.sidebar.get("audio")) == 1)
     at.switch_page("app_pages/collection.py").run()

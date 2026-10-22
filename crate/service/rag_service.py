@@ -77,23 +77,29 @@ def split_verdict(answer: str) -> tuple[str | None, str]:
 def ask(item_id: str, question: str, mode: str = "qa", progress: Progress | None = None,
         top_k: int | None = None, search_type: str | None = None,
         on_token: Callable[[str], None] | None = None,
-        on_evidence: Callable[[list[dict]], None] | None = None) -> dict:
-    """on_token 을 주면 답변을 생성되는 대로 흘려보낸다(스트리밍). 반환값은 스트리밍 여부와 같다."""
+        on_evidence: Callable[[list[dict]], None] | None = None,
+        history: list[dict] | None = None) -> dict:
+    """on_token 을 주면 답변을 생성되는 대로 흘려보낸다(스트리밍). 반환값은 스트리밍 여부와 같다.
+    history(같은 앨범의 이전 대화, [{"role", "text"}])를 주면 프롬프트 1 이 지시어를 풀어 완결된 질문으로 바꾸고,
+    검색 · 수집 · 답변은 그 질문으로 한다. 이전 대화 자체는 답변 프롬프트에 넣지 않는다(근거 밖 내용 차단)."""
     progress = progress or _noop
     t0 = time.perf_counter()
     item = domain.items_by_id()[item_id]
 
-    search_query = ""
     if mode == "guide":
         question = question.strip() or prompts.GUIDE_DEFAULT_REQUEST
-        search_query = f"{item['title']} {question} {prompts.GUIDE_SEARCH_QUERY}"
 
-    report = pipeline.collect_for_question(item, question, progress)
+    report = pipeline.collect_for_question(item, question, progress, history=history)
     t_collect = time.perf_counter() - t0
+    # 이전 대화가 있을 때만 다시 쓴 질문을 쓴다 (없으면 "이 앨범" → 제목 치환 정도라 원래 질문이 낫다)
+    resolved = (report.standalone or question) if history else question
+    if resolved != question:
+        progress(f"이전 대화를 반영한 질문: {resolved}")
+    search_query = f"{item['title']} {resolved} {prompts.GUIDE_SEARCH_QUERY}" if mode == "guide" else ""
 
     progress("근거 검색 · 답변 생성 중")
-    state = graph.run(item_id, question, mode=mode, search_query=search_query, top_k=top_k, search_type=search_type,
-                      extra_queries=[report.rewrite_en] if report.rewrite_en else [],
+    state = graph.run(item_id, resolved, mode=mode, search_query=search_query, top_k=top_k, search_type=search_type,
+                      extra_queries=[report.rewrite_en] if report.rewrite_en else [], keywords=report.keywords,
                       on_token=on_token, on_evidence=on_evidence)
 
     verdict, body = split_verdict(state["answer"]) if mode == "factcheck" else (None, state["answer"])
@@ -113,6 +119,7 @@ def ask(item_id: str, question: str, mode: str = "qa", progress: Progress | None
             "top_k": top_k or settings()["retrieval"]["top_k"],
             "search_type": search_type or settings()["retrieval"]["search_type"],
             "rewrite_en": report.rewrite_en,
+            "standalone": resolved if resolved != question else "",
         },
     }
 

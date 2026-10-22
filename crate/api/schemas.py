@@ -8,12 +8,19 @@ SearchType = Literal["similarity", "mmr"]
 
 
 # ------------------------------------------------------------------ 요청
+class HistoryTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(..., max_length=4000)
+
+
 class AskRequest(BaseModel):
     item_id: str = Field(..., examples=["Q847541"], description="질문할 앨범 ID (Wikidata QID)")
     question: str = Field(..., min_length=1, max_length=500, examples=["이 앨범의 프로듀서들은 각각 어떤 역할을 했어?"])
     mode: Mode = Field("qa", description="qa=질의응답, guide=청취 가이드, factcheck=사실 판정")
     top_k: int | None = Field(None, ge=2, le=12, description="외부 문서 근거 수. 비우면 settings.json 값")
     search_type: SearchType | None = Field(None, description="비우면 settings.json 값")
+    history: list[HistoryTurn] = Field(default_factory=list, max_length=12,
+                                       description="같은 앨범의 이전 대화(오래된 순). 질문 속 지시어를 풀어 검색하는 데만 쓴다")
 
 
 class ExploreRequest(BaseModel):
@@ -138,3 +145,53 @@ class ExploreResponse(BaseModel):
     parsed: dict = Field(default_factory=dict, description="LLM 이 구조화한 조건: 연도 범위 · 장르 · 아티스트 · 프로듀서 · 레이블")
     picks: list[ExplorePick]
     elapsed: float
+
+
+# ------------------------------------------------------------------ 샘플 계보
+class SampleUse(BaseModel):
+    item: ItemSummary = Field(..., description="같은 원곡을 샘플링한 크레이트 속 다른 앨범")
+    track: str
+
+
+class SampleOriginal(BaseModel):
+    artist: str
+    title: str
+    key: str = Field(..., description="원곡 식별 키 (정규화한 '아티스트 – 제목')")
+    shared: list[SampleUse] = Field(default_factory=list)
+    shared_total: int = 0
+
+
+class SongRef(BaseModel):
+    artist: str
+    title: str
+
+
+class LineageTrack(BaseModel):
+    number: str
+    title: str
+    producers: list[str]
+    samples: list[SampleOriginal]
+    sampled_by: list[SongRef] = Field(default_factory=list, description="이 곡을 샘플링한 곡 (MusicBrainz, 최대 3곡)")
+
+
+class LineageResponse(BaseModel):
+    item_id: str
+    available: bool = Field(..., description="이 앨범의 MusicBrainz 수록곡 문서가 있는지")
+    source_url: str = ""
+    tracks: list[LineageTrack] = Field(default_factory=list)
+    stats: dict[str, int] = Field(default_factory=dict)
+    attribution: str = "샘플 관계: MusicBrainz (CC0)"
+
+
+class TopOriginal(BaseModel):
+    artist: str
+    title: str
+    key: str
+    albums: int = Field(..., description="이 원곡을 샘플링한 크레이트 속 앨범 수")
+    uses: list[SampleUse]
+
+
+class TopOriginalsResponse(BaseModel):
+    albums_indexed: int
+    albums_with_samples: int
+    originals: list[TopOriginal]

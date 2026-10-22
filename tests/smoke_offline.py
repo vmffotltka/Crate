@@ -7,6 +7,7 @@
 """
 import os
 import shutil
+import re
 import sys
 from pathlib import Path
 
@@ -29,6 +30,12 @@ class FakeChat:
 
     def invoke(self, messages):
         system = messages[0].content
+        if "검색어를 만든다" in system and "[이전 대화]" in messages[1].content:
+            # 이전 대화가 있으면 지시어를 푼 질문과 어휘 검색어를 함께 돌려준다
+            return AIMessage('{"standalone": "DJ Premier 가 Illmatic 에서 프로듀싱한 다른 곡은?",'
+                             ' "rewrite_en": "Which other Illmatic songs did DJ Premier produce?",'
+                             ' "keywords": ["DJ Premier", "Illmatic", "album"],'
+                             ' "queries": [{"query": "DJ Premier", "lang": "en", "reason": "프로듀서"}]}')
         if "검색어를 만든다" in system:
             return AIMessage('[{"query": "DJ Premier", "lang": "en", "reason": "프로듀서"},'
                              ' {"query": "Queensbridge Houses", "lang": "en", "reason": "성장 배경"},'
@@ -149,6 +156,47 @@ def main() -> None:
 
     s = graph.run(tpab["id"], "이 앨범 프로듀서는?")
     check("문서 미수집 항목도 메타데이터 근거로 동작", len(s["evidence"]) == 1 and s["evidence"][0]["chunk_id"] == tpab["id"])
+
+    print("\n[추가] 이어지는 질문 · 어휘 검색")
+    hist = [{"role": "user", "text": "N.Y. State of Mind 는 누가 만들었어?"},
+            {"role": "assistant", "text": "DJ 프리미어가 프로듀싱했습니다.[근거 2][근거 3] " + "가" * 600}]
+    block = pipeline.format_history(hist)
+    check("이전 대화 블록: 근거 표기 제거 · 길이 제한", "[근거" not in block and "N.Y. State of Mind" in block and "…" in block)
+    check("이전 대화 없으면 블록 없음", pipeline.format_history([]) == "")
+    plan = pipeline.extract_queries(illmatic, "그 사람이 만든 다른 곡은?", hist)
+    check("지시어를 푼 질문(standalone)", plan.standalone.startswith("DJ Premier"), plan.standalone)
+    check("어휘 검색어에서 앨범 제목 · 일반 단어 제외", plan.keywords == ["DJ Premier"], str(plan.keywords))
+    plain = pipeline.extract_queries(illmatic, "프로듀서는 누구야?")
+    check("이전 대화 없으면 질문 그대로", plain.standalone == "프로듀서는 누구야?" and plain.keywords == [])
+    vec = [fake_emb.embed_query("DJ Premier")]
+    lex = retrieve._lexical(illmatic["id"], ["Donald Byrd"], vec, 8)
+    check("어휘 검색: 이름이 든 수록곡(MusicBrainz) 청크를 찾음",
+          bool(lex) and lex[0]["metadata"]["source_type"] == "musicbrainz", str([x["metadata"]["section"] for x in lex][:3]))
+    curly = [m.group(1).strip() for d in mb_rows["documents"]
+             for m in re.finditer(r"\d+\. ([^|(]*’[^|(]*) \(", d)]
+    if curly:  # MusicBrainz 는 곡 제목에 ’ 를 쓴다 → 사용자가 ' 로 써도 찾아야 한다
+        found = retrieve._lexical(illmatic["id"], [curly[0].replace("’", "'")], vec, 8)
+        check("어휘 검색: 아포스트로피 표기 차이(' ’) 무시", bool(found), curly[0])
+    ev_kw = retrieve.retrieve(illmatic["id"], "프로듀서", keywords=["Donald Byrd"])
+    check("어휘 검색 결과가 근거에 합쳐짐", any(e.source_type == "musicbrainz" for e in ev_kw))
+
+    print("\n[추가] 샘플 계보")
+    from crate.collect.musicbrainz import parse_track_line
+    from crate.service import samples
+    t = parse_track_line("2. N.Y. State of Mind (4:53) | 아티스트: Nas | 프로듀서: DJ Premier | "
+                         "샘플 원곡: Donald Byrd – Flight Time; Joe Chambers – Mind Rain | 이 곡을 샘플링한 곡: Nas – The Message")
+    check("수록곡 줄 → 구조 (제목 · 길이 제거 · 프로듀서 · 샘플 · 역샘플)",
+          t["title"] == "N.Y. State of Mind" and t["credits"]["프로듀서"] == ["DJ Premier"]
+          and [s["title"] for s in t["samples"]] == ["Flight Time", "Mind Rain"] and t["sampled_by"][0]["title"] == "The Message", str(t))
+    check("원곡 키는 대소문자 · 아포스트로피 표기 무시",
+          samples.original_key("Isaac Hayes", "Walk On By") == samples.original_key("isaac hayes", "Walk on By")
+          and samples.original_key("A", "Life’s") == samples.original_key("A", "Life's"))
+    lin = samples.lineage(illmatic["id"])
+    nysom = next((x for x in (lin or {}).get("tracks", []) if x["title"] == "N.Y. State of Mind"), None)
+    check("앨범 샘플 계보: 수록곡 → 원곡", bool(nysom) and any(s["title"] == "Mind Rain" for s in nysom["samples"]),
+          str(lin["stats"] if lin else None))
+    top = samples.top_originals(3)
+    check("가장 많이 샘플링된 원곡: 앨범 수 내림차순", [o["albums"] for o in top["originals"]] == sorted([o["albums"] for o in top["originals"]], reverse=True))
 
     print("\n[그래프 구조]")
     g = graph.build_graph().get_graph()

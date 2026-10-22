@@ -291,6 +291,7 @@ async function openAlbum(id) {
   state.active = lastAnswer ?? null;
   renderHero();
   loadPreviews(id);
+  loadLineage(id);
   renderModes();
   renderThread();
   renderNotes();
@@ -362,6 +363,7 @@ function renderMessage(m, i) {
   } else {
     const r = m.result;
     body = `<div class="answer${state.active === i ? " active" : ""}" data-index="${i}">
+      ${r.retrieval?.standalone ? `<div class="resolved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>이전 대화를 이어서 <b>${esc(r.retrieval.standalone)}</b> 로 이해하고 답했습니다</span></div>` : ""}
       ${r.verdict ? `<div class="stamp ${VERDICT[r.verdict] ?? "v-unknown"}"><small>판정</small>${esc(r.verdict)}</div>` : ""}
       <div class="md">${markdown(r.answer)}</div>
       ${r.no_citation ? `<div class="no-cite">${ICON.warn}<span>이 답변에는 인용된 근거가 없습니다. 수집한 문서에서 확인된 내용이 아닐 수 있습니다.</span></div>` : ""}
@@ -445,6 +447,88 @@ function setSpin() {
   $("#albumHero .sleeve")?.classList.toggle("spinning", state.busy);   // 답변을 만드는 동안 헤더 바이닐
   $("#listen .turntable")?.classList.toggle("on", live() && playingNow()); // 재생 중이면 톤암을 내린다
   if (!spin.raf) spin.raf = requestAnimationFrame(spinFrame);
+}
+
+// ---------------------------------------------------------------- 샘플 계보 (수록곡 → 원곡 → 같은 원곡을 쓴 다른 앨범)
+const lineage = { itemId: null, data: null, open: store.get("lineageOpen", false) };
+
+async function loadLineage(id) {
+  lineage.itemId = id;
+  lineage.data = null;
+  $("#lineage").hidden = true;
+  let data;
+  try { data = await api(`/api/items/${encodeURIComponent(id)}/samples`); } catch { return; }
+  if (lineage.itemId !== id || !data.available || !data.tracks.some((t) => t.samples.length)) return;
+  lineage.data = data;
+  renderLineage();
+}
+
+function renderLineage() {
+  const d = lineage.data;
+  const el = $("#lineage");
+  if (!d) { el.hidden = true; return; }
+  const st = d.stats;
+  const head = `<div class="lineage-head">
+      <div><p class="eyebrow">Side B · Sample lineage</p>
+        <h3>샘플 계보</h3>
+        <p class="lineage-sum">수록곡 ${st.tracks_total}곡 중 <b>${st.tracks_with_samples}곡</b>이 원곡 <b>${st.samples}곡</b>을 샘플링했고,
+          그중 <b>${st.shared}곡</b>은 크레이트의 다른 앨범도 썼습니다.</p></div>
+      <button type="button" class="ghost-btn" id="lineageToggle" aria-expanded="${lineage.open}" aria-controls="lineageBody">
+        <svg viewBox="0 0 24 24"><path d="${lineage.open ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"}"/></svg>${lineage.open ? "접기" : "펼치기"}</button>
+    </div>`;
+  if (!lineage.open) { el.innerHTML = head; el.hidden = false; return; }
+  const rows = d.tracks.filter((t) => t.samples.length).map((t) => `
+    <div class="lin-row">
+      <div class="lin-track" data-track="${esc(t.title)}">
+        <span class="lin-no">${esc(t.number)}</span>
+        <div><b>${esc(t.title)}</b>${t.producers.length ? `<small>프로듀서 ${esc(t.producers.join(", "))}</small>` : ""}
+          ${t.sampled_by.length ? `<small class="lin-later">↳ 이 곡을 샘플링 · ${t.sampled_by.slice(0, 2).map((x) => esc(`${x.artist} “${x.title}”`)).join(", ")}${t.sampled_by.length > 2 ? ` 외 ${t.sampled_by.length - 2}곡` : ""}</small>` : ""}</div>
+      </div>
+      <div class="lin-origs">${t.samples.map((s) => `
+        <div class="lin-orig" data-key="${esc(s.key)}">
+          <button type="button" class="lin-ask" data-track="${esc(t.title)}" data-artist="${esc(s.artist)}" data-title="${esc(s.title)}"
+            title="이 샘플에 대해 질문하기"><span class="lin-artist">${esc(s.artist)}</span><span class="lin-song">${esc(s.title)}</span></button>
+          ${s.shared_total ? `<div class="lin-shared" aria-label="같은 원곡을 쓴 다른 앨범 ${s.shared_total}장">${s.shared.map((u) =>
+            `<a href="#/album/${encodeURIComponent(u.item.id)}" title="${esc(`${u.item.title} — ${u.item.artists.join(", ")} · ${u.track}`)}">${sleeve(u.item, "sm")}</a>`).join("")}
+            ${s.shared_total > s.shared.length ? `<span class="lin-more">+${s.shared_total - s.shared.length}</span>` : ""}</div>` : ""}
+        </div>`).join("")}</div>
+    </div>`).join("");
+  el.innerHTML = `${head}
+    <div class="lineage-body" id="lineageBody">
+      <svg class="lin-wires" aria-hidden="true"></svg>
+      <div class="lin-cols"><span>수록곡</span><span>샘플 원곡 · 같은 원곡을 쓴 크레이트 속 앨범</span></div>
+      ${rows}
+      <p class="lineage-foot">원곡을 누르면 그 샘플에 대해 질문할 수 있습니다 · 샘플 관계: MusicBrainz (CC0) ·
+        <a href="${safeUrl(d.source_url)}" target="_blank" rel="noopener">원문 보기</a></p>
+    </div>`;
+  el.hidden = false;
+  requestAnimationFrame(drawWires);
+}
+
+// 수록곡 → 원곡을 곡선으로 잇는다 (레이아웃이 끝난 뒤 실제 위치로 그린다)
+function drawWires() {
+  const body = $("#lineageBody");
+  const svg = body?.querySelector(".lin-wires");
+  if (!svg) return;
+  const box = body.getBoundingClientRect();
+  svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+  svg.innerHTML = [...body.querySelectorAll(".lin-row")].map((row) => {
+    const a = row.querySelector(".lin-track").getBoundingClientRect();
+    return [...row.querySelectorAll(".lin-orig")].map((o) => {
+      const b = o.getBoundingClientRect();
+      const x1 = a.right - box.left, y1 = a.top + Math.min(a.height / 2, 22) - box.top;
+      const x2 = b.left - box.left, y2 = b.top + Math.min(b.height / 2, 20) - box.top;
+      const mx = (x1 + x2) / 2;
+      return `<path data-key="${esc(o.dataset.key)}" d="M${x1} ${y1} C${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}"/>`;
+    }).join("");
+  }).join("");
+}
+
+function highlightOriginal(key) {
+  const body = $("#lineageBody");
+  if (!body) return;
+  body.classList.toggle("focusing", Boolean(key));
+  body.querySelectorAll(".lin-orig, .lin-wires path").forEach((n) => n.classList.toggle("hot", Boolean(key) && n.dataset.key === key));
 }
 
 async function loadPreviews(id) {
@@ -617,6 +701,7 @@ async function ask(question) {
   syncComposer();
   const msgs = chat();
   const mode = state.mode;
+  const history = recentHistory(msgs);   // 새 질문을 넣기 전의 대화 (지시어 풀이용)
   msgs.push({ role: "user", mode, text });
   const pending = { role: "assistant", mode, pending: true, steps: [], text: "", evidence: null };
   msgs.push(pending);
@@ -662,7 +747,7 @@ async function ask(question) {
   });
   try {
     const result = await streamPost("/api/ask/stream", {
-      item_id: state.itemId, question: text, mode,
+      item_id: state.itemId, question: text, mode, history,
       top_k: state.prefs.top_k || null, search_type: state.prefs.search_type || null,
     }, {
       progress: (step) => { pending.steps.push(step); if (!pending.text) paintSteps(); },
@@ -687,6 +772,16 @@ async function ask(question) {
     api(`/api/items/${encodeURIComponent(state.itemId)}`).then((d) => { state.detail = d; if (state.active == null) renderNotes(); }).catch(() => {});
     loadStatus();
   }
+}
+
+// 이 앨범의 최근 대화(최대 3왕복). 서버는 "그 사람", "그 곡" 같은 지시어를 푸는 데만 쓴다.
+function recentHistory(msgs, maxMessages = 6) {
+  const turns = [];
+  for (const m of msgs) {
+    if (m.role === "user") turns.push({ role: "user", text: m.text });
+    else if (m.result?.answer) turns.push({ role: "assistant", text: m.result.answer.slice(0, 1500) });
+  }
+  return turns.slice(-maxMessages);
 }
 
 function syncComposer() {
@@ -718,8 +813,10 @@ function processView(r) {
   const docRow = (d, extra = "") => `<div class="doc-row"><span class="src src-${esc(d.source_type || "wikipedia")}">${esc(SOURCE[d.source_type] ?? "위키백과")}</span>
     <div class="grow"><a href="${safeUrl(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a><span class="sm">${extra}</span></div></div>`;
   return `<div class="process">
+    ${r.retrieval.standalone ? `<h5>이전 대화를 반영한 질문</h5><p class="standalone">${esc(r.retrieval.standalone)}</p>` : ""}
     <h5>검색어 (프롬프트 1)</h5>
     ${c.queries.length ? c.queries.map((q) => `<span class="qchip${skipped.has(`${q.lang}:${q.query}`) ? " qchip-skip" : ""}">${esc(q.query)}<small>${esc(q.lang)}</small></span>`).join("") : '<p class="muted small">추가 검색어 없이 앨범 문서만 사용했습니다.</p>'}
+    ${(c.keywords || []).length ? `<p class="muted small">문서에서 그대로 찾은 이름 · 용어: ${c.keywords.map((k) => `<code>${esc(k)}</code>`).join(" ")}</p>` : ""}
     ${c.skipped_queries.length ? `<p class="muted small">줄 그은 검색어 ${c.skipped_queries.length}개는 이미 수집해 다시 수집하지 않았습니다.</p>` : ""}
     <h5>새로 색인한 문서</h5>
     ${c.indexed.length ? c.indexed.map((d) => docRow(d, `청크 ${d.chunks}개${d.own ? ' · <span class="tag-own">앨범 문서</span>' : ""}`)).join("") : '<p class="muted small">없음 — 이미 수집한 문서를 재사용했습니다.</p>'}
@@ -884,8 +981,8 @@ function jobCard(j) {
 }
 
 async function renderCollection() {
-  let d;
-  try { d = await api("/api/collection"); } catch (e) {
+  let d, top;
+  try { [d, top] = await Promise.all([api("/api/collection"), api("/api/samples/top?limit=12").catch(() => null)]); } catch (e) {
     $("#collectionBody").innerHTML = `<div class="error-box">${esc(e.message)}</div>`;
     return;
   }
@@ -904,7 +1001,7 @@ async function renderCollection() {
     </div>
     <section class="panel"><div class="panel-head"><h2>수집 작업</h2><span class="muted small">5초마다 새로 고칩니다</span></div>
       ${d.jobs.length ? `<div class="jobs">${d.jobs.map(jobCard).join("")}</div>`
-        : '<p class="muted small">기록된 수집 작업이 없습니다. <code>python -m collect.bulk_ingest</code> 를 실행하면 여기서 진행 상황을 볼 수 있습니다.</p>'}</section>
+        : '<p class="muted small">기록된 수집 작업이 없습니다. <code>python -m crate.collect.bulk_ingest</code> 를 실행하면 여기서 진행 상황을 볼 수 있습니다.</p>'}</section>
     <div class="panel-grid">
       <section class="panel"><div class="panel-head"><h2>출처별 근거 구성</h2><span class="muted small">청크 수 · 문서 수</span></div>
         ${hbars(d.sources, { value: (r) => r.chunks, label: (r) => r.source, note: (r) => ` · 문서 ${nf(r.documents)}` })}</section>
@@ -912,6 +1009,15 @@ async function renderCollection() {
     </div>
     <section class="panel"><div class="panel-head"><h2>장르 상위 10개</h2><span class="muted small">앨범 한 장에 장르가 여러 개 달릴 수 있습니다</span></div>
       ${hbars(d.genres, { value: (r) => r.value, label: (r) => r.label })}</section>
+    ${top?.originals.length ? `<section class="panel"><div class="panel-head"><h2>가장 많이 샘플링된 원곡</h2>
+        <span class="muted small">크레이트 속 앨범 수 기준 · 수록곡 문서를 받은 ${nf(top.albums_indexed)}장 중 ${nf(top.albums_with_samples)}장에 샘플 관계 · MusicBrainz</span></div>
+      <ol class="top-samples">${top.originals.map((o, i) => `<li>
+        <span class="ts-rank">${i + 1}</span>
+        <div class="ts-name"><b>${esc(o.title)}</b><small>${esc(o.artist)}</small></div>
+        <span class="ts-bar"><i style="width:${Math.round((o.albums / top.originals[0].albums) * 100)}%"></i></span>
+        <span class="ts-count">${nf(o.albums)}장</span>
+        <div class="lin-shared">${o.uses.slice(0, 6).map((u) => `<a href="#/album/${encodeURIComponent(u.item.id)}" title="${esc(`${u.item.title} — ${u.item.artists.join(", ")} · ${u.track}`)}">${sleeve(u.item, "sm")}</a>`).join("")}</div>
+      </li>`).join("")}</ol></section>` : ""}
     <section class="panel"><div class="panel-head"><h2>최근 수집한 문서</h2><span class="muted small">최근 ${d.recent_documents.length}건</span></div>
       <div class="table-wrap"><table><thead><tr><th>앨범</th><th>문서</th><th>출처</th><th>청크</th><th>검색어</th><th>색인 시각</th></tr></thead><tbody>
       ${d.recent_documents.map((r) => `<tr><td><a href="#/album/${encodeURIComponent(r.item_id)}">${esc(r.album)}</a></td>
@@ -983,6 +1089,28 @@ function initSettings() {
 function bind() {
   window.addEventListener("hashchange", route);
   $("#albumSearch").addEventListener("input", () => renderAlbumList({ reset: true }));
+  $("#lineage").addEventListener("click", (e) => {
+    if (e.target.closest("#lineageToggle")) {
+      lineage.open = !lineage.open;
+      store.set("lineageOpen", lineage.open);
+      renderLineage();
+      return;
+    }
+    const ask = e.target.closest(".lin-ask");
+    if (ask) {   // 원곡을 누르면 그 샘플에 대한 질문을 입력창에 채운다 (보내기 전에 고칠 수 있게)
+      state.mode = "qa";
+      renderModes();
+      syncComposer();
+      const ta = $("#prompt");
+      ta.value = `“${ask.dataset.track}”은 ${ask.dataset.artist}의 “${ask.dataset.title}”을 어떻게 샘플링했어?`;
+      ta.dispatchEvent(new Event("input"));
+      ta.focus();
+      $("#composer").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+  $("#lineage").addEventListener("mouseover", (e) => highlightOriginal(e.target.closest(".lin-orig")?.dataset.key || null));
+  $("#lineage").addEventListener("mouseleave", () => highlightOriginal(null));
+  window.addEventListener("resize", () => { if (lineage.open && lineage.data) drawWires(); });
   $("#albumList").addEventListener("click", (e) => {
     if (!e.target.closest("#albumMore")) return;
     albumLimit += ALBUM_PAGE;

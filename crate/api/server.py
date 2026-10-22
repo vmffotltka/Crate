@@ -4,6 +4,8 @@
   GET  /api/status             색인 · 키 상태와 질문을 막는 문제 (F2012)
   GET  /api/items?q=           앨범 목록 · 검색
   GET  /api/items/{id}         앨범 상세 + 수집 문서 + 예시 질문
+  GET  /api/items/{id}/samples 샘플 계보 (수록곡 → 원곡 → 같은 원곡을 쓴 다른 앨범)
+  GET  /api/samples/top        크레이트에서 가장 많이 샘플링된 원곡
   GET  /api/featured           오늘의 추천 앨범
   POST /api/ask                질의응답 · 청취 가이드 · 사실 판정 (한 번에 응답)
   POST /api/ask/stream         같은 기능, 진행 상태를 SSE 로 흘려보냄 (event: progress / result / error)
@@ -34,6 +36,7 @@ from crate.core.config import ROOT
 from crate.data_prep import domain
 from crate.data_prep.previews import PreviewSource
 from crate.service import rag_service as svc
+from crate.service import samples
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("hiphoplab.api")
@@ -143,6 +146,31 @@ def item_detail(item_id: str):
     }
 
 
+@app.get("/api/items/{item_id}/samples", response_model=schemas.LineageResponse, responses={404: ERRORS})
+def item_samples(item_id: str):
+    """샘플 계보: 수록곡 → 샘플 원곡 → 같은 원곡을 쓴 크레이트 속 다른 앨범 (MusicBrainz 샘플 관계)."""
+    by_id = domain.items_by_id()
+    if item_id not in by_id:
+        return error(404, "앨범을 찾을 수 없습니다.", "not_found")
+    data = samples.lineage(item_id)
+    if data is None:
+        return {"item_id": item_id, "available": False}
+    for t in data["tracks"]:
+        for s in t["samples"]:
+            s["shared"] = [{"item": summary(by_id[u["item_id"]]), "track": u["track"]} for u in s["shared"] if u["item_id"] in by_id]
+    return {**data, "available": True}
+
+
+@app.get("/api/samples/top", response_model=schemas.TopOriginalsResponse)
+def samples_top(limit: int = Query(15, ge=1, le=50)):
+    """크레이트에서 가장 많은 앨범이 샘플링한 원곡."""
+    by_id = domain.items_by_id()
+    data = samples.top_originals(limit)
+    for o in data["originals"]:
+        o["uses"] = [{"item": summary(by_id[u["item_id"]]), "track": u["track"]} for u in o["uses"] if u["item_id"] in by_id]
+    return data
+
+
 @app.get("/api/items/{item_id}/previews", response_model=schemas.PreviewsResponse, responses={404: ERRORS, 502: ERRORS})
 def previews(item_id: str):
     """수록곡 30초 미리듣기 (iTunes). 처음 여는 앨범은 찾는 데 몇 초 걸리고, 이후엔 캐시에서 바로 나온다."""
@@ -161,10 +189,11 @@ Emit = Callable[[str, dict], None]
 
 
 def run_ask(req: schemas.AskRequest, emit: Emit | None = None) -> dict:
+    history = [t.model_dump() for t in req.history]
     if emit is None:
-        return svc.ask(req.item_id, req.question, req.mode, top_k=req.top_k, search_type=req.search_type)
+        return svc.ask(req.item_id, req.question, req.mode, top_k=req.top_k, search_type=req.search_type, history=history)
     return svc.ask(
-        req.item_id, req.question, req.mode, top_k=req.top_k, search_type=req.search_type,
+        req.item_id, req.question, req.mode, top_k=req.top_k, search_type=req.search_type, history=history,
         progress=lambda m: emit("progress", {"message": m}),
         on_evidence=lambda ev: emit("evidence", {"evidence": ev}),   # 답변보다 먼저: 스트리밍 중에도 근거 호버 가능
         on_token=lambda t: emit("token", {"text": t}),               # 답변을 생성되는 대로

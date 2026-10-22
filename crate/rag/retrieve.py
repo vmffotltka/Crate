@@ -76,8 +76,36 @@ def _candidates(item_id: str, vector: list[float], n: int) -> list[dict]:
 RRF_K = 60  # 순위 융합(Reciprocal Rank Fusion) 상수: 1 / (K + 순위)
 
 
+def _lexical(item_id: str, keywords: list[str], vectors: list[list[float]], n: int) -> list[dict]:
+    """어휘 검색: 앨범 범위 문서 중 고유명사(프롬프트 1 의 keywords)가 글자 그대로 들어 있는 청크.
+
+    MusicBrainz 수록곡 청크("6. Memory Lane | 프로듀서: DJ Premier …")처럼 짧은 레코드가 나열된 글은 임베딩이
+    질문과 잘 맞지 않아 의미 검색에서 자주 밀린다. 이름이 그대로 들어 있는지로 한 번 더 찾는다.
+    순위: 맞은 고유명사 종류 수 → 구조형 레코드(MusicBrainz) 우선 → 등장 횟수 → 질문과의 거리.
+    위키 본문은 의미 검색으로도 잘 걸리므로, 어휘 검색 몫은 의미 검색이 놓치는 레코드에 먼저 준다.
+    인물 문서도 의미 검색으로 충분히 걸리므로 앨범 범위만 본다. 아포스트로피(' ’)는 두 표기 모두 찾는다."""
+    variants = {k: list(dict.fromkeys([k, k.replace("'", "’"), k.replace("’", "'")])) for k in keywords if k.strip()}
+    keys = [v for vs in variants.values() for v in vs]
+    col = store.raw_collection("docs")
+    if not keys or col is None:
+        return []
+    where_doc = {"$contains": keys[0]} if len(keys) == 1 else {"$or": [{"$contains": k} for k in keys]}
+    res = col.get(where={"item_id": item_id}, where_document=where_doc,
+                  include=["documents", "metadatas", "embeddings"])
+    hits = []
+    for i, d, m, e in zip(res["ids"], res["documents"], res["metadatas"], res["embeddings"]):
+        e = list(e)
+        distance = min(1 - _cos(v, e) for v in vectors)
+        kinds = sum(1 for vs in variants.values() if any(v in d for v in vs))
+        count = sum(d.count(v) for v in keys)
+        structured = (m or {}).get("source_type") == "musicbrainz"
+        hits.append({"id": i, "content": d, "metadata": m or {}, "distance": distance, "embedding": e,
+                     "_rank": (-kinds, not structured, -count, distance)})
+    return sorted(hits, key=lambda c: c["_rank"])[:n]
+
+
 def search_docs_multi(item_id: str, queries: list[str], top_k: int | None = None, search_type: str | None = None,
-                      fusion: str | None = None) -> list[dict]:
+                      fusion: str | None = None, keywords: list[str] | None = None) -> list[dict]:
     """여러 검색문(한국어 질문 + 영어 검색문)으로 검색해 합친다 (교차 언어 검색 보완: 문서 대부분이 영어).
 
     fusion
@@ -85,6 +113,8 @@ def search_docs_multi(item_id: str, queries: list[str], top_k: int | None = None
              한국어 질문과의 거리(0.6 안팎)보다 훨씬 믿을 만하므로, 잘 맞은 쪽 검색문이 순위를 정하게 된다.
     - "rrf": 검색문별 순위를 1/(60+순위)로 더한다. 순위만 보므로 잘 안 맞는 검색문(영어 문서에 대한 한국어 질문)의
              순위도 같은 무게로 섞인다.
+    - "interleave"(기본): 위 두 순위에서 번갈아 하나씩 고른다.
+    keywords 가 있으면 어휘 검색 순위(_lexical)를 세 번째 순위로 함께 번갈아 고른다(하이브리드 검색).
     MMR 이면 합친 후보 상위 fetch_k 건에서 다양성을 고려해 top_k 건을 고른다."""
     cfg = settings()["retrieval"]
     k = top_k or cfg["top_k"]
@@ -101,18 +131,21 @@ def search_docs_multi(item_id: str, queries: list[str], top_k: int | None = None
             rrf[c["id"]] = rrf.get(c["id"], 0.0) + 1 / (RRF_K + rank + 1)
     by_rrf = sorted(pool.values(), key=lambda c: -rrf[c["id"]])
     by_min = sorted(pool.values(), key=lambda c: c["distance"])
+    by_lex = _lexical(item_id, keywords or [], vectors, n)
     mode = fusion or cfg.get("fusion", "interleave")
     if mode == "rrf":
-        ranked = by_rrf
+        lists = [by_rrf, by_lex]
     elif mode == "min":
-        ranked = by_min
-    else:  # interleave: 두 순위에서 번갈아 하나씩(중복 제외) — 정확히 맞는 청크와 두 검색문이 함께 찾은 청크를 고루
-        ranked, seen = [], set()
-        for pair in zip(by_min, by_rrf):
-            for c in pair:
-                if c["id"] not in seen:
-                    seen.add(c["id"])
-                    ranked.append(c)
+        lists = [by_min, by_lex]
+    else:  # interleave: 정확히 맞는 청크(min) · 두 검색문이 함께 찾은 청크(rrf) · 이름이 그대로 든 청크(어휘)를 고루
+        lists = [by_min, by_rrf, by_lex]
+    lists = [l for l in lists if l]
+    ranked, seen = [], set()
+    for i in range(max((len(l) for l in lists), default=0)):
+        for l in lists:
+            if i < len(l) and l[i]["id"] not in seen:
+                seen.add(l[i]["id"])
+                ranked.append(l[i])
     chosen = _mmr(ranked[:n], k, cfg["mmr_lambda"]) if mmr else ranked[:k]
     return [{"id": c["id"], "content": c["content"], "metadata": c["metadata"]} for c in chosen]
 
@@ -123,9 +156,9 @@ def search_docs(item_id: str, query: str, top_k: int | None = None, search_type:
 
 
 def retrieve(item_id: str, query: str, top_k: int | None = None, search_type: str | None = None,
-             extra_queries: list[str] | None = None) -> list[Evidence]:
+             extra_queries: list[str] | None = None, keywords: list[str] | None = None) -> list[Evidence]:
     meta = store.get_by_ids("meta", [item_id])
-    docs = search_docs_multi(item_id, [query, *(extra_queries or [])], top_k, search_type)
+    docs = search_docs_multi(item_id, [query, *(extra_queries or [])], top_k, search_type, keywords=keywords)
     return build_evidence(meta + docs)
 
 

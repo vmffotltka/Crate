@@ -150,6 +150,8 @@ class CollectReport:
     discarded: list[dict] = field(default_factory=list)        # 버린 문서와 이유
     indexed: list[dict] = field(default_factory=list)          # 이번에 새로 색인한 문서
     rewrite_en: str = ""                                       # 문서 내 검색용 영어 문장 (프롬프트 1)
+    standalone: str = ""                                       # 이전 대화로 지시어를 푼 완결된 질문 (프롬프트 1)
+    keywords: list[str] = field(default_factory=list)         # 문서에서 그대로 찾을 고유명사 (프롬프트 1, 어휘 검색)
     notes: list[str] = field(default_factory=list)
 
     @property
@@ -197,17 +199,44 @@ def index_document(item: dict, doc: SourceDocument, query: str, own: bool = Fals
 
 
 # ------------------------------------------------------------------ 프롬프트 1 · 2
-def extract_queries(item: dict, question: str) -> tuple[list[dict], str]:
-    """프롬프트 1. (외부 문서 검색어 목록, 문서 내 검색용 영어 문장). 실패하면 ValueError."""
+CITE_MARK = re.compile(r"\[근거\s*[\d,\s，]+\]")
+
+
+def format_history(history: list[dict] | None, max_messages: int = 6, max_chars: int = 400) -> str:
+    """이전 대화 → 프롬프트 1 의 [이전 대화] 블록. 최근 max_messages 개만, 근거 표기는 빼고 max_chars 자로 자른다.
+    history: [{"role": "user" | "assistant", "text": "..."}] (오래된 순)"""
+    turns = []
+    for h in (history or [])[-max_messages:]:
+        text = CITE_MARK.sub("", str(h.get("text") or "")).strip().replace("\n", " ")
+        if text:
+            who = "사용자" if h.get("role") == "user" else "답변"
+            turns.append(f"{who}: {text[:max_chars]}{'…' if len(text) > max_chars else ''}")
+    return prompts.HISTORY_BLOCK.format(turns="\n".join(turns)) if turns else ""
+
+
+@dataclass
+class QueryPlan:
+    """프롬프트 1 의 결과."""
+    queries: list[dict]   # 외부 문서(위키백과) 검색어 [{query, lang, reason}]
+    rewrite_en: str       # 수집된 문서 안에서 찾을 영어 검색문 (교차 언어 검색)
+    standalone: str       # 이전 대화로 지시어를 푼 완결된 질문
+    keywords: list[str]   # 문서에서 글자 그대로 찾을 고유명사 (어휘 검색)
+
+
+def extract_queries(item: dict, question: str, history: list[dict] | None = None) -> QueryPlan:
+    """프롬프트 1. 실패하면 ValueError."""
     cfg = settings()["collect"]
     messages = [
         SystemMessage(prompts.QUERY_SYSTEM.format(max_queries=cfg["max_queries"])),
-        HumanMessage(prompts.QUERY_USER.format(item=domain.item_brief(item), question=question)),
+        HumanMessage(prompts.QUERY_USER.format(item=domain.item_brief(item), question=question,
+                                               history=format_history(history))),
     ]
     raw = llm.parse_json(llm.chat_model("query").invoke(messages).content)
-    rewrite = ""
+    rewrite, standalone, keywords = "", "", []
     if isinstance(raw, dict):
         rewrite = str(raw.get("rewrite_en") or "").strip()
+        standalone = str(raw.get("standalone") or "").strip()
+        keywords = clean_keywords(item, raw.get("keywords"))
         raw = raw.get("queries") or next((v for v in raw.values() if isinstance(v, list)), [])
     out, seen = [], set()
     for q in raw if isinstance(raw, list) else []:
@@ -218,7 +247,24 @@ def extract_queries(item: dict, question: str) -> tuple[list[dict], str]:
         if text and (lang, _norm(text)) not in seen:
             seen.add((lang, _norm(text)))
             out.append({"query": text, "lang": lang, "reason": str(q.get("reason", ""))})
-    return out[: cfg["max_queries"]], rewrite
+    return QueryPlan(out[: cfg["max_queries"]], rewrite, standalone or question, keywords)
+
+
+# 거의 모든 앨범 문서에 나오는 말 — 어휘 검색에서 변별력이 없다
+GENERIC_TERMS = {"album", "albums", "song", "songs", "track", "tracks", "record", "records", "label", "rap",
+                 "hip hop", "hip-hop", "music", "release", "released", "single", "singles", "producer", "artist",
+                 "sample", "samples", "sampled", "sampling"}
+
+
+def clean_keywords(item: dict, raw) -> list[str]:
+    """어휘 검색용 고유명사. 앨범 제목 · 아티스트처럼 범위 안 모든 문서에 나오는 말, 너무 짧은 말은 뺀다."""
+    common = {_norm(x) for x in [item["title"], *item["artists"], *item.get("artists_ko", [])]} | GENERIC_TERMS
+    out = []
+    for k in raw if isinstance(raw, list) else []:
+        k = str(k).strip()
+        if len(k) >= 3 and _norm(k) not in common and k not in out:
+            out.append(k)
+    return out[:5]
 
 
 def select_candidates(item: dict, question: str, candidates: list[Candidate]) -> dict[int, str]:
@@ -282,7 +328,8 @@ def ensure_own_documents(item: dict, report: CollectReport, wiki: WikipediaSourc
              lambda: mb.fetch(rg, item["title"], ", ".join(item["artists"])), progress)
 
 
-def collect_for_question(item: dict, question: str, progress: Progress | None = None) -> CollectReport:
+def collect_for_question(item: dict, question: str, progress: Progress | None = None,
+                         history: list[dict] | None = None) -> CollectReport:
     progress = progress or (lambda _msg: None)
     cfg = settings()["collect"]
     log = collect_log()
@@ -294,7 +341,9 @@ def collect_for_question(item: dict, question: str, progress: Progress | None = 
 
     progress("검색어 추출 중 (프롬프트 1)")
     try:
-        report.queries, report.rewrite_en = extract_queries(item, question)
+        plan = extract_queries(item, question, history)
+        report.queries, report.rewrite_en, report.standalone, report.keywords = (
+            plan.queries, plan.rewrite_en, plan.standalone, plan.keywords)
     except ValueError:
         report.notes.append("검색어 추출 결과를 해석하지 못해 항목 문서만 사용합니다.")
 
@@ -326,7 +375,7 @@ def collect_for_question(item: dict, question: str, progress: Progress | None = 
     if candidates:
         progress(f"후보 {len(candidates)}건 중 색인할 문서 선별 (프롬프트 2)")
         try:
-            picked = select_candidates(item, question, candidates)
+            picked = select_candidates(item, report.standalone or question, candidates)
         except ValueError:
             report.notes.append("후보 선별 결과를 해석하지 못해 새 문서를 색인하지 않았습니다.")
 
