@@ -329,7 +329,8 @@ def summary_label(result: dict) -> str:
     if result.get("cached"):
         return f"저장된 답변 재사용 · 근거 {len(result['cited'])}건 인용 · {result['timing']['total']}초"
     new = sum(1 for d in result["collect"]["indexed"])
-    head = f"문서 {new}건 새로 수집" if new else f"이미 수집된 문서 {result['collected_docs']}건 사용"
+    head = (f"문서 {new}건 새로 수집" if new else f"이미 수집된 문서 {result['collected_docs']}건 사용"
+            if result["collected_docs"] else "색인된 문서에서 검색")
     return f"{head} · 근거 {len(result['cited'])}건 인용 · {result['timing']['total']}초"
 
 

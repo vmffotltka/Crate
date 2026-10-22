@@ -432,7 +432,7 @@ function renderSuggestions() {
 function summaryLine(r) {
   if (r.cached) return `저장된 답변 · 근거 ${r.cited.length}건 인용 · ${r.timing.total}초`;
   const fresh = r.collect.indexed.length;
-  const head = fresh ? `새 문서 ${fresh}건 수집` : `수집 문서 ${r.collected_docs}건 재사용`;
+  const head = fresh ? `새 문서 ${fresh}건 수집` : r.collected_docs ? `수집 문서 ${r.collected_docs}건 재사용` : "색인된 문서에서 검색";
   return `${head} · 근거 ${r.cited.length}건 인용 · ${r.timing.total}초`;
 }
 

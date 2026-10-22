@@ -250,7 +250,8 @@ def ask_sample(key: str, question: str, progress: Progress, top_k: int | None, s
     resolved = (report.standalone or question) if history else question
     if resolved != question:
         progress(f"이전 대화를 반영한 질문: {resolved}")
-    uses = "\n".join(f"- {u['track']} ({samples_album_label(u['item_id'])})" for u in o["uses"][:16])
+    uses = "\n".join(f"- {u['track']} ({samples_album_label(u['item_id'])})"
+                     + (f" · 프로듀서 {', '.join(u['producers'])}" if u.get("producers") else "") for u in o["uses"][:16])
     progress("근거 검색 · 답변 생성 중")
     state = graph.run(key, f"{resolved}\n\n[이 원곡을 쓴 크레이트 속 곡 (MusicBrainz)]\n{uses}", mode="sample",
                       search_query=resolved, top_k=top_k, search_type=search_type,
