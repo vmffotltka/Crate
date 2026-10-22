@@ -1040,8 +1040,9 @@ svg.tt-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 
 /* ------------------------------------------------------------- 오늘의 크레이트 (오래된 월넛 상자 + 레코드) */
 .crate-scene { --rec: clamp(118px, 11.5vw, 168px); --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0032 0.12' numOctaves='5' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.10 0 0 0 0 0.045 0 0 0 0 0.012 3.4 0 0 0 -1.3'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0018 0.55' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.03 0 0 0 0 0.01 3.2 0 0 0 -1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"); --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.12 1.4 0 0 0 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --walnut: #5a371d; --walnut-lt: #87562f; --walnut-dk: #2c180b;
-  --brass: linear-gradient(135deg, #f0d48c 0%, #c79b4b 22%, #8a6428 46%, #d7b366 64%, #7b5a24 84%, #b48a44 100%);
+  --walnut: #563520; --walnut-lt: #7b5132; --walnut-dk: #2a170b; --chip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='60'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55 0.9' numOctaves='3' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -7 0 0 0 4.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  --brass: linear-gradient(135deg, #b9975a 0%, #8a6a35 22%, #5a4220 46%, #9a7a40 62%, #4a3518 84%, #7a5f32 100%);
+  --patina: radial-gradient(60% 50% at 25% 70%, rgba(96,140,112,.42), transparent 70%), radial-gradient(40% 40% at 80% 25%, rgba(80,120,96,.3), transparent 70%);
   position: relative; padding: calc(var(--rec) * 0.12) 0 48px; }
 .crate-scene::before { content: ""; position: absolute; left: 10%; right: 10%; top: 0; height: 75%; pointer-events: none;
   background: radial-gradient(60% 70% at 50% 40%, rgba(255, 190, 120, .09), transparent 70%); }   /* 위에서 비추는 따뜻한 조명 */
@@ -1049,7 +1050,7 @@ svg.tt-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* 안쪽 벽: 그늘진 오래된 나무 */
 .crate-back { position: absolute; inset: calc(var(--rec) * 0.2) 0 0; border-radius: 6px 6px 12px 12px;
   background: linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.35) 45%, rgba(0,0,0,.75)), var(--grain) 0 0 / 900px 180px, var(--walnut-dk);
-  box-shadow: inset 0 22px 34px rgba(0,0,0,.75), 0 36px 60px -24px rgba(0,0,0,.9); }
+  box-shadow: inset 0 22px 34px rgba(0,0,0,.75), 0 18px 28px -18px rgba(0,0,0,.85); }
 /* 양옆 기둥: 위쪽 마구리(나이테 단면) */
 .crate-back::before, .crate-back::after { content: ""; position: absolute; top: -6px; bottom: 0; width: 18px; border-radius: 4px 4px 0 10px;
   background: linear-gradient(90deg, rgba(0,0,0,.35), transparent 40%, rgba(255,220,170,.08) 70%, rgba(0,0,0,.4)), var(--grain) -120px 0 / 900px 180px, var(--walnut);
@@ -1075,43 +1076,58 @@ svg.tt-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 
 /* 앞판: 월넛 판자 3장 · 닳은 모서리 · 그을린 가장자리 */
 .crate-front { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--rec) * 0.72); z-index: 60; display: flex; flex-direction: column;
-  border-radius: 5px 5px 12px 12px; overflow: hidden; box-shadow: 0 -1px 0 #140a04, 0 22px 34px -14px rgba(0,0,0,.95); }
-.crate-front::after { content: ""; position: absolute; inset: 0; pointer-events: none;   /* 오래 쓴 나무: 가장자리가 어둡고 잔 흠집 */
-  background: radial-gradient(130% 120% at 50% 35%, transparent 52%, rgba(10,4,0,.55)), var(--noise) 0 0 / 160px 160px;
-  mix-blend-mode: multiply; opacity: .9; }
+  border-radius: 4px 4px 10px 10px; overflow: hidden; box-shadow: 0 -1px 0 #140a04, 0 10px 16px -10px rgba(0,0,0,.85);
+  clip-path: polygon(0 3px, 7% 0, 18% 2px, 19% 0, 46% 1px, 47.5% 4px, 49% 0, 73% 1px, 88% 0, 89% 3px, 91% 0, 100% 2px, 100% 100%, 0 100%); }
+.crate-front::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;   /* 오래 쓴 나무: 얼룩 · 손때 · 그을린 가장자리 · 잔 흠집 */
+  background:
+    radial-gradient(9% 30% at 14% 62%, rgba(20,8,0,.45), transparent 70%), radial-gradient(6% 22% at 63% 30%, rgba(20,8,0,.35), transparent 70%),
+    radial-gradient(12% 40% at 84% 78%, rgba(20,8,0,.4), transparent 70%), radial-gradient(5% 14% at 36% 85%, rgba(20,8,0,.35), transparent 70%),
+    radial-gradient(20% 50% at 50% 18%, rgba(255,225,180,.10), transparent 70%),
+    radial-gradient(130% 120% at 50% 35%, transparent 45%, rgba(8,3,0,.7)), var(--noise) 0 0 / 160px 160px;
+  mix-blend-mode: multiply; }
+.crate-front::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;   /* 모서리가 닳아 밝아진 부분 */
+  background: linear-gradient(180deg, rgba(255,215,160,.16), transparent 6%), radial-gradient(14% 30% at 2% 4%, rgba(255,215,160,.14), transparent),
+    radial-gradient(14% 30% at 98% 4%, rgba(255,215,160,.12), transparent); mix-blend-mode: screen; }
 .plank { flex: 1; position: relative;
   background:
     linear-gradient(180deg, rgba(255,226,180,.22) 0 1.5px, rgba(255,226,180,.06) 1.5px 5px, transparent 30%, rgba(0,0,0,.3)),
     linear-gradient(100deg, transparent 20%, rgba(255,235,200,.07) 38%, transparent 52%),
     var(--grain) var(--gx, 0) var(--gy, 0) / 900px 180px,
     linear-gradient(90deg, var(--walnut) , var(--walnut-lt) 35%, var(--walnut) 60%, #563520);
-  box-shadow: inset 0 -2px 0 #170b04, inset 0 -3px 4px rgba(0,0,0,.5); }
-.plank:nth-child(1) { --gx: -40px; --gy: -20px; filter: brightness(1.06) saturate(1.05); }
-.plank:nth-child(2) { --gx: -380px; --gy: -90px; filter: brightness(.94); }
-.plank:nth-child(3) { --gx: -610px; --gy: -40px; filter: brightness(.86) saturate(.95); box-shadow: none; }
+  box-shadow: inset 0 -3px 0 #120802, inset 0 -5px 6px rgba(0,0,0,.6), inset 0 1px 0 rgba(0,0,0,.4); }
+.plank:nth-child(1) { --gx: -40px; --gy: -20px; flex: 1.04; filter: brightness(1.02) saturate(.9) sepia(.15); }
+.plank:nth-child(2) { --gx: -380px; --gy: -90px; flex: .97; transform: translateX(1.5px); filter: brightness(.9) saturate(.85) sepia(.2); }
+.plank:nth-child(3) { --gx: -610px; --gy: -40px; flex: .99; transform: translateX(-1px); filter: brightness(.82) saturate(.85) sepia(.2); box-shadow: none; }
+.plank::after { content: ""; position: absolute; inset: 0; pointer-events: none;   /* 판자 양 끝의 녹슨 못 */
+  background: radial-gradient(circle at 2.6% 50%, #8a6a52 0 1.5px, #3a2414 2.6px, rgba(60,30,10,.5) 4px, transparent 6px),
+    radial-gradient(circle at 97.4% 50%, #8a6a52 0 1.5px, #3a2414 2.6px, rgba(60,30,10,.5) 4px, transparent 6px); }
 /* 인두로 지진 낙인 글씨 */
-.brand { position: absolute; top: 50%; transform: translateY(-50%); font: 400 clamp(11px, 1.15vw, 15px)/1 "IM Fell English SC", Georgia, serif; letter-spacing: .22em;
-  color: rgba(22, 9, 2, .72); text-shadow: 0 1px 0 rgba(255,220,170,.14), 0 0 2px rgba(30,10,0,.5); mix-blend-mode: multiply; white-space: nowrap; }
+.brand { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%) rotate(-.4deg); font: 400 clamp(13px, 1.4vw, 19px)/1 "IM Fell English SC", Georgia, serif;
+  letter-spacing: .2em; color: #e8d6ab; opacity: .78; text-shadow: 0 0 1px rgba(232,214,171,.5); white-space: nowrap;
+  -webkit-mask-image: var(--chip); mask-image: var(--chip); -webkit-mask-size: 220px 60px; mask-size: 220px 60px; }
 .brand-l { left: 8%; }
 .brand-r { right: 8%; }
 /* 황동 라벨 홀더 + 바랜 종이 카드 (오래된 카드 목록함처럼) */
-.label-holder { position: absolute; left: 50%; top: 9%; width: clamp(128px, 13vw, 176px); height: 40%; transform: translateX(-50%); padding: 5px 7px; border-radius: 3px;
-  background: var(--brass); box-shadow: 0 2px 3px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,245,210,.55), inset 0 -1px 0 rgba(60,35,5,.6); }
+.label-holder { position: absolute; left: 50%; top: 8%; z-index: 2; width: clamp(140px, 14vw, 190px); height: 44%; transform: translateX(-50%) rotate(.6deg); padding: 5px 7px; border-radius: 3px;
+  background: var(--patina), var(--noise) 0 0 / 160px 160px, var(--brass); box-shadow: 0 2px 3px rgba(0,0,0,.6), inset 0 1px 0 rgba(230,205,150,.35), inset 0 -1px 0 rgba(40,25,5,.7); }
 .label-holder::before, .label-holder::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff1c4, #a77d34 55%, #4d3510); box-shadow: 0 1px 1px rgba(0,0,0,.7); }
 .label-holder::before { left: -10px; }
 .label-holder::after { right: -10px; }
-.label-card { display: grid; place-items: center; align-content: center; gap: 1px; height: 100%; border-radius: 1px;
-  background: radial-gradient(120% 100% at 30% 20%, rgba(255,250,230,.5), transparent 60%), var(--noise) 0 0 / 160px 160px, linear-gradient(180deg, #e9dcbc, #d4c29a);
-  box-shadow: inset 0 0 6px rgba(90,60,20,.45), inset 0 1px 2px rgba(0,0,0,.35); color: #3b2814; }
-.label-card small { font: 400 clamp(7.5px, .7vw, 9.5px)/1 "IM Fell English SC", Georgia, serif; letter-spacing: .24em; opacity: .8; }
-.label-card b { font: 400 clamp(17px, 1.9vw, 25px)/1 "IM Fell English SC", Georgia, serif; letter-spacing: .06em; }
+.label-card { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; height: 100%; border-radius: 1px;
+  background: radial-gradient(5% 12% at 18% 70%, rgba(120,70,20,.35), transparent 70%), radial-gradient(4% 10% at 82% 30%, rgba(120,70,20,.3), transparent 70%),
+    radial-gradient(30% 60% at 70% 80%, rgba(140,90,30,.25), transparent 70%), var(--noise) 0 0 / 160px 160px, linear-gradient(180deg, #d8c497, #b9a06c);
+  box-shadow: inset 0 0 8px rgba(80,50,15,.6), inset 0 1px 2px rgba(0,0,0,.4); color: #36220f;
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 91% 100%, 0 100%); }
+.label-card::after { content: ""; position: absolute; right: 0; bottom: 0; width: 9%; height: 28%; background: linear-gradient(225deg, #8f7849 50%, transparent 50%); opacity: .9; }
+.label-card small { font: 400 clamp(9px, .85vw, 11.5px)/1 "IM Fell English SC", Georgia, serif; letter-spacing: .2em; opacity: .85; }
+.label-card b { font: 400 clamp(19px, 2.1vw, 28px)/1 "IM Fell English SC", Georgia, serif; letter-spacing: .06em; opacity: .92; }
 /* 반달 황동 손잡이 */
 .pull { position: absolute; left: 50%; top: 56%; width: clamp(64px, 6.5vw, 88px); height: 17%; transform: translateX(-50%); border-radius: 3px 3px 60px 60px / 3px 3px 30px 30px;
-  background: radial-gradient(70% 90% at 50% 0%, rgba(20,10,0,.85) 0 45%, transparent 48%), var(--brass);
+  background: radial-gradient(70% 90% at 50% 0%, rgba(20,10,0,.85) 0 45%, transparent 48%), var(--patina), var(--brass); z-index: 2;
   box-shadow: 0 3px 4px rgba(0,0,0,.65), inset 0 -2px 2px rgba(60,35,5,.6), inset 0 1px 0 rgba(255,245,210,.5); }
 /* 황동 모서리 보강판 + 리벳 */
-.brace { position: absolute; width: clamp(26px, 2.6vw, 36px); height: clamp(26px, 2.6vw, 36px); background: var(--brass);
+.brace { position: absolute; z-index: 2; width: clamp(26px, 2.6vw, 36px); height: clamp(26px, 2.6vw, 36px); background: var(--patina), var(--noise) 0 0 / 160px 160px, var(--brass);
   clip-path: polygon(0 0, 100% 0, 100% 34%, 34% 34%, 34% 100%, 0 100%); filter: drop-shadow(0 1px 1px rgba(0,0,0,.7)); }
 .brace::after { content: ""; position: absolute; inset: 0;
   background: radial-gradient(circle at 17% 17%, #fff1c4 0 1px, #6b4b17 2.2px, transparent 3px), radial-gradient(circle at 72% 17%, #fff1c4 0 1px, #6b4b17 2.2px, transparent 3px),
@@ -1121,7 +1137,7 @@ svg.tt-arm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 .brace.bl { left: 0; bottom: 0; transform: scaleY(-1); }
 .brace.br { right: 0; bottom: 0; transform: scale(-1, -1); }
 /* 지금 고른 판 */
-.crate-caption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 30px; margin-top: 16px; padding: 0 4px; font-size: 13.5px; }
+.crate-caption { position: relative; z-index: 61; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 30px; margin-top: 30px; padding: 0 4px; font-size: 13.5px; }
 .crate-caption b { font-size: 16px; font-weight: 700; }
 .crate-caption > span:not(.chip) { color: var(--muted); }
 .crate-caption em { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-style: normal; color: var(--accent-hi); font-size: 13px; }
