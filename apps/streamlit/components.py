@@ -326,6 +326,8 @@ def render_process(result: dict) -> None:
 
 def summary_label(result: dict) -> str:
     """st.status 완료 라벨."""
+    if result.get("cached"):
+        return f"저장된 답변 재사용 · 근거 {len(result['cited'])}건 인용 · {result['timing']['total']}초"
     new = sum(1 for d in result["collect"]["indexed"])
     head = f"문서 {new}건 새로 수집" if new else f"이미 수집된 문서 {result['collected_docs']}건 사용"
     return f"{head} · 근거 {len(result['cited'])}건 인용 · {result['timing']['total']}초"
@@ -418,6 +420,31 @@ def lineage_section(item_id: str, ask, open_album) -> None:
                               type="tertiary", on_click=open_album, args=(u["item_id"],))
 
 
+REC_ICON = {"producer": ":material/person:", "sample": ":material/album:", "style": ":material/sell:", "era": ":material/schedule:"}
+
+
+def recs_section(item_id: str, open_album) -> None:
+    """앨범 화면의 '이 앨범이 좋았다면' 펼침: 같은 프로듀서 · 샘플 원곡 · 스타일로 고른 앨범과 그 이유."""
+    from crate.service import recommend
+
+    rows = recommend.recommend(item_id)
+    if not rows:
+        return
+    by_id = domain.items_by_id()
+    with st.expander(f"이 앨범이 좋았다면 · {len(rows)}장", icon=":material/library_music:"):
+        st.caption("같은 프로듀서 · 같은 샘플 원곡 · 같은 스타일로 골랐습니다. 출처: Wikidata · MusicBrainz")
+        cols = st.columns(len(rows))
+        for col, r in zip(cols, rows):
+            it = by_id[r["item_id"]]
+            with col:
+                album_art(it)
+                st.button(it["title"], key=f"rec_{item_id}_{it['id']}", type="tertiary", on_click=open_album, args=(it["id"],),
+                          help="이 앨범 열기")
+                st.caption(f"{md_escape(', '.join(it['artists']))} · {it.get('year') or '?'}")
+                for x in r["reasons"]:
+                    st.caption(f"{REC_ICON.get(x['kind'], '')} {md_escape(x['text'])}", help=f"출처: {x['source']}")
+
+
 # ------------------------------------------------------------------ 근거 검증
 VERIFY_STYLE = {"supported": ("green", ":material/check_circle:", "지지"),
                 "partial": ("orange", ":material/remove_circle:", "부분"),
@@ -449,3 +476,59 @@ def verify_section(result: dict, key: str) -> None:
             color, icon, label = VERIFY_STYLE[c["verdict"]]
             st.markdown(f":{color}-badge[{icon} {label}] " + " ".join(f"`근거 {n}`" for n in c["cited"])
                         + f"  \n{md_escape(c['text'])}  \n:gray[{md_escape(c['reason'])}]")
+
+
+# ------------------------------------------------------------------ 인물 · 샘플 원곡 대화 (앨범 대화와 같은 기능)
+def _ask_subject_followup(state_key: str, question: str) -> None:
+    st.session_state[state_key] = question
+
+
+def subject_chat(subject_id: str, mode: str, suggestions: list[str], placeholder: str) -> None:
+    """인물("E:<QID>") · 샘플 원곡("S:<키>") 대화. 여러 번 이어 묻기 · 근거 배지(마우스를 올리면 원문) ·
+    근거 검증 · 이어서 물어보기 칩을 앨범 대화와 같은 방식으로 제공한다."""
+    from crate.service import rag_service as svc
+
+    chats = st.session_state.setdefault("subject_chats", {})
+    turns = chats.setdefault(subject_id, [])
+    pending_key = f"pending_{subject_id}"
+
+    for i, t in enumerate(turns):
+        with st.chat_message("user", avatar=":material/person:"):
+            st.markdown(md_escape(t["question"]))
+        with st.chat_message("assistant", avatar=":material/forum:"):
+            if t.get("error"):
+                st.error(t["error"], icon=":material/error:")
+                continue
+            st.caption(f":material/check: {summary_label(t['result'])}")
+            render_result(t["result"])
+            verify_section(t["result"], f"svf_{subject_id}_{i}")
+            if i == len(turns) - 1 and t["result"].get("followups"):
+                st.caption(":material/subdirectory_arrow_right: 이어서 물어보기")
+                with st.container(horizontal=True, gap="small"):
+                    for j, q in enumerate(t["result"]["followups"]):
+                        st.button(q, key=f"sfu_{subject_id}_{i}_{j}", on_click=_ask_subject_followup, args=(pending_key, q))
+
+    choice = None
+    if not turns:
+        choice = st.pills("예시 질문", suggestions, key=f"sug_{subject_id}", label_visibility="collapsed")
+    prompt = st.chat_input("이어서 물어보세요" if turns else placeholder, max_chars=500) or choice \
+        or st.session_state.pop(pending_key, None)
+    if not prompt:
+        return
+    history = [m for t in turns if t.get("result") for m in
+               ({"role": "user", "text": t["question"]}, {"role": "assistant", "text": t["result"]["answer"][:1500]})][-6:]
+    with st.chat_message("user", avatar=":material/person:"):
+        st.markdown(md_escape(prompt))
+    with st.chat_message("assistant", avatar=":material/forum:"):
+        with st.status("근거를 모으는 중", expanded=False) as box:
+            try:
+                result = svc.ask(subject_id, prompt, mode=mode, progress=lambda m: box.update(label=m), history=history)
+                box.update(label=summary_label(result), state="complete")
+            except Exception as exc:  # 안내 문구만 (NF2004)
+                turns.append({"question": prompt, "error": svc.user_message(exc)})
+                box.update(label="처리하지 못했습니다", state="error")
+                st.rerun()
+        result["followups"] = svc.followups(subject_id, (result.get("retrieval") or {}).get("standalone") or prompt,
+                                            result["answer"], [e["title"] for e in result["cited"]])
+        turns.append({"question": prompt, "result": result})
+    st.rerun()

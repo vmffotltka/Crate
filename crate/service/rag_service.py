@@ -18,6 +18,7 @@ from crate.core import llm
 from crate.core.config import secrets, settings
 from crate.data_prep import domain, prompts
 from crate.rag import graph, retrieve
+from crate.service import answer_cache
 from crate.vectorstore import store
 
 log = logging.getLogger("hiphoplab")
@@ -74,20 +75,61 @@ def split_verdict(answer: str) -> tuple[str | None, str]:
     return m.group(1), (answer[: m.start()] + answer[m.end():]).strip()
 
 
+def _cache_scopes(item_id: str, mode: str, compare_with: str | None) -> list[str]:
+    if mode == "person":
+        return [domain.ENTITY_PREFIX + item_id.removeprefix(domain.ENTITY_PREFIX)]
+    if mode == "sample":
+        return [domain.SAMPLE_PREFIX + item_id.removeprefix(domain.SAMPLE_PREFIX)]
+    return [item_id] + ([compare_with] if mode == "compare" and compare_with else [])
+
+
+def _replay(hit: dict, t0: float, progress: Progress, on_token, on_evidence) -> dict:
+    """저장된 답변을 새로 만든 것처럼 흘려보낸다 (화면은 스트리밍 · 근거 이벤트를 그대로 받는다)."""
+    progress("같은 질문에 대한 저장된 답변을 불러왔습니다")
+    if on_evidence:
+        on_evidence(hit["evidence"])
+    if on_token:
+        answer = (f"판정: {hit['verdict']}\n\n" if hit.get("verdict") else "") + hit["answer"]
+        for i in range(0, len(answer), 40):
+            on_token(answer[i:i + 40])
+    c = dict(hit["collect"], indexed=[], candidates=[], selected=[], discarded=[],
+             notes=["같은 질문 · 같은 설정 · 같은 문서라서 저장된 답변과 근거를 다시 썼습니다(LLM 호출 없음). "
+                    "문서가 새로 수집되면 다시 생성합니다."])
+    return {**hit, "collect": c, "cached": True,
+            "collected_docs": len(pipeline.collected_documents(hit["item_id"])),
+            "timing": {"collect": 0.0, "total": round(time.perf_counter() - t0, 2)}}
+
+
 def ask(item_id: str, question: str, mode: str = "qa", progress: Progress | None = None,
         top_k: int | None = None, search_type: str | None = None,
         on_token: Callable[[str], None] | None = None,
         on_evidence: Callable[[list[dict]], None] | None = None,
-        history: list[dict] | None = None, compare_with: str | None = None) -> dict:
+        history: list[dict] | None = None, compare_with: str | None = None, use_cache: bool = True) -> dict:
     """on_token 을 주면 답변을 생성되는 대로 흘려보낸다(스트리밍). 반환값은 스트리밍 여부와 같다.
     history(같은 앨범의 이전 대화, [{"role", "text"}])를 주면 프롬프트 1 이 지시어를 풀어 완결된 질문으로 바꾸고,
-    검색 · 수집 · 답변은 그 질문으로 한다. 이전 대화 자체는 답변 프롬프트에 넣지 않는다(근거 밖 내용 차단)."""
+    검색 · 수집 · 답변은 그 질문으로 한다. 이전 대화 자체는 답변 프롬프트에 넣지 않는다(근거 밖 내용 차단).
+    이전 대화 없이 같은 질문을 다시 하면 저장된 답변을 돌려준다(answer_cache). use_cache=False 면 항상 새로 만든다."""
     progress = progress or _noop
     t0 = time.perf_counter()
+    cacheable = use_cache and not history and answer_cache.enabled()
+    scopes = _cache_scopes(item_id, mode, compare_with)
+    if cacheable:
+        hit = answer_cache.get(answer_cache.key(scopes, mode, question, compare_with, top_k, search_type))
+        if hit:
+            return _replay(hit, t0, progress, on_token, on_evidence)
+    result = _ask(item_id, question, mode, progress, top_k, search_type, on_token, on_evidence, history, compare_with, t0)
+    result["cached"] = False
+    if cacheable and result["answer"].strip():
+        answer_cache.put(answer_cache.key(scopes, mode, question, compare_with, top_k, search_type), result)
+    return result
+
+
+def _ask(item_id: str, question: str, mode: str, progress: Progress, top_k: int | None, search_type: str | None,
+         on_token, on_evidence, history: list[dict] | None, compare_with: str | None, t0: float) -> dict:
     if mode == "person":
         return ask_person(item_id, question, progress, top_k, search_type, on_token, on_evidence, history)
     if mode == "sample":
-        return ask_sample(item_id, question, progress, top_k, search_type, on_token, on_evidence)
+        return ask_sample(item_id, question, progress, top_k, search_type, on_token, on_evidence, history)
     item = domain.items_by_id()[item_id]
 
     if mode == "guide":
@@ -182,30 +224,48 @@ def ask_person(person_id: str, question: str, progress: Progress, top_k: int | N
 
 
 def ask_sample(key: str, question: str, progress: Progress, top_k: int | None, search_type: str | None,
-               on_token, on_evidence) -> dict:
-    """샘플 원곡 질문 (item_id = 원곡 키 '아티스트 – 제목'). 그 원곡을 쓴 곡이 실린 앨범들의 문서를 근거로 쓴다(새로 수집하지 않음)."""
+               on_token, on_evidence, history: list[dict] | None = None) -> dict:
+    """샘플 원곡 질문 (item_id = 원곡 키 '아티스트 – 제목', 앞에 "S:" 가 붙어도 된다).
+    근거: 원곡 문서(S: 범위) + 그 원곡을 쓴 곡이 실린 앨범들의 수록곡 · 곡 · 앨범 문서. 새로 수집하지 않는다.
+    프롬프트 1 은 이전 대화의 지시어 풀이 · 영어 검색문 · 어휘 검색어에만 쓴다."""
     from crate.service import samples
 
     t0 = time.perf_counter()
+    key = key.removeprefix(domain.SAMPLE_PREFIX)
     o = samples.original(key)
     if o is None:
         raise ValueError("샘플 원곡을 찾을 수 없습니다.")
     question = question.strip() or f"{o['artist']}의 “{o['title']}”을 샘플링한 곡들은 이 샘플을 각각 어떻게 썼어?"
-    uses = "\n".join(f"- {u['track']} ({samples_album_label(u['item_id'])})" for u in o["uses"][:12])
+    subject = {"id": f"{domain.SAMPLE_PREFIX}{key}", "title": o["title"], "artists": [o["artist"]], "artists_ko": [],
+               "release_date": "미상", "genres": [], "producers": []}
+    report = pipeline.CollectReport(item_id=subject["id"])
+    progress("검색어 추출 중 (프롬프트 1)")
+    try:
+        plan = pipeline.extract_queries(subject, question, history)
+        report.queries, report.rewrite_en, report.standalone, report.keywords = (
+            plan.queries, plan.rewrite_en, plan.standalone, plan.keywords)
+    except ValueError:
+        report.notes.append("검색어 추출 결과를 해석하지 못해 질문 그대로 검색합니다.")
+    report.notes.append("샘플 원곡 질문은 원곡 문서와, 그 원곡을 쓴 곡이 실린 앨범들의 문서를 근거로 씁니다(새로 수집하지 않음).")
+    resolved = (report.standalone or question) if history else question
+    if resolved != question:
+        progress(f"이전 대화를 반영한 질문: {resolved}")
+    uses = "\n".join(f"- {u['track']} ({samples_album_label(u['item_id'])})" for u in o["uses"][:16])
     progress("근거 검색 · 답변 생성 중")
-    state = graph.run(key, f"{question}\n\n[이 원곡을 쓴 곡]\n{uses}", mode="sample", top_k=top_k, search_type=search_type,
+    state = graph.run(key, f"{resolved}\n\n[이 원곡을 쓴 크레이트 속 곡 (MusicBrainz)]\n{uses}", mode="sample",
+                      search_query=resolved, top_k=top_k, search_type=search_type,
+                      extra_queries=[report.rewrite_en] if report.rewrite_en else [], keywords=report.keywords,
                       subject_title=f"{o['artist']} – {o['title']} (크레이트에서 {o['albums']}장이 샘플링)",
                       on_token=on_token, on_evidence=on_evidence)
-    report = pipeline.CollectReport(item_id=key)
-    report.notes.append("샘플 원곡 질문은 그 원곡을 쓴 곡이 실린 앨범들의 문서를 근거로 씁니다(새로 수집하지 않음).")
     return {
-        "item_id": key, "mode": "sample", "question": question, "answer": state["answer"], "verdict": None,
+        "item_id": subject["id"], "mode": "sample", "question": question, "answer": state["answer"], "verdict": None,
         "cited": state["cited"], "evidence": state["evidence"], "no_citation": state["no_citation"],
         "collect": report.to_dict(), "collected_docs": 0,
         "timing": {"collect": 0.0, "total": round(time.perf_counter() - t0, 2)},
         "retrieval": {"top_k": top_k or settings()["retrieval"]["top_k"],
                       "search_type": search_type or settings()["retrieval"]["search_type"],
-                      "rewrite_en": "", "standalone": "", "compare_with": None},
+                      "rewrite_en": report.rewrite_en, "standalone": resolved if resolved != question else "",
+                      "compare_with": None},
     }
 
 
@@ -215,15 +275,29 @@ def samples_album_label(item_id: str) -> str:
 
 
 # ------------------------------------------------------------------ 이어서 물어보기
+def subject_title(item_id: str) -> str | None:
+    """대화 상대 이름: 앨범 "제목 — 아티스트", 인물 "E:<QID>", 샘플 원곡 "S:<원곡 키>". 없으면 None."""
+    if item_id.startswith(domain.ENTITY_PREFIX):
+        p = domain.people_index().get(item_id.removeprefix(domain.ENTITY_PREFIX))
+        return f"{p['name']} (아티스트 · 프로듀서)" if p else None
+    if item_id.startswith(domain.SAMPLE_PREFIX):
+        from crate.service import samples
+
+        o = samples.original(item_id.removeprefix(domain.SAMPLE_PREFIX))
+        return f"{o['artist']} – {o['title']} (샘플 원곡)" if o else None
+    item = domain.items_by_id().get(item_id)
+    return domain.display_name(item) if item else None
+
+
 def followups(item_id: str, question: str, answer: str, evidence_titles: list[str], limit: int = 3) -> list[str]:
     """답변 아래에 띄울 후속 질문. 답변 · 근거 제목에 나온 대상만 다룬다. 실패하면 빈 목록(화면은 칩 없이 둔다)."""
-    item = domain.items_by_id().get(item_id)
-    if not item or not answer.strip():
+    title = subject_title(item_id)
+    if not title or not answer.strip():
         return []
     messages = [
         SystemMessage(prompts.FOLLOWUP_SYSTEM),
         HumanMessage(prompts.FOLLOWUP_USER.format(
-            item_title=domain.display_name(item), question=question.strip()[:300],
+            item_title=title, question=question.strip()[:300],
             answer=pipeline.CITE_MARK.sub("", answer)[:1800],
             evidence="\n".join(f"- {t}" for t in evidence_titles[:10]) or "(없음)",
         )),

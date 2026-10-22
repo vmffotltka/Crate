@@ -194,10 +194,13 @@ def retrieve_person(person_id: str, query: str, top_k: int | None = None, search
 
 def retrieve_sample(key: str, query: str, top_k: int | None = None, search_type: str | None = None,
                     extra_queries: list[str] | None = None, keywords: list[str] | None = None) -> list[Evidence]:
-    """샘플 원곡 질문: 그 원곡을 쓴 곡이 실린 앨범들(최대 8장, 시대가 고루 섞이게)을 범위로,
-    원곡 제목 · 아티스트를 어휘 검색어로 함께 넣어 수록곡 · 크레딧 청크를 우선 찾는다."""
+    """샘플 원곡 질문.
+    ① 원곡 문서(위키, "S:<키>" 범위) — 힙합에서 어떻게 쓰였는지가 가장 잘 나온다. 앞에 최대 4청크.
+    ② 그 원곡을 쓴 곡이 실린 앨범들(최대 8장, 시대가 고루 섞이게) — 원곡 제목 · 아티스트와 그 앨범에서 원곡을 쓴 곡 제목을
+       어휘 검색어로 넣어 수록곡 크레딧 · 곡 문서(Composition 섹션) 청크를 우선 찾는다."""
     from crate.service import samples
 
+    key = key.removeprefix(domain.SAMPLE_PREFIX)
     o = samples.original(key)
     if not o:
         return []
@@ -208,11 +211,17 @@ def retrieve_sample(key: str, query: str, top_k: int | None = None, search_type:
     k = top_k or settings()["retrieval"]["top_k"]
     each = max(2, round(k * 1.5 / len(albums)))
     queries = [query, *(extra_queries or [])]
-    per_album = [search_docs_multi(a, queries, each, search_type, keywords=names, scopes=[a]) for a in albums]
+    scope = f"{domain.SAMPLE_PREFIX}{key}"
+    original_docs = search_docs_multi(scope, queries, 4, search_type, keywords=[o["title"]], scopes=[scope])
+    tracks_of = {}
+    for u in o["uses"]:
+        tracks_of.setdefault(u["item_id"], []).append(u["track"])
+    per_album = [search_docs_multi(a, queries, each, search_type, keywords=names + tracks_of.get(a, []), scopes=[a])
+                 for a in albums]
     mixed = [d for group in zip(*per_album) for d in group] if per_album else []
     seen = {d["id"] for d in mixed}
     mixed += [d for group in per_album for d in group if d["id"] not in seen]
-    return build_evidence(mixed[: max(k, 12)])
+    return build_evidence(original_docs + mixed[: max(k, 12)])
 
 
 def search_items(condition: str, k: int | None = None) -> list[dict]:

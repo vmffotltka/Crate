@@ -39,7 +39,7 @@ from crate.core.config import ROOT
 from crate.data_prep import domain
 from crate.data_prep.previews import PreviewSource
 from crate.service import rag_service as svc
-from crate.service import people, samples
+from crate.service import people, recommend, samples
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("hiphoplab.api")
@@ -184,6 +184,15 @@ def item_detail(item_id: str):
     }
 
 
+@app.get("/api/items/{item_id}/recommend", response_model=list[schemas.Recommendation], responses={404: ERRORS})
+def item_recommend(item_id: str, k: int = Query(6, ge=1, le=12)):
+    """'이 앨범이 좋았다면': 같은 프로듀서 · 같은 샘플 원곡 · 같은 스타일 · 지역 · 연대로 고른 앨범과 그 이유."""
+    by_id = domain.items_by_id()
+    if item_id not in by_id:
+        return error(404, "앨범을 찾을 수 없습니다.", "not_found")
+    return [{"item": summary(by_id[r["item_id"]]), "score": r["score"], "reasons": r["reasons"]} for r in recommend.recommend(item_id, k)]
+
+
 @app.get("/api/items/{item_id}/samples", response_model=schemas.LineageResponse, responses={404: ERRORS})
 def item_samples(item_id: str):
     """샘플 계보: 수록곡 → 샘플 원곡 → 같은 원곡을 쓴 크레이트 속 다른 앨범 (MusicBrainz 샘플 관계)."""
@@ -244,7 +253,8 @@ def invalid_ask(req: schemas.AskRequest) -> JSONResponse | None:
             return error(404, "인물을 찾을 수 없습니다.", "not_found")
         return None
     if req.mode == "sample":
-        return None if samples.original(req.item_id) else error(404, "샘플 원곡을 찾을 수 없습니다.", "not_found")
+        found = samples.original(req.item_id.removeprefix(domain.SAMPLE_PREFIX))
+        return None if found else error(404, "샘플 원곡을 찾을 수 없습니다.", "not_found")
     if req.item_id not in by_id:
         return error(404, "앨범을 찾을 수 없습니다.", "not_found")
     if req.mode == "compare" and (req.compare_with not in by_id or req.compare_with == req.item_id):
@@ -254,7 +264,7 @@ def invalid_ask(req: schemas.AskRequest) -> JSONResponse | None:
 
 def run_ask(req: schemas.AskRequest, emit: Emit | None = None) -> dict:
     history = [t.model_dump() for t in req.history]
-    extra = {"history": history, "compare_with": req.compare_with}
+    extra = {"history": history, "compare_with": req.compare_with, "use_cache": not req.fresh}
     if emit is None:
         return svc.ask(req.item_id, req.question, req.mode, top_k=req.top_k, search_type=req.search_type, **extra)
     return svc.ask(
@@ -282,7 +292,7 @@ def followups(req: schemas.FollowupRequest):
     """답변이 끝난 뒤 화면이 따로 부른다(답변 표시를 늦추지 않도록). 실패하면 빈 목록."""
     if (resp := blocked()) is not None:
         return resp
-    if req.item_id not in domain.items_by_id():
+    if svc.subject_title(req.item_id) is None:
         return error(404, "앨범을 찾을 수 없습니다.", "not_found")
     return {"followups": svc.followups(req.item_id, req.question, req.answer, req.evidence_titles)}
 

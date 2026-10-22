@@ -2,7 +2,6 @@
 import streamlit as st
 
 from crate.data_prep import domain
-from crate.service import rag_service as svc
 from crate.service import samples
 from apps.streamlit import components as ui
 
@@ -36,24 +35,7 @@ for u in o["uses"]:
             st.switch_page("app_pages/archive.py")
 
 st.subheader("이 샘플에 대해 묻기")
-answers = st.session_state.setdefault("sample_answers", {})
-suggested = [f"이 곡들은 “{o['title']}”을 각각 어떻게 샘플링했어?", f"“{o['title']}”을 크레이트에서 가장 먼저 쓴 곡은 뭐야?"]
-choice = st.pills("예시 질문", suggested, key=f"ss_{key}", label_visibility="collapsed")
-prompt = st.chat_input("이 샘플에 대해 물어보세요", max_chars=500) or choice
-if prompt:
-    with st.status("근거를 모으는 중", expanded=False) as box:
-        try:
-            answers[key] = {"question": prompt, "result": svc.ask(key, prompt, mode="sample", progress=lambda m: box.update(label=m))}
-            box.update(label=ui.summary_label(answers[key]["result"]), state="complete")
-        except Exception as exc:  # 안내 문구만 (NF2004)
-            answers[key] = {"question": prompt, "error": svc.user_message(exc)}
-            box.update(label="처리하지 못했습니다", state="error")
-if key in answers:
-    a = answers[key]
-    with st.chat_message("user", avatar=":material/person:"):
-        st.markdown(ui.md_escape(a["question"]))
-    with st.chat_message("assistant", avatar=":material/graph_3:"):
-        if a.get("error"):
-            st.error(a["error"], icon=":material/error:")
-        else:
-            ui.render_result(a["result"])
+st.caption("원곡 문서와, 이 원곡을 쓴 곡 · 앨범 문서를 근거로 답합니다.")
+ui.subject_chat(f"{domain.SAMPLE_PREFIX}{key}", "sample",
+                [f"이 곡들은 “{o['title']}”을 각각 어떻게 샘플링했어?", f"“{o['title']}”은 원래 어떤 곡이고 왜 힙합에서 많이 쓰였어?"],
+                "이 샘플에 대해 물어보세요")

@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from crate.api import schemas  # noqa: E402
 from crate.api.server import app  # noqa: E402
+from crate.data_prep import domain  # noqa: E402
 
 failures: list[str] = []
 
@@ -33,6 +34,8 @@ def sse_events(text: str) -> list[tuple[str, dict]]:
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
+    from crate.service import answer_cache
+    answer_cache.clear()   # 테스트용 DB 의 답변 캐시 — 지난 실행 결과가 남지 않게
     c = TestClient(app)
 
     print("\n[조회]")
@@ -93,6 +96,17 @@ def main() -> None:
     shared = [u for t in body["tracks"] for s in t["samples"] for u in s["shared"]]
     check("같은 원곡을 쓴 다른 앨범은 요약 카드로", bool(shared) and all(u["item"]["id"] != "Q847541" for u in shared), str(len(shared)))
     check("없는 앨범 샘플 계보 404", c.get("/api/items/Q0/samples").status_code == 404)
+
+    print("\n[이 앨범이 좋았다면]")
+    r = c.get("/api/items/Q847541/recommend")
+    body = r.json()
+    rows = [schemas.Recommendation(**x) for x in body] if r.status_code == 200 else []
+    illmatic = domain.items_by_id()["Q847541"]
+    check("추천 200 · 스키마 · 이유 포함", len(rows) >= 3 and all(x.reasons for x in rows), str(r.status_code))
+    check("같은 아티스트 · 자기 자신 제외",
+          all(x.item.id != "Q847541" and not set(x.item.artists) & set(illmatic["artists"]) for x in rows))
+    check("한 아티스트당 한 장", len({tuple(x.item.artists) for x in rows}) == len(rows))
+    check("없는 앨범 추천 404", c.get("/api/items/Q0/recommend").status_code == 404)
     r = c.get("/api/samples/top?limit=5")
     check("가장 많이 샘플링된 원곡 200", r.status_code == 200 and len(schemas.TopOriginalsResponse(**r.json()).originals) == 5)
 
@@ -134,6 +148,22 @@ def main() -> None:
     check("SSE progress → result 순서", kinds[-1] == "result" and "progress" in kinds[:-1], str(kinds))
     result = events[-1][1]
     check("사실 판정 결과 verdict", result["verdict"] == "거짓", str(result["verdict"]))
+
+    print("\n[같은 질문 답변 캐시]")
+    q = {"item_id": "Q847541", "question": "N.Y. State of Mind 프로듀서는?", "mode": "qa", "top_k": 4, "search_type": "mmr"}
+    again = c.post("/api/ask", json={**q, "question": "  N.Y. State of Mind 프로듀서는  "}).json()
+    check("같은 질문(공백 · 물음표 차이) → 저장된 답변", again.get("cached") is True and again["answer"] == body["answer"]
+          and [e["n"] for e in again["cited"]] == [e["n"] for e in body["cited"]], str(again.get("cached")))
+    check("저장된 답변은 수집 내역을 비우고 안내", not again["collect"]["indexed"] and any("저장된 답변" in n for n in again["collect"]["notes"]))
+    check("검색 설정이 다르면 새로 생성", c.post("/api/ask", json={**q, "top_k": 6}).json().get("cached") is False)
+    check("fresh=true → 새로 생성", c.post("/api/ask", json={**q, "fresh": True}).json().get("cached") is False)
+    with c.stream("POST", "/api/ask/stream", json=q) as s:
+        events = sse_events("".join(s.iter_text()))
+    kinds = [e for e, _ in events]
+    check("저장된 답변도 SSE evidence → token → result 로 흘려보냄",
+          "evidence" in kinds and "token" in kinds and kinds[-1] == "result" and events[-1][1]["cached"], str(kinds[:6]))
+    hist = c.post("/api/ask", json={**q, "history": [{"role": "user", "text": "Illmatic 은 어떤 앨범?"}]}).json()
+    check("이전 대화가 있으면 캐시하지 않음", hist.get("cached") is False)
 
     print("\n[탐색]")
     with c.stream("POST", "/api/explore/stream", json={"condition": "90년대 이스트코스트 붐뱁"}) as s:

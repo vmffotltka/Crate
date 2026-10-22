@@ -3,7 +3,6 @@ import streamlit as st
 
 from crate.data_prep import domain
 from crate.service import people
-from crate.service import rag_service as svc
 from apps.streamlit import components as ui
 
 index = domain.people_index()
@@ -70,24 +69,5 @@ if prof["collaborators"]:
                       icon=":material/person:")
 
 st.subheader(f"{prof['name']}에 대해 묻기")
-answers = st.session_state.setdefault("person_answers", {})
-choice = st.pills("예시 질문", prof["suggestions"], key=f"ps_{pid}", label_visibility="collapsed")
-prompt = st.chat_input(f"{prof['name']}에 대해 무엇이든 물어보세요", max_chars=500) or choice
-if prompt:
-    with st.status("근거를 모으는 중", expanded=False) as box:
-        try:
-            answers[pid] = {"question": prompt, "result": svc.ask(f"{domain.ENTITY_PREFIX}{pid}", prompt, mode="person",
-                                                                   progress=lambda m: box.update(label=m))}
-            box.update(label=ui.summary_label(answers[pid]["result"]), state="complete")
-        except Exception as exc:  # 안내 문구만 (NF2004)
-            answers[pid] = {"question": prompt, "error": svc.user_message(exc)}
-            box.update(label="처리하지 못했습니다", state="error")
-if pid in answers:
-    a = answers[pid]
-    with st.chat_message("user", avatar=":material/person:"):
-        st.markdown(ui.md_escape(a["question"]))
-    with st.chat_message("assistant", avatar=":material/forum:"):
-        if a.get("error"):
-            st.error(a["error"], icon=":material/error:")
-        else:
-            ui.render_result(a["result"])
+st.caption("인물 문서와 참여 앨범 문서를 근거로 답합니다. 근거 배지에 마우스를 올리면 원문을, '근거 검증하기'로 문장마다 근거 대조 결과를 봅니다.")
+ui.subject_chat(f"{domain.ENTITY_PREFIX}{pid}", "person", prof["suggestions"], f"{prof['name']}에 대해 무엇이든 물어보세요")

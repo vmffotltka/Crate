@@ -1,0 +1,15 @@
+{
+  "description": "검색 벤치마크(F2014 보강) 질문. answer_keys 는 '답이 든 청크'를 알아보는 표현이며(대소문자 무시, 하나라도 들어 있으면 정답 청크), 수집 문서 원문에서 골랐다.",
+  "cases": [
+    {"id": "r1", "album": "My Beautiful Dark Twisted Fantasy", "question": "이 앨범은 그래미 올해의 앨범 후보에 올랐어?", "answer_keys": ["Album of the Year"]},
+    {"id": "r2", "album": "Illmatic", "question": "발매 첫 주에 빌보드 200 몇 위로 데뷔했고, 몇 장이 팔렸어?", "answer_keys": ["number 12", "12위", "59,000"]},
+    {"id": "r3", "album": "To Pimp a Butterfly", "question": "제58회 그래미 어워드에서 이 앨범은 어떤 결과를 얻었어?", "answer_keys": ["Best Rap Album", "최고의 랩 음반"]},
+    {"id": "r4", "album": "Aquemini", "question": "앨범 제목 Aquemini는 무슨 뜻이야?", "answer_keys": ["Aquarius", "물병자리"]},
+    {"id": "r5", "album": "Illmatic", "question": "N.Y. State of Mind는 누가 프로듀싱했고 어떤 곡을 샘플링했어?", "answer_keys": ["Mind Rain"]},
+    {"id": "r6", "album": "Ready to Die", "question": "이 앨범은 언제 어느 레이블에서 나왔고, 총괄 프로듀서는 누구야?", "answer_keys": ["executive producer"]},
+    {"id": "r7", "album": "To Pimp a Butterfly", "question": "이 앨범에 참여한 재즈 뮤지션들과 그 역할을 알려줘", "answer_keys": ["Kamasi", "Glasper", "Terrace Martin"]},
+    {"id": "r8", "album": "Good Kid, M.A.A.D City", "question": "이 앨범의 콘셉트와 스토리텔링 구조를 설명해줘", "answer_keys": ["short film", "concept album", "narrative"]},
+    {"id": "r9", "album": "Doggystyle", "question": "이 앨범은 발매 첫 주에 몇 장 팔렸어?", "answer_keys": ["806,858"]},
+    {"id": "r10", "album": "The Chronic", "question": "The Chronic이 G-funk에 어떤 영향을 줬어?", "answer_keys": ["G-funk"]}
+  ]
+}

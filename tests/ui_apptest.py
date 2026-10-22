@@ -73,6 +73,8 @@ def run_no_key() -> None:
 def run_with_fakes() -> None:
     print("\n[시나리오 2] 가짜 LLM · 임베딩")
     os.environ["OPENAI_API_KEY"] = "sk-test-not-used"
+    from crate.service import answer_cache
+    answer_cache.clear()   # 지난 실행이 남긴 답변 캐시가 첫 질문을 가로채지 않도록
     fake = FakeChat()
     emb = DeterministicFakeEmbedding(size=256)
     llm.chat_model = lambda role="default": fake
@@ -85,6 +87,8 @@ def run_with_fakes() -> None:
     check("앨범 헤더", any(t.value == "Illmatic" for t in at.title))
     check("미리듣기 트랙 선택 · 재생 버튼", len(at.sidebar.selectbox) == 2 and len(at.sidebar.get("audio")) == 0)
     check("샘플 계보 그래프 (수록곡 → 원곡)", len(at.get("graphviz_chart")) == 1 and not at.exception)
+    recs = [b for b in at.button if (b.key or "").startswith(f"rec_{illmatic['id']}_")]
+    check("이 앨범이 좋았다면 · 추천 카드", len(recs) >= 3 and not at.exception, str(len(recs)))
     at.button(key=f"lin_ask_{illmatic['id']}").click().run()
     check("샘플 질문 버튼 → 그 샘플에 대한 질문이 바로 전송", not at.exception and any(
         "샘플링했어?" in m.markdown[0].value for m in at.chat_message if m.markdown), str(at.exception))
@@ -106,6 +110,11 @@ def run_with_fakes() -> None:
 
     at.chat_input[0].set_value("이 앨범의 프로듀서는 누구야?").run()
     check("재질문 시 재수집 없음 표시", any("이미 수집된 문서" in s.label for s in at.status), str([s.label for s in at.status]))
+    for _ in range(2):   # 새 대화의 첫 질문은 저장되고, 대화를 지운 뒤 같은 질문을 하면 저장된 답변을 쓴다
+        next(b for b in at.run().button if b.label == "대화 지우기").click().run()
+        at.chat_input[0].set_value("이 앨범의 프로듀서는 누구야").run()
+    check("새 대화에서 같은 질문 → 저장된 답변 재사용 (LLM 호출 없음)", any("저장된 답변 재사용" in s.label for s in at.status),
+          str([s.label for s in at.status]))
 
     mode = next(w for w in at.button_group if w.key == "mode")
     mode.set_value("compare").run()
@@ -157,6 +166,9 @@ def run_with_fakes() -> None:
     check("아티스트 페이지 예외 없음", not at.exception, str(at.exception))
     at.selectbox(key="person_pick").set_value("Q194220").run()   # Nas
     check("인물 선택 → 디스코그래피 · 지표", not at.exception and any(m.label == "크레이트 속 앨범" for m in at.metric), str(at.exception))
+    at.chat_input[0].set_value("커리어는 어떻게 변해 왔어?").run()
+    check("인물 질문 → 답변 · 근거 검증 버튼", not at.exception and any(b.label == "근거 검증하기" for b in at.button),
+          str(at.exception) or str([b.label for b in at.button][:8]))
     at.switch_page("app_pages/samples.py").run()
     check("샘플 원곡 페이지 예외 없음", not at.exception, str(at.exception))
 

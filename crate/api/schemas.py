@@ -23,6 +23,7 @@ class AskRequest(BaseModel):
     search_type: SearchType | None = Field(None, description="비우면 settings.json 값")
     history: list[HistoryTurn] = Field(default_factory=list, max_length=12,
                                        description="같은 앨범의 이전 대화(오래된 순). 질문 속 지시어를 풀어 검색하는 데만 쓴다")
+    fresh: bool = Field(False, description="true 면 저장된 답변(같은 질문 캐시)을 쓰지 않고 새로 생성한다")
 
     @model_validator(mode="after")
     def _question_needed(self):
@@ -152,6 +153,7 @@ class AskResponse(BaseModel):
     collected_docs: int
     timing: dict[str, float]
     retrieval: dict
+    cached: bool = Field(False, description="같은 질문 · 같은 설정 · 같은 문서여서 저장된 답변을 다시 쓴 경우")
 
 
 class PreviewTrack(BaseModel):
@@ -306,3 +308,16 @@ class SampleOriginalPage(BaseModel):
     albums: int
     years: list[int] | None
     uses: list[SampleOriginalUse]
+
+
+# ------------------------------------------------------------------ 이 앨범이 좋았다면
+class RecommendReason(BaseModel):
+    kind: Literal["producer", "sample", "style", "era"]
+    text: str
+    source: str = Field(..., description="이유의 출처 (Wikidata · MusicBrainz)")
+
+
+class Recommendation(BaseModel):
+    item: ItemSummary
+    score: float
+    reasons: list[RecommendReason]

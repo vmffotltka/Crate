@@ -60,7 +60,7 @@ st.title("컬렉션 현황")
 st.caption("색인 상태와 지금까지 수집한 문서, 현재 검색 설정, 데이터 출처를 한눈에 봅니다.")
 
 # ------------------------------------------------------------------ 지표
-albums_with_docs = sum(1 for k, v in log.items() if v.get("docs") and not k.startswith(domain.ENTITY_PREFIX))
+albums_with_docs = sum(1 for k, v in log.items() if v.get("docs") and not k.startswith((domain.ENTITY_PREFIX, domain.SAMPLE_PREFIX)))
 entities_with_docs = sum(1 for k, v in log.items() if v.get("docs") and k.startswith(domain.ENTITY_PREFIX))
 docs_total = sum(len(v.get("docs", {})) for v in log.values())
 with st.container(horizontal=True):

@@ -5,6 +5,8 @@
   1. 사실 정확성     : 참고 정답(questions.json reference) 대비 — --judge 시 LLM 채점, 아니면 검수 칸
   2. 근거 제시 여부  : 답변에 인용된 근거 수 (자동)
   3. 모름 처리       : 문서에 없는 질문(answerable=false)에서 모른다고 답했는지 (자동 + 채점)
+  4. 근거 검증       : RAG 답변을 문장(주장) 단위로 나눠, 인용한 근거가 실제로 그 문장을 뒷받침하는지 판정 (지지 · 부분 · 근거 약함)
+                       — 화면의 '근거 검증'과 같은 함수(verify_answer)다. 근거 없는 답변은 대조할 근거가 없어 검증할 수 없다.
 
 실행:
   python -m evaluation.compare_rag            # 답변 수집 + 자동 지표
@@ -81,7 +83,7 @@ def run_one(q: dict, use_judge: bool) -> dict:
     t0 = time.perf_counter()
     a = answer_without_rag(item, q["question"])
     t_a = time.perf_counter() - t0
-    result = svc.ask(item["id"], q["question"], "qa", progress=lambda m: print("   ·", m))
+    result = svc.ask(item["id"], q["question"], "qa", progress=lambda m: print("   ·", m), use_cache=False)
     b = result["answer"]
     row = {
         "id": q["id"], "album": item["title"], "item_id": item["id"], "question": q["question"],
@@ -95,14 +97,30 @@ def run_one(q: dict, use_judge: bool) -> dict:
         },
         "judge": judge(q, a, b) if use_judge else None,
     }
+    v = svc.verify_answer(b, result["cited"]) if result["cited"] else {"claims": [], "summary": {}}
+    row["rag"]["verify"] = {"summary": v["summary"], "claims": [{"text": c["text"], "verdict": c["verdict"], "reason": c.get("reason", "")}
+                                                                for c in v["claims"]]}
     if row["judge"]:
         for side, key in (("no_rag", "A"), ("rag", "B")):
             row[side]["accuracy"] = row["judge"][key].get("accuracy")
             row[side]["errors"] = row["judge"][key].get("errors", [])
             row[side]["admits_unknown"] = bool(row["judge"][key].get("admits_unknown", row[side]["admits_unknown"]))
     print(f"   근거 없음: 인용 0 · 모름 표시 {row['no_rag']['admits_unknown']} · 정확성 {row['no_rag'].get('accuracy', '-')}")
-    print(f"   RAG      : 인용 {row['rag']['citations']} · 모름 표시 {row['rag']['admits_unknown']} · 정확성 {row['rag'].get('accuracy', '-')}")
+    print(f"   RAG      : 인용 {row['rag']['citations']} · 모름 표시 {row['rag']['admits_unknown']} · 정확성 {row['rag'].get('accuracy', '-')}"
+          f" · 검증 {verify_text(row)}")
     return row
+
+
+VERDICT_KO = {"supported": "지지", "partial": "부분", "unsupported": "근거 약함"}
+
+
+def verify_text(row: dict) -> str:
+    sm = row["rag"].get("verify", {}).get("summary") or {}
+    total = sum(sm.values())
+    if not total:
+        return "-"
+    return (f"지지 {sm.get('supported', 0)}/{total}" + (f" · 부분 {sm['partial']}" if sm.get("partial") else "")
+            + (f" · 근거 약함 {sm['unsupported']}" if sm.get("unsupported") else ""))
 
 
 def write_report(rows: list[dict], use_judge: bool) -> None:
@@ -117,18 +135,25 @@ def write_report(rows: list[dict], use_judge: bool) -> None:
         f"Top-k: {s['retrieval']['top_k']} · 검색 방식: {s['retrieval']['search_type']}",
         f"- 사실 정확성: {'LLM 채점(참고 정답 대비) — 제출 전 사람이 검수' if use_judge else '사람이 검수해 채운다'}",
         "- 모름 처리: 문서에 없는 질문에서 모른다고 답했으면 ✅",
+        "- 근거 검증: RAG 답변의 문장마다 인용 근거가 뒷받침하는지 LLM 으로 대조 (화면의 '근거 검증'과 같은 방식) — 근거 없는 답변은 대조할 근거가 없음",
         "",
         "## 요약",
         "",
-        "| 질문 | 정확성 (전 → 후) | 인용 근거 (전 → 후) | 모름 처리 (전 → 후) |",
-        "|---|---|---|---|",
+        "| 질문 | 정확성 (전 → 후) | 인용 근거 (전 → 후) | 모름 처리 (전 → 후) | 근거 검증 (RAG) |",
+        "|---|---|---|---|---|",
     ]
     for r in rows:
         lines.append(f"| {r['id']} {md_cell(r['album'])}: {md_cell(r['question'], 36)} | {acc(r, 'no_rag')} → {acc(r, 'rag')} | "
-                     f"0 → {r['rag']['citations']} | {unk(r, 'no_rag')} → {unk(r, 'rag')} |")
+                     f"0 → {r['rag']['citations']} | {unk(r, 'no_rag')} → {unk(r, 'rag')} | {verify_text(r)} |")
     if use_judge and rows:
         good = lambda side: sum(1 for r in rows if r[side].get("accuracy") == "정확")  # noqa: E731
         lines += ["", f"정확 판정 — 근거 없음 {good('no_rag')}/{len(rows)} · RAG {good('rag')}/{len(rows)}"]
+    sums = [r["rag"].get("verify", {}).get("summary") or {} for r in rows]
+    claims = sum(sum(x.values()) for x in sums)
+    if claims:
+        sup, part = sum(x.get("supported", 0) for x in sums), sum(x.get("partial", 0) for x in sums)
+        lines += ["", f"근거 검증 — RAG 답변의 주장 {claims}개 중 지지 {sup}개({sup / claims:.0%}) · 부분 {part}개 · "
+                      f"근거 약함 {claims - sup - part}개. 근거 없는 답변은 같은 검증을 할 수 없다(대조할 근거가 없음)."]
     for r in rows:
         lines += [
             "", f"## {r['id']}. {r['album']} — {r['question']}", "",
@@ -141,9 +166,14 @@ def write_report(rows: list[dict], use_judge: bool) -> None:
             f"| 인용 근거 | 없음 | " + (md_cell("<br>".join(f"[근거 {c['n']}] {c['source']} · {c['title']}" + (f" > {c['section']}" if c['section'] else "")
                                                 for c in r["rag"]["cited"])) or "없음") + " |",
             f"| 모름 표시 | {'예' if r['no_rag']['admits_unknown'] else '아니오'} | {'예' if r['rag']['admits_unknown'] else '아니오'} |",
+            f"| 근거 검증 | 대조할 근거 없음 | {verify_text(r)} |",
             f"| 응답 시간 | {r['no_rag']['seconds']}초 | {r['rag']['seconds']}초 |",
-            "", "검수 메모: ",
         ]
+        weak = [c for c in r["rag"].get("verify", {}).get("claims", []) if c["verdict"] != "supported"]
+        if weak:
+            lines += ["", "근거 검증에서 지지되지 않은 문장:"] + [
+                f"- ({VERDICT_KO.get(c['verdict'], c['verdict'])}) {md_cell(c['text'], 120)} — {md_cell(c['reason'])}" for c in weak]
+        lines += ["", "검수 메모: "]
     path = out_path("rag_comparison.md")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     out_path("rag_comparison.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")

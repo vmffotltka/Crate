@@ -38,6 +38,9 @@
     "explore_candidates": 20,
     "explore_max_pick": 12
   },
+  "cache": {
+    "answers": true
+  },
   "collect": {
     "languages": ["ko", "en"],
     "max_queries": 4,

@@ -29,7 +29,7 @@ def _jobs() -> list[tuple[dict, str, dict, str | None]]:
     by_id = domain.items_by_id()
     out = []
     for scope_id, entry in pipeline.collect_log().data.items():
-        if scope_id.startswith(domain.ENTITY_PREFIX):
+        if scope_id.startswith((domain.ENTITY_PREFIX, domain.SAMPLE_PREFIX)):
             scope, scope_title = {"id": scope_id}, None   # 인물 문서: 범위 이름은 문서 제목을 쓴다
         elif scope_id in by_id:
             scope, scope_title = by_id[scope_id], None
@@ -101,7 +101,7 @@ def rebuild(workers: int = 4, progress: Callable[[str], None] = print, verbose: 
             if verbose:
                 progress(f"  [skip] 캐시 없음: {info['title']}")
             continue
-        title = scope_title or (doc.title if scope["id"].startswith(domain.ENTITY_PREFIX) else None)
+        title = scope_title or (doc.title if scope["id"].startswith((domain.ENTITY_PREFIX, domain.SAMPLE_PREFIX)) else None)
         documents, ids, entry = pipeline.prepare_document(scope, doc, info["query"], own=info.get("own", False), scope_title=title)
         if documents:
             prepared.append((scope["id"], doc_id, documents, ids, entry, info.get("chunks", 0)))

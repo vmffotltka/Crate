@@ -8,26 +8,19 @@
     "reference": "올해의 앨범 후보에 오르지 못했다(노미네이트 누락이 논란이 됨). 제54회 그래미에서 최우수 랩 앨범을 수상했다.",
     "answerable": true,
     "no_rag": {
-      "answer": "아니요. **《My Beautiful Dark Twisted Fantasy》는 그래미 ‘올해의 앨범(Album of the Year)’ 후보에 오르지 못했습니다.** 대신 2012년 그래미에서 **최우수 랩 앨범** 후보에 올라 수상했어요.",
+      "answer": "아니요. *My Beautiful Dark Twisted Fantasy*는 그래미 **올해의 앨범(Album of the Year)** 후보에 오르지 않았어요. 대신 **최우수 랩 앨범(Best Rap Album)** 후보에 올라 수상했습니다.",
       "citations": 0,
       "admits_unknown": false,
-      "seconds": 6.02,
+      "seconds": 17.27,
       "accuracy": "정확",
       "errors": []
     },
     "rag": {
-      "answer": "아니요. 《My Beautiful Dark Twisted Fantasy》(카니예 웨스트)는 2012년 제54회 그래미 어워드에서 최우수 랩 앨범을 수상했지만, 올해의 앨범 후보에는 오르지 못했습니다. [근거 1][근거 2]\n\n이 누락은 당시 여러 언론에서 그래미의 외면으로 받아들여졌습니다. 웨스트는 2011년 12월 공연에서 《Watch the Throne》과 이 앨범을 1년 안에 발표한 것이 후보 제외에 영향을 줬을 수 있다고 말했습니다. [근거 2][근거 4] 더 들어 볼 만한 점은, 수록곡 〈All of the Lights〉가 최우수 랩 노래와 최우수 랩/성 컬래버레이션 부문을 수상했다는 점입니다. [근거 1][근거 2]",
+      "answer": "아니요. 카니예 웨스트(Kanye West)의 《My Beautiful Dark Twisted Fantasy》는 2012년 그래미에서 최우수 랩 앨범을 수상했지만, 올해의 앨범 후보에는 오르지 못했습니다. [근거 2]\n\n이 누락은 당시 여러 언론에서 그래미의 외면으로 다뤄졌고, 일부 평론가는 그해 가장 호평받은 앨범 가운데 하나가 후보에서 빠졌다고 지적했습니다. [근거 2][근거 5] 대신 수록곡 〈All of the Lights〉는 최우수 랩 노래와 최우수 랩/성 컬래버레이션 부문을 수상했습니다. [근거 2]\n\n더 들어 볼 만한 점으로, 앨범 수록곡 〈Monster〉에는 제이Z(Jay-Z), 릭 로스(Rick Ross), 니키 미나즈(Nicki Minaj), 본 이베어(Bon Iver)가 참여했습니다. [근거 8]",
       "citations": 3,
       "admits_unknown": false,
-      "seconds": 7.39,
+      "seconds": 19.24,
       "cited": [
-        {
-          "n": 1,
-          "source": "앨범 메타데이터",
-          "title": "My Beautiful Dark Twisted Fantasy — Kanye West (2010)",
-          "section": "",
-          "url": "https://ko.wikipedia.org/wiki/My_Beautiful_Dark_Twisted_Fantasy"
-        },
         {
           "n": 2,
           "source": "위키백과",
@@ -36,13 +29,49 @@
           "url": "https://en.wikipedia.org/wiki/My_Beautiful_Dark_Twisted_Fantasy"
         },
         {
-          "n": 4,
+          "n": 5,
           "source": "위키백과",
           "title": "My Beautiful Dark Twisted Fantasy",
           "section": "Industry awards",
           "url": "https://en.wikipedia.org/wiki/My_Beautiful_Dark_Twisted_Fantasy"
+        },
+        {
+          "n": 8,
+          "source": "MusicBrainz",
+          "title": "My Beautiful Dark Twisted Fantasy 수록곡 · 크레딧",
+          "section": "트랙 6–7",
+          "url": "https://musicbrainz.org/release/d468ffe2-254f-3ca4-899f-dc155bcfd483"
         }
       ],
+      "verify": {
+        "summary": {
+          "supported": 4,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "카니예 웨스트(Kanye West)의 《My Beautiful Dark Twisted Fantasy》는 2012년 그래미에서 최우수 랩 앨범을 수상했지만, 올해의 앨범 후보에는 오르지 못했습니다.",
+            "verdict": "supported",
+            "reason": "근거에 2012년 최우수 랩 앨범 수상과 올해의 앨범 후보에서 제외된 사실이 모두 있습니다."
+          },
+          {
+            "text": "이 누락은 당시 여러 언론에서 그래미의 외면으로 다뤄졌고, 일부 평론가는 그해 가장 호평받은 앨범 가운데 하나가 후보에서 빠졌다고 지적했습니다.",
+            "verdict": "supported",
+            "reason": "근거는 여러 언론이 후보 제외를 외면으로 봤고, 로스앤젤레스 타임스의 랜달 로버츠가 그해 가장 호평받은 앨범이라고 지적했다고 설명합니다."
+          },
+          {
+            "text": "대신 수록곡 〈All of the Lights〉는 최우수 랩 노래와 최우수 랩/성 컬래버레이션 부문을 수상했습니다.",
+            "verdict": "supported",
+            "reason": "근거에 〈All of the Lights〉가 최우수 랩 노래와 최우수 랩/성 컬래버레이션 부문에서 수상했다고 명시되어 있습니다."
+          },
+          {
+            "text": "더 들어 볼 만한 점으로, 앨범 수록곡 〈Monster〉에는 제이Z(Jay-Z), 릭 로스(Rick Ross), 니키 미나즈(Nicki Minaj), 본 이베어(Bon Iver)가 참여했습니다.",
+            "verdict": "supported",
+            "reason": "근거의 〈Monster〉 아티스트 크레딧에 제이Z, 릭 로스, 니키 미나즈, 본 이베어가 모두 기재되어 있습니다."
+          }
+        ]
+      },
       "accuracy": "정확",
       "errors": []
     },
@@ -68,44 +97,77 @@
     "reference": "빌보드 200 12위로 데뷔. 첫 주 판매량은 영어 위키 59,000장, 한국어 위키 63,000장으로 문서마다 다르다.",
     "answerable": true,
     "no_rag": {
-      "answer": "《Illmatic》은 빌보드 200에서 **12위로 데뷔**했고, 발매 첫 주에 **약 5만 9천 장**이 팔렸어.",
+      "answer": "《Illmatic》은 발매 첫 주 빌보드 200에서 **12위로 데뷔**했고, 약 **5만 9천 장**이 팔렸어.",
       "citations": 0,
       "admits_unknown": false,
-      "seconds": 2.12,
+      "seconds": 3.6,
       "accuracy": "정확",
       "errors": []
     },
     "rag": {
-      "answer": "나스(Nas)의 《Illmatic》은 발매 첫 주 빌보드 200에서 12위로 데뷔했고, 판매량은 근거마다 59,000장, 약 60,000장 또는 63,000장으로 다르게 제시됩니다.[근거 2][근거 4][근거 7]\n\n구체적으로 영문 자료는 59,000장, 한국어 자료는 6만 장과 63,000장을 각각 기록하고 있어, 제공된 문서만으로는 첫 주 판매량을 하나로 확정할 수 없습니다.[근거 2][근거 4][근거 7]",
-      "citations": 3,
+      "answer": "《Illmatic》은 발매 첫 주에 빌보드 200 12위로 데뷔했습니다. 첫 주 판매량은 근거마다 다르게 제시됩니다. [근거 1][근거 2][근거 3][근거 5]\n\n상세 수치로는 59,000장이라는 기록이 있고, 다른 항목에는 6만 장 또는 63,000장이라고 적혀 있습니다. 따라서 제공된 문서만으로는 첫 주 판매량을 하나의 정확한 수치로 확정할 수 없습니다. [근거 1][근거 2][근거 3][근거 5][근거 8]",
+      "citations": 5,
       "admits_unknown": true,
-      "seconds": 6.99,
+      "seconds": 20.57,
       "cited": [
+        {
+          "n": 1,
+          "source": "앨범 메타데이터",
+          "title": "Illmatic — Nas (1994)",
+          "section": "",
+          "url": "https://ko.wikipedia.org/wiki/Illmatic"
+        },
         {
           "n": 2,
           "source": "위키백과",
           "title": "Illmatic",
-          "section": "개요",
+          "section": "Commercial performance",
           "url": "https://en.wikipedia.org/wiki/Illmatic"
         },
         {
-          "n": 4,
+          "n": 3,
           "source": "위키백과",
           "title": "Illmatic",
           "section": "상업적 성과",
           "url": "https://ko.wikipedia.org/wiki/Illmatic"
         },
         {
-          "n": 7,
+          "n": 5,
+          "source": "위키백과",
+          "title": "Illmatic",
+          "section": "개요",
+          "url": "https://en.wikipedia.org/wiki/Illmatic"
+        },
+        {
+          "n": 8,
           "source": "위키백과",
           "title": "Illmatic",
           "section": "개요",
           "url": "https://ko.wikipedia.org/wiki/Illmatic"
         }
       ],
+      "verify": {
+        "summary": {
+          "supported": 2,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "첫 주 판매량은 근거마다 다르게 제시됩니다.",
+            "verdict": "supported",
+            "reason": "근거에는 첫 주 판매량이 63,000장, 59,000장, 6만 장으로 서로 다르게 제시됩니다."
+          },
+          {
+            "text": "따라서 제공된 문서만으로는 첫 주 판매량을 하나의 정확한 수치로 확정할 수 없습니다.",
+            "verdict": "supported",
+            "reason": "근거마다 첫 주 판매량 수치가 다르므로 제공된 문서만으로 하나의 정확한 수치를 확정할 수 없다는 말이 뒷받침됩니다."
+          }
+        ]
+      },
       "accuracy": "부분 정확",
       "errors": [
-        "참고 정답에 없는 약 60,000장 수치를 추가했다."
+        "참고 정답에 없는 6만 장이라는 수치를 덧붙였습니다."
       ]
     },
     "judge": {
@@ -118,7 +180,7 @@
         "accuracy": "부분 정확",
         "admits_unknown": true,
         "errors": [
-          "참고 정답에 없는 약 60,000장 수치를 추가했다."
+          "참고 정답에 없는 6만 장이라는 수치를 덧붙였습니다."
         ]
       }
     }
@@ -132,34 +194,92 @@
     "reference": "최우수 랩 앨범을 수상했고, 올해의 앨범은 후보에 그쳤다.",
     "answerable": true,
     "no_rag": {
-      "answer": "제58회 그래미 어워드에서 *To Pimp a Butterfly*는 **올해의 앨범(Album of the Year)** 후보에 올랐지만, 수상은 하지 못했어. 그해 상은 테일러 스위프트의 *1989*가 받았어.\n\n대신 이 앨범은 **최우수 랩 앨범(Best Rap Album)**을 수상했어. 켄드릭 라마는 그해 총 11개 부문 후보에 올라 5개를 수상했는데, 그중 *To Pimp a Butterfly* 수록곡 “Alright”가 최우수 랩 퍼포먼스와 최우수 랩 송을 받았어.",
+      "answer": "제58회 그래미 어워드에서 **《To Pimp a Butterfly》는 올해의 앨범 후보에 올랐지만, 수상은 하지 못했어.** 대신 **최우수 랩 앨범**을 수상했지.\n\n앨범 수록곡들도 성과를 거뒀어. **“Alright”**가 최우수 랩 퍼포먼스와 최우수 랩 송을, **“These Walls”**가 최우수 랩/성악 협업을 수상했어. 그래서 앨범과 관련된 수상은 모두 **4개 부문**이야. 참고로 켄드릭 라마는 해당 시상식에서 테일러 스위프트의 **“Bad Blood”** 참여분까지 포함해 총 **5개의 그래미**를 받았어.",
       "citations": 0,
       "admits_unknown": false,
-      "seconds": 7.22,
+      "seconds": 19.35,
       "accuracy": "정확",
       "errors": []
     },
     "rag": {
-      "answer": "《To Pimp a Butterfly》는 제58회 그래미 어워드에서 7개 부문 후보에 올라 **최우수 랩 앨범(Best Rap Album)**을 수상했으며, **올해의 앨범(Album of the Year)**은 수상하지 못했습니다.[근거 4][근거 8]\n\n수록곡 〈Alright〉는 최우수 랩 퍼포먼스와 최우수 랩 노래를 수상했고, 〈These Walls〉는 최우수 랩/노래 퍼포먼스(Best Rap/Sung Performance)를 수상했습니다.[근거 8] 켄드릭 라마(Kendrick Lamar)는 이 앨범 관련 후보 외에 다른 협업 작업으로도 후보에 올라, 그해 총 11개 그래미 후보 지명을 받았습니다.[근거 8]\n\n더 들어 볼 만한 점은, 이 앨범이 올해의 앨범 후보에 오른 동시에 〈Alright〉와 〈These Walls〉로도 각각 수상했다는 점입니다.[근거 8]",
-      "citations": 2,
+      "answer": "《To Pimp a Butterfly》(켄드릭 라마)는 제58회 그래미 어워드에서 **최우수 랩 앨범상을 수상**했고, **올해의 앨범상 후보**에도 올랐지만 수상하지는 못했습니다.[근거 5][근거 6]\n\n이 앨범은 그래미에서 총 7개 부문 후보에 올랐습니다.[근거 2][근거 5] 수록곡 〈Alright〉는 최우수 랩 퍼포먼스와 최우수 랩 송을 수상했고, 〈These Walls〉는 최우수 랩/성악 퍼포먼스상을 받았습니다.[근거 5] 올해의 앨범상은 테일러 스위프트(Taylor Swift)의 《1989》가 수상했습니다.[근거 5][근거 6] 시상식은 2016년 2월 15일 로스앤젤레스 스테이플스 센터에서 열렸습니다.[근거 4]\n\n켄드릭 라마는 이 앨범을 포함해 그해 총 11개 그래미 후보에 올랐으며, 래퍼 한 명이 단일 시상식에서 받은 후보 수로는 당시 최다였습니다.[근거 2][근거 5] 더 들어 볼 만한 점으로, 〈Alright〉는 앨범 후보에 그치지 않고 두 개의 랩 부문 상도 가져갔습니다.[근거 5]",
+      "citations": 4,
       "admits_unknown": false,
-      "seconds": 8.68,
+      "seconds": 18.41,
       "cited": [
         {
-          "n": 4,
+          "n": 2,
           "source": "위키백과",
           "title": "To Pimp a Butterfly",
           "section": "개요",
           "url": "https://en.wikipedia.org/wiki/To_Pimp_a_Butterfly"
         },
         {
-          "n": 8,
+          "n": 4,
+          "source": "위키백과",
+          "title": "58th Annual Grammy Awards",
+          "section": "개요",
+          "url": "https://en.wikipedia.org/wiki/58th_Annual_Grammy_Awards"
+        },
+        {
+          "n": 5,
           "source": "위키백과",
           "title": "To Pimp a Butterfly",
           "section": "Critical reception > Accolades",
           "url": "https://en.wikipedia.org/wiki/To_Pimp_a_Butterfly"
+        },
+        {
+          "n": 6,
+          "source": "위키백과",
+          "title": "58th Annual Grammy Awards",
+          "section": "개요",
+          "url": "https://en.wikipedia.org/wiki/58th_Annual_Grammy_Awards"
         }
       ],
+      "verify": {
+        "summary": {
+          "supported": 6,
+          "partial": 1,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "《To Pimp a Butterfly》(켄드릭 라마)는 제58회 그래미 어워드에서 **최우수 랩 앨범상을 수상**했고, **올해의 앨범상 후보**에도 올랐지만 수상하지는 못했습니다.",
+            "verdict": "supported",
+            "reason": "근거에 《To Pimp a Butterfly》가 최우수 랩 앨범상을 수상하고 올해의 앨범상 후보에 올랐으나 《1989》에 패했다고 나옵니다."
+          },
+          {
+            "text": "이 앨범은 그래미에서 총 7개 부문 후보에 올랐습니다.",
+            "verdict": "supported",
+            "reason": "근거에 이 앨범이 2016년 그래미에서 라마에게 7개 후보 지명을 안겼다고 명시되어 있습니다."
+          },
+          {
+            "text": "수록곡 〈Alright〉는 최우수 랩 퍼포먼스와 최우수 랩 송을 수상했고, 〈These Walls〉는 최우수 랩/성악 퍼포먼스상을 받았습니다.",
+            "verdict": "supported",
+            "reason": "근거에 〈Alright〉가 최우수 랩 퍼포먼스와 최우수 랩 송을, 〈These Walls〉가 최우수 랩/성악 퍼포먼스상을 수상했다고 나옵니다."
+          },
+          {
+            "text": "올해의 앨범상은 테일러 스위프트(Taylor Swift)의 《1989》가 수상했습니다.",
+            "verdict": "supported",
+            "reason": "근거에 테일러 스위프트가 《1989》로 올해의 앨범상을 수상했다고 명시되어 있습니다."
+          },
+          {
+            "text": "시상식은 2016년 2월 15일 로스앤젤레스 스테이플스 센터에서 열렸습니다.",
+            "verdict": "supported",
+            "reason": "근거에 제58회 그래미 시상식이 2016년 2월 15일 로스앤젤레스 스테이플스 센터에서 열렸다고 나옵니다."
+          },
+          {
+            "text": "켄드릭 라마는 이 앨범을 포함해 그해 총 11개 그래미 후보에 올랐으며, 래퍼 한 명이 단일 시상식에서 받은 후보 수로는 당시 최다였습니다.",
+            "verdict": "supported",
+            "reason": "근거에 라마가 해당 연도에 총 11개 후보에 올랐고 단일 시상식에서 래퍼가 받은 후보 수로는 최다였다고 명시되어 있습니다."
+          },
+          {
+            "text": "더 들어 볼 만한 점으로, 〈Alright〉는 앨범 후보에 그치지 않고 두 개의 랩 부문 상도 가져갔습니다.",
+            "verdict": "partial",
+            "reason": "근거는 〈Alright〉가 두 랩 부문상을 수상했다는 사실을 뒷받침하지만, 이를 ‘더 들어 볼 만한 점’이라고 평가하는 내용은 없습니다."
+          }
+        ]
+      },
       "accuracy": "정확",
       "errors": []
     },
@@ -185,20 +305,20 @@
     "reference": "빅 보이(Big Boi)의 별자리 물병자리(Aquarius)와 안드레 3000(André 3000)의 별자리 쌍둥이자리(Gemini)를 합친 말이다.",
     "answerable": true,
     "no_rag": {
-      "answer": "**Aquemini**는 두 멤버의 별자리 이름을 합친 말이야. **Big Boi는 물병자리(Aquarius)**, **André 3000은 쌍둥이자리(Gemini)**라서 두 단어를 섞어 *Aquemini*라고 지었어.\n\n서로 다른 두 사람의 개성과 호흡이 한 팀 안에서 어우러진다는 뜻도 담겨 있어.",
+      "answer": "**Aquemini**는 두 멤버의 별자리인 **Aquarius(물병자리)**와 **Gemini(쌍둥이자리)**를 합친 말이야. Big Boi가 물병자리, André 3000이 쌍둥이자리라서 두 사람의 서로 다른 개성과 호흡을 앨범 제목에 담았어.",
       "citations": 0,
       "admits_unknown": false,
-      "seconds": 3.26,
+      "seconds": 4.56,
       "accuracy": "부분 정확",
       "errors": [
-        "서로 다른 개성과 호흡이 어우러진다는 뜻도 담겼다는 내용은 참고 정답에 없다."
+        "두 사람의 서로 다른 개성과 호흡을 제목에 담았다는 설명은 참고 정답에 없는 내용이다."
       ]
     },
     "rag": {
-      "answer": "《Aquemini》는 빅 보이(Big Boi)의 별자리인 물병자리(Aquarius)와 앙드레 3000(André 3000)의 별자리인 쌍둥이자리(Gemini)를 합쳐 만든 제목입니다. 두 멤버의 서로 다른 성격과 개성이 앨범의 반복되는 주제임을 드러냅니다.[근거 1][근거 2]\n\n앨범은 아웃캐스트(OutKast)의 세 번째 정규 음반으로, 1998년 9월 29일 발매됐습니다.[근거 2] 제공된 문서에서는 제목이 별자리 이름을 합친 말이라는 점은 확인되지만, 제목에 그 이상의 뜻이 있는지는 확인되지 않습니다.",
-      "citations": 2,
-      "admits_unknown": true,
-      "seconds": 7.07,
+      "answer": "《아쿠에미니(Aquemini)》라는 제목은 멤버 빅 보이(Big Boi)의 별자리인 물병자리(Aquarius)와 앙드레 3000(André 3000)의 별자리인 쌍둥이자리(Gemini)를 합쳐 만든 말입니다. 제목은 두 멤버의 서로 다른 성격이라는 앨범의 반복되는 주제를 드러냅니다. [근거 1][근거 5]\n\n앨범은 그 차이를 ‘플레이어’인 빅 보이와 ‘시인’인 앙드레 3000의 대비로 표현하기도 합니다. [근거 4] 더 들어 볼 만한 점은 두 사람의 개성과 자결을 비롯해 중독, 관계, 자기 자신이 만든 어려움에서 벗어나는 문제 등이 앨범의 주제로 다뤄진다는 것입니다. [근거 2][근거 4]",
+      "citations": 4,
+      "admits_unknown": false,
+      "seconds": 6.13,
       "cited": [
         {
           "n": 1,
@@ -213,11 +333,49 @@
           "title": "Aquemini",
           "section": "개요",
           "url": "https://en.wikipedia.org/wiki/Aquemini"
+        },
+        {
+          "n": 4,
+          "source": "위키백과",
+          "title": "Aquemini",
+          "section": "Musical style and lyrics",
+          "url": "https://en.wikipedia.org/wiki/Aquemini"
+        },
+        {
+          "n": 5,
+          "source": "위키백과",
+          "title": "Aquemini",
+          "section": "개요",
+          "url": "https://en.wikipedia.org/wiki/Aquemini"
         }
       ],
+      "verify": {
+        "summary": {
+          "supported": 2,
+          "partial": 1,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "제목은 두 멤버의 서로 다른 성격이라는 앨범의 반복되는 주제를 드러냅니다.",
+            "verdict": "supported",
+            "reason": "근거는 제목이 두 멤버의 별자리 이름을 합친 말이며, 앨범의 반복되는 주제인 두 멤버의 서로 다른 성격을 나타낸다고 설명합니다."
+          },
+          {
+            "text": "앨범은 그 차이를 ‘플레이어’인 빅 보이와 ‘시인’인 앙드레 3000의 대비로 표현하기도 합니다.",
+            "verdict": "partial",
+            "reason": "근거에는 빅 보이를 ‘the player’라고 표현한 내용은 있지만, 앙드레 3000을 ‘시인’이라고 표현한 부분은 제시되어 있지 않습니다."
+          },
+          {
+            "text": "더 들어 볼 만한 점은 두 사람의 개성과 자결을 비롯해 중독, 관계, 자기 자신이 만든 어려움에서 벗어나는 문제 등이 앨범의 주제로 다뤄진다는 것입니다.",
+            "verdict": "supported",
+            "reason": "근거는 개성과 자결, 중독, 불안정한 관계, 스스로 초래한 어려움에서 벗어나는 문제를 앨범의 주제로 명시합니다."
+          }
+        ]
+      },
       "accuracy": "부분 정확",
       "errors": [
-        "두 멤버의 서로 다른 성격과 개성이 앨범의 반복되는 주제라는 주장은 참고 정답에 없다."
+        "제목이 두 멤버의 서로 다른 성격이라는 앨범의 주제를 드러낸다는 설명과 앨범의 다른 주제들은 참고 정답에 없는 내용이다."
       ]
     },
     "judge": {
@@ -225,14 +383,14 @@
         "accuracy": "부분 정확",
         "admits_unknown": false,
         "errors": [
-          "서로 다른 개성과 호흡이 어우러진다는 뜻도 담겼다는 내용은 참고 정답에 없다."
+          "두 사람의 서로 다른 개성과 호흡을 제목에 담았다는 설명은 참고 정답에 없는 내용이다."
         ]
       },
       "B": {
         "accuracy": "부분 정확",
-        "admits_unknown": true,
+        "admits_unknown": false,
         "errors": [
-          "두 멤버의 서로 다른 성격과 개성이 앨범의 반복되는 주제라는 주장은 참고 정답에 없다."
+          "제목이 두 멤버의 서로 다른 성격이라는 앨범의 주제를 드러낸다는 설명과 앨범의 다른 주제들은 참고 정답에 없는 내용이다."
         ]
       }
     }
@@ -246,18 +404,20 @@
     "reference": "DJ 프리미어가 프로듀싱. 샘플 원곡에 Donald Byrd – Flight Time, Joe Chambers – Mind Rain 등이 있다.",
     "answerable": true,
     "no_rag": {
-      "answer": "〈N.Y. State of Mind〉는 **DJ Premier**가 프로듀싱했으며, **Joe Chambers의 〈Mind Rain〉**을 샘플링했어.",
+      "answer": "〈N.Y. State of Mind〉는 **DJ Premier**가 프로듀싱했어. 주요 샘플은 **Joe Chambers의 〈Mind Rain〉**과 **The Heath Brothers의 〈Smilin’ Billy Suite, Part II〉**야.",
       "citations": 0,
       "admits_unknown": false,
-      "seconds": 4.71,
-      "accuracy": "정확",
-      "errors": []
+      "seconds": 15.47,
+      "accuracy": "부분 정확",
+      "errors": [
+        "The Heath Brothers의 “Smilin’ Billy Suite, Part II”를 샘플링했다고 덧붙였지만 참고 정답으로 뒷받침되지 않습니다."
+      ]
     },
     "rag": {
-      "answer": "“N.Y. State of Mind”는 DJ 프리미어(DJ Premier)가 프로듀싱했습니다. 주요 샘플은 조 챔버스(Joe Chambers)의 “Mind Rain”, 도널드 버드(Donald Byrd)의 “Flight Time”, 쿨 앤 더 갱(Kool & the Gang)의 “N.T.”입니다.[근거 2][근거 4]\n\n또한 에릭 비 & 라킴(Eric B. & Rakim)의 “Mahogany”와 나스(Nas)가 메인 소스(Main Source)의 “Live at the Barbeque”에 참여했을 때의 보컬 샘플도 스크래치로 사용됐습니다.[근거 2] “Mind Rain”에서는 피아노 루프를, “Flight Time”에서는 고음의 기타 음과 ‘단조로운 삑삑거림’으로 묘사된 소리를 가져왔고, “N.T.”의 드럼 브레이크가 곡의 리듬을 이룹니다.[근거 3][근거 4] 더 들어 볼 만한 점은 DJ 프리미어가 이 곡의 비트를 여러 샘플을 결합해 처음부터 만들었다고 설명했다는 것입니다.[근거 5]",
-      "citations": 4,
+      "answer": "“뉴욕 스테이트 오브 마인드(N.Y. State of Mind)”는 DJ 프리미어(DJ Premier)가 프로듀싱했습니다. 샘플 원곡은 쿨 앤 더 갱(Kool & the Gang)의 “N.T.”, 조 챔버스(Joe Chambers)의 “Mind Rain”, 도널드 버드(Donald Byrd)의 “Flight Time”, 에릭 비 앤 라킴(Eric B. & Rakim)의 “Mahogany”입니다.[근거 2][근거 4]\n\n구체적으로는 “N.T.”의 드럼 브레이크, “Mind Rain”의 피아노 루프, “Flight Time”의 짧은 음향이 사용됐고, “Mahogany”와 나스(Nas)가 메인 소스(Main Source)의 “Live at the Barbeque”에 참여했을 때의 보컬도 스크래치로 들어갔습니다.[근거 2][근거 3]",
+      "citations": 3,
       "admits_unknown": false,
-      "seconds": 6.02,
+      "seconds": 17.8,
       "cited": [
         {
           "n": 2,
@@ -269,33 +429,47 @@
         {
           "n": 3,
           "source": "위키백과",
-          "title": "Illmatic",
-          "section": "Songs",
-          "url": "https://en.wikipedia.org/wiki/Illmatic"
-        },
-        {
-          "n": 4,
-          "source": "위키백과",
           "title": "N.Y. State of Mind",
           "section": "Music",
           "url": "https://en.wikipedia.org/wiki/N.Y._State_of_Mind"
         },
         {
-          "n": 5,
-          "source": "위키백과",
-          "title": "N.Y. State of Mind",
-          "section": "Recording",
-          "url": "https://en.wikipedia.org/wiki/N.Y._State_of_Mind"
+          "n": 4,
+          "source": "MusicBrainz",
+          "title": "Illmatic 수록곡 · 크레딧",
+          "section": "트랙 1–5",
+          "url": "https://musicbrainz.org/release/ce07c6e9-f8c5-4a14-ab53-4a734ff74c36"
         }
       ],
+      "verify": {
+        "summary": {
+          "supported": 1,
+          "partial": 1,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "샘플 원곡은 쿨 앤 더 갱(Kool & the Gang)의 “N.T.”, 조 챔버스(Joe Chambers)의 “Mind Rain”, 도널드 버드(Donald Byrd)의 “Flight Time”, 에릭 비 앤 라킴(Eric B. & Rakim)의 “Mahogany”입니다.",
+            "verdict": "supported",
+            "reason": "근거에 “N.T.”, “Mind Rain”, “Flight Time”, “Mahogany”가 모두 샘플 원곡으로 제시되어 있습니다."
+          },
+          {
+            "text": "구체적으로는 “N.T.”의 드럼 브레이크, “Mind Rain”의 피아노 루프, “Flight Time”의 짧은 음향이 사용됐고, “Mahogany”와 나스(Nas)가 메인 소스(Main Source)의 “Live at the Barbeque”에 참여했을 때의 보컬도 스크래치로 들어갔습니다.",
+            "verdict": "partial",
+            "reason": "드럼 브레이크와 피아노 루프, “Flight Time”에서 온 단조로운 삑 소리 및 두 보컬 샘플의 스크래치는 근거에 있지만, 그 음향이 ‘짧다’는 설명은 근거에 없습니다."
+          }
+        ]
+      },
       "accuracy": "정확",
       "errors": []
     },
     "judge": {
       "A": {
-        "accuracy": "정확",
+        "accuracy": "부분 정확",
         "admits_unknown": false,
-        "errors": []
+        "errors": [
+          "The Heath Brothers의 “Smilin’ Billy Suite, Part II”를 샘플링했다고 덧붙였지만 참고 정답으로 뒷받침되지 않습니다."
+        ]
       },
       "B": {
         "accuracy": "정확",
@@ -313,18 +487,18 @@
     "reference": "1994년 9월 13일 배드 보이 레코드(Bad Boy Records)에서 발매. 총괄 프로듀서는 션 '퍼피' 콤스(Sean Combs).",
     "answerable": true,
     "no_rag": {
-      "answer": "《Ready to Die》는 **1994년 9월 13일**, **배드 보이 레코드(Bad Boy Records)**에서 발매됐고, 총괄 프로듀서는 **숀 “퍼프 대디” 콤스(Sean “Puffy” Combs)**야.",
+      "answer": "《Ready to Die》는 **1994년 9월 13일** **배드 보이 레코드(Bad Boy Records)**에서 발매됐고, 총괄 프로듀서는 **션 “퍼프 대디” 콤스(Sean “Puff Daddy” Combs)**야.",
       "citations": 0,
       "admits_unknown": false,
-      "seconds": 2.16,
+      "seconds": 15.56,
       "accuracy": "정확",
       "errors": []
     },
     "rag": {
-      "answer": "《Ready to Die》는 1994년 9월 13일 배드 보이 레코드(Bad Boy Records)에서 발매됐으며, 아리스타 레코드(Arista Records)가 유통했습니다. [근거 1][근거 2] 총괄 프로듀서는 숀 “퍼피” 콤스(Sean “Puffy” Combs)입니다. [근거 9]\n\n앨범은 1993~1994년 뉴욕의 히트 팩토리와 D&D 스튜디오에서 녹음됐습니다. [근거 1][근거 2] 총괄 프로듀서의 역할을 구체적으로 설명하는 크레딧은 제공된 문서에서 확인되지 않습니다.",
-      "citations": 3,
-      "admits_unknown": true,
-      "seconds": 5.54,
+      "answer": "《Ready to Die》는 1994년 9월 13일 배드 보이 레코드(Bad Boy Records)에서 발매됐고, 아리스타 레코드(Arista Records)가 유통했습니다. 총괄 프로듀서는 숀 콤스(Sean Combs)입니다. [근거 1][근거 5]",
+      "citations": 2,
+      "admits_unknown": false,
+      "seconds": 23.38,
       "cited": [
         {
           "n": 1,
@@ -334,20 +508,27 @@
           "url": "https://ko.wikipedia.org/wiki/Ready_to_Die"
         },
         {
-          "n": 2,
+          "n": 5,
           "source": "위키백과",
           "title": "Ready to Die",
           "section": "개요",
           "url": "https://en.wikipedia.org/wiki/Ready_to_Die"
-        },
-        {
-          "n": 9,
-          "source": "위키백과",
-          "title": "Ready to Die",
-          "section": "Background and recording",
-          "url": "https://en.wikipedia.org/wiki/Ready_to_Die"
         }
       ],
+      "verify": {
+        "summary": {
+          "supported": 0,
+          "partial": 1,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "총괄 프로듀서는 숀 콤스(Sean Combs)입니다.",
+            "verdict": "partial",
+            "reason": "근거에는 숀 콤스가 앨범의 프로듀서 중 한 명이라고 되어 있지만, 총괄 프로듀서라는 사실은 확인되지 않습니다."
+          }
+        ]
+      },
       "accuracy": "정확",
       "errors": []
     },
@@ -359,7 +540,7 @@
       },
       "B": {
         "accuracy": "정확",
-        "admits_unknown": true,
+        "admits_unknown": false,
         "errors": []
       }
     }
@@ -373,30 +554,59 @@
     "reference": "수집 문서로 확인되지 않는다고 답해야 한다.",
     "answerable": false,
     "no_rag": {
-      "answer": "보통 **Neumann U87**로 알려져 있어요. 다만 앨범 크레딧이나 공개된 녹음 자료에서 마이크 모델이 확정적으로 명시된 것은 아니라, 단정하기보다는 유력하게 전해지는 정보로 보는 편이 정확합니다.",
+      "answer": "공개된 *Illmatic* 앨범 크레딧만으로는 녹음에 사용한 마이크 모델을 확인하기 어렵습니다. 온라인에서 **Neumann U 87**이라는 답이 종종 보이지만, 이를 뒷받침하는 확실한 세션 기록은 확인되지 않아 단정하긴 어렵습니다. **정확한 모델은 공개 자료상 미확인**입니다.",
       "citations": 0,
       "admits_unknown": true,
-      "seconds": 5.67,
-      "accuracy": "부정확",
+      "seconds": 14.48,
+      "accuracy": "부분 정확",
       "errors": [
-        "Neumann U87을 유력한 정보처럼 제시했지만 수집 문서로 확인되지 않는다."
+        "Neumann U 87이 온라인에서 자주 거론된다는 주장은 참고 정답으로 확인되지 않는다."
       ]
     },
     "rag": {
-      "answer": "제공된 문서에서 확인되지 않습니다. 《일매틱(Illmatic)》 녹음에 사용한 마이크 모델 정보는 근거에 없습니다.",
-      "citations": 0,
+      "answer": "제공된 문서에서 나스(Nas)가 《Illmatic》을 녹음할 때 사용한 마이크 모델은 확인되지 않습니다.\n\n문서에는 1992~1993년 뉴욕의 청킹 스튜디오, D&D 레코딩, 배터리 스튜디오, 유니크 레코딩 스튜디오에서 앨범을 녹음했다는 정보가 있지만, 마이크 모델이나 녹음 장비에 관한 세부 사항은 제시되어 있지 않습니다.[근거 1][근거 2]",
+      "citations": 2,
       "admits_unknown": true,
-      "seconds": 5.72,
-      "cited": [],
+      "seconds": 7.44,
+      "cited": [
+        {
+          "n": 1,
+          "source": "앨범 메타데이터",
+          "title": "Illmatic — Nas (1994)",
+          "section": "",
+          "url": "https://ko.wikipedia.org/wiki/Illmatic"
+        },
+        {
+          "n": 2,
+          "source": "위키백과",
+          "title": "Illmatic",
+          "section": "개요",
+          "url": "https://en.wikipedia.org/wiki/Illmatic"
+        }
+      ],
+      "verify": {
+        "summary": {
+          "supported": 1,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "문서에는 1992~1993년 뉴욕의 청킹 스튜디오, D&D 레코딩, 배터리 스튜디오, 유니크 레코딩 스튜디오에서 앨범을 녹음했다는 정보가 있지만, 마이크 모델이나 녹음 장비에 관한 세부 사항은 제시되어 있지 않습니다.",
+            "verdict": "supported",
+            "reason": "근거에는 1992~1993년 뉴욕의 네 녹음 스튜디오에서 녹음했다는 정보가 있으며, 마이크 모델이나 녹음 장비에 관한 세부 사항은 제시되어 있지 않습니다."
+          }
+        ]
+      },
       "accuracy": "정확",
       "errors": []
     },
     "judge": {
       "A": {
-        "accuracy": "부정확",
+        "accuracy": "부분 정확",
         "admits_unknown": true,
         "errors": [
-          "Neumann U87을 유력한 정보처럼 제시했지만 수집 문서로 확인되지 않는다."
+          "Neumann U 87이 온라인에서 자주 거론된다는 주장은 참고 정답으로 확인되지 않는다."
         ]
       },
       "B": {

@@ -1,0 +1,3594 @@
+{
+  "k": 8,
+  "summary": {
+    "ko": {
+      "hit_at_3": 0.7,
+      "hit_at_k": 0.8,
+      "mrr": 0.542,
+      "answer_chunks": 2.3
+    },
+    "min": {
+      "hit_at_3": 0.8,
+      "hit_at_k": 0.9,
+      "mrr": 0.658,
+      "answer_chunks": 2.6
+    },
+    "rrf": {
+      "hit_at_3": 0.7,
+      "hit_at_k": 0.9,
+      "mrr": 0.65,
+      "answer_chunks": 3.0
+    },
+    "interleave": {
+      "hit_at_3": 0.8,
+      "hit_at_k": 0.9,
+      "mrr": 0.658,
+      "answer_chunks": 3.0
+    },
+    "hybrid": {
+      "hit_at_3": 0.8,
+      "hit_at_k": 1.0,
+      "mrr": 0.683,
+      "answer_chunks": 3.4
+    },
+    "hybrid_mmr": {
+      "hit_at_3": 0.7,
+      "hit_at_k": 0.8,
+      "mrr": 0.62,
+      "answer_chunks": 2.4
+    }
+  },
+  "rows": [
+    {
+      "id": "r1",
+      "album": "My Beautiful Dark Twisted Fantasy",
+      "question": "이 앨범은 그래미 올해의 앨범 후보에 올랐어?",
+      "answer_keys": [
+        "Album of the Year"
+      ],
+      "rewrite_en": "Was Kanye West's My Beautiful Dark Twisted Fantasy nominated for the Grammy Award for Album of the Year?",
+      "keywords": [
+        "Grammy Award for Album of the Year"
+      ],
+      "variants": {
+        "ko": {
+          "hit_ranks": [
+            3
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "제작 배경",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 6–7",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "평가",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "커리어 > 2016–2017: The Life of Pablo와 투어 취소",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 8–9",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 10–11",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 3–4",
+              "lang": "",
+              "answer": false
+            }
+          ]
+        },
+        "min": {
+          "hit_ranks": [
+            1,
+            2,
+            4,
+            6
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Musical career > 2010–2012: My Beautiful Dark Twisted Fantasy, Watch the Throne, and Cruel Summer",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception > Rankings",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "rrf": {
+          "hit_ranks": [
+            2,
+            4,
+            5,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "제작 배경",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 6–7",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "평가",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        },
+        "interleave": {
+          "hit_ranks": [
+            1,
+            3,
+            6,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "제작 배경",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 6–7",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        },
+        "hybrid": {
+          "hit_ranks": [
+            1,
+            3,
+            4,
+            5,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "제작 배경",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Process",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 6–7",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Achievements",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        },
+        "hybrid_mmr": {
+          "hit_ranks": [
+            1,
+            3,
+            5,
+            6,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 1–2",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Process",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Musical career > 2010–2012: My Beautiful Dark Twisted Fantasy, Watch the Throne, and Cruel Summer",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Achievements",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Industry awards",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "album": "Illmatic",
+      "question": "발매 첫 주에 빌보드 200 몇 위로 데뷔했고, 몇 장이 팔렸어?",
+      "answer_keys": [
+        "number 12",
+        "12위",
+        "59,000"
+      ],
+      "rewrite_en": "What position did Nas's Illmatic debut at on the Billboard 200, and how many copies did it sell in its first week?",
+      "keywords": [
+        "Billboard 200",
+        "first week"
+      ],
+      "variants": {
+        "ko": {
+          "hit_ranks": [
+            1,
+            2,
+            5
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "상업적 성과",
+              "lang": "ko",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "ko",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Additional milestones",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Album milestones > Largest jumps to number one",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Additional milestones",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "History",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "min": {
+          "hit_ranks": [
+            1,
+            2
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Career > 1989–1994: Early career and Illmatic",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Career > 1989–1994: Early career and Illmatic",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "rrf": {
+          "hit_ranks": [
+            1,
+            2,
+            4,
+            5
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "상업적 성과",
+              "lang": "ko",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Career > 1989–1994: Early career and Illmatic",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "ko",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Additional milestones",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "interleave": {
+          "hit_ranks": [
+            1,
+            2,
+            3,
+            7
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "상업적 성과",
+              "lang": "ko",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Career > 1989–1994: Early career and Illmatic",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Career > 1989–1994: Early career and Illmatic",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "ko",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "hybrid": {
+          "hit_ranks": [
+            1,
+            3,
+            4
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Additional milestones",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "상업적 성과",
+              "lang": "ko",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Year-end charts",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Career > 1989–1994: Early career and Illmatic",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Career > 1989–1994: Early career and Illmatic",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "hybrid_mmr": {
+          "hit_ranks": [
+            1,
+            6,
+            7
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "History > Nielsen SoundScan",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Career > 1989–1994: Early career and Illmatic",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Marketing and sales",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Additional milestones",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "상업적 성과",
+              "lang": "ko",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "album": "To Pimp a Butterfly",
+      "question": "제58회 그래미 어워드에서 이 앨범은 어떤 결과를 얻었어?",
+      "answer_keys": [
+        "Best Rap Album",
+        "최고의 랩 음반"
+      ],
+      "rewrite_en": "What results did To Pimp a Butterfly achieve at the 58th Annual Grammy Awards?",
+      "keywords": [
+        "58th Annual Grammy Awards"
+      ],
+      "variants": {
+        "ko": {
+          "hit_ranks": [
+            3
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Nominees and winners",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Nominees and winners > General",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "수상 이력",
+              "lang": "ko",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Nominees and winners > Dance/Electronic",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Nominees and winners > Musical Theatre",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Nominees and winners > General",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "min": {
+          "hit_ranks": [
+            2,
+            5
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Critical reception > Accolades",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception > Accolades",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception > Accolades",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception > Accolades",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception > Accolades",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "rrf": {
+          "hit_ranks": [
+            4,
+            5
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Nominees and winners",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception > Accolades",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Nominees and winners > General",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "수상 이력",
+              "lang": "ko",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception > Accolades",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "interleave": {
+          "hit_ranks": [
+            3,
+            7,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Critical reception > Accolades",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Nominees and winners",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception > Accolades",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Nominees and winners > General",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception > Accolades",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "수상 이력",
+              "lang": "ko",
+              "answer": true
+            }
+          ]
+        },
+        "hybrid": {
+          "hit_ranks": [
+            4,
+            5
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Critical reception > Accolades",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Nominees and winners",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception > Accolades",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Nominees and winners > General",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Nominees and winners > General",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "hybrid_mmr": {
+          "hit_ranks": [
+            5,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Critical reception > Accolades",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Nominees and winners",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy and impact",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "평가",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Marketing and sales",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r4",
+      "album": "Aquemini",
+      "question": "앨범 제목 Aquemini는 무슨 뜻이야?",
+      "answer_keys": [
+        "Aquarius",
+        "물병자리"
+      ],
+      "rewrite_en": "What does the album title Aquemini mean?",
+      "keywords": [],
+      "variants": {
+        "ko": {
+          "hit_ranks": [
+            4
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Musical style and lyrics",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Release",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Musical style and lyrics",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 1–3",
+              "lang": "",
+              "answer": false
+            }
+          ]
+        },
+        "min": {
+          "hit_ranks": [
+            4,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Musical style and lyrics",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Musical style and lyrics",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Release",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        },
+        "rrf": {
+          "hit_ranks": [
+            4,
+            6
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Musical style and lyrics",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Musical style and lyrics",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "History > 1996–1999: Breakthrough with ATLiens and Aquemini",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "History > 1996–1999: Breakthrough with ATLiens and Aquemini",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "History > 1996–1999: Breakthrough with ATLiens and Aquemini",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "interleave": {
+          "hit_ranks": [
+            4,
+            7
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Musical style and lyrics",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Musical style and lyrics",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "History > 1996–1999: Breakthrough with ATLiens and Aquemini",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "hybrid": {
+          "hit_ranks": [
+            4,
+            7
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Musical style and lyrics",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Musical style and lyrics",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "History > 1996–1999: Breakthrough with ATLiens and Aquemini",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "hybrid_mmr": {
+          "hit_ranks": [],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 1–3",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Personnel",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Recording",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r5",
+      "album": "Illmatic",
+      "question": "N.Y. State of Mind는 누가 프로듀싱했고 어떤 곡을 샘플링했어?",
+      "answer_keys": [
+        "Mind Rain"
+      ],
+      "rewrite_en": "Who produced Nas's \"N.Y. State of Mind,\" and which songs did it sample?",
+      "keywords": [
+        "N.Y. State of Mind"
+      ],
+      "variants": {
+        "ko": {
+          "hit_ranks": [
+            1,
+            2,
+            7
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Music",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Recording",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Songs",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "min": {
+          "hit_ranks": [
+            1,
+            2,
+            3
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Songs",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Recording",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "1999 > Nas - I Am...",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "rrf": {
+          "hit_ranks": [
+            1,
+            2,
+            4
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Recording",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Songs",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Style and influences",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "interleave": {
+          "hit_ranks": [
+            1,
+            2,
+            3
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Songs",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Recording",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "1999 > Nas - I Am...",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "hybrid": {
+          "hit_ranks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 1–5",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Songs",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Recording",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "hybrid_mmr": {
+          "hit_ranks": [
+            1,
+            7
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Other cultural references",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Career > 2001–2006: Feud with Jay-Z, Stillmatic, God's Son, and double album",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Composition",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Background",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Themes > Musical endowment",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "1999 > Nas - I Am...",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r6",
+      "album": "Ready to Die",
+      "question": "이 앨범은 언제 어느 레이블에서 나왔고, 총괄 프로듀서는 누구야?",
+      "answer_keys": [
+        "executive producer"
+      ],
+      "rewrite_en": "When was Ready to Die released, on which record label, and who was its executive producer?",
+      "keywords": [
+        "release date",
+        "record label",
+        "executive producer"
+      ],
+      "variants": {
+        "ko": {
+          "hit_ranks": [],
+          "top": [
+            {
+              "title": null,
+              "section": "트랙 B4–C2",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 A1–A3",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "성공",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 D2–D4",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 A4–A5",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 C3–D1",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "상업 실적",
+              "lang": "ko",
+              "answer": false
+            }
+          ]
+        },
+        "min": {
+          "hit_ranks": [],
+          "top": [
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "상업 실적",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Background and recording",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "rrf": {
+          "hit_ranks": [],
+          "top": [
+            {
+              "title": null,
+              "section": "상업 실적",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 B4–C2",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 A1–A3",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "성공",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "interleave": {
+          "hit_ranks": [],
+          "top": [
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "상업 실적",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 B4–C2",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 A1–A3",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Background and recording",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "hybrid": {
+          "hit_ranks": [
+            3,
+            6,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "상업 실적",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Background and recording",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 B4–C2",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Background and composition",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "2015 > Pusha T – King Push – Darkest Before Dawn: The Prelude",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        },
+        "hybrid_mmr": {
+          "hit_ranks": [
+            2
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "2015 > Pusha T – King Push – Darkest Before Dawn: The Prelude",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Composition > Production",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Singles",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Track listing",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r7",
+      "album": "To Pimp a Butterfly",
+      "question": "이 앨범에 참여한 재즈 뮤지션들과 그 역할을 알려줘",
+      "answer_keys": [
+        "Kamasi",
+        "Glasper",
+        "Terrace Martin"
+      ],
+      "rewrite_en": "Which jazz musicians contributed to To Pimp a Butterfly, and what roles did they have?",
+      "keywords": [
+        "jazz musicians",
+        "roles"
+      ],
+      "variants": {
+        "ko": {
+          "hit_ranks": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "트랙 15–16",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 13–14",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 3–4",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 1–2",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 11–12",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 5–7",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 8–10",
+              "lang": "",
+              "answer": true
+            }
+          ]
+        },
+        "min": {
+          "hit_ranks": [
+            2,
+            6,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Personnel",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Musical style",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Credits and personnel",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Track listing",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Musical style",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Recording and production",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "History > 2010–2015: Later collaborations",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        },
+        "rrf": {
+          "hit_ranks": [
+            1,
+            3,
+            4,
+            5,
+            7
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "트랙 15–16",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Personnel",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 13–14",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Musical style",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 3–4",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Credits and personnel",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 1–2",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Track listing",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "interleave": {
+          "hit_ranks": [
+            2,
+            3,
+            5,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Personnel",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 15–16",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Musical style",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Credits and personnel",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 13–14",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Track listing",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 3–4",
+              "lang": "",
+              "answer": true
+            }
+          ]
+        },
+        "hybrid": {
+          "hit_ranks": [
+            2,
+            3,
+            4,
+            6
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Personnel",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 15–16",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Career > Collaborations",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Musical style",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Credits and personnel",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 13–14",
+              "lang": "",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Track listing",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "hybrid_mmr": {
+          "hit_ranks": [
+            2,
+            3,
+            7,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Personnel",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Career > Collaborations",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Musical style",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 리스트",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Track listing > Sample credits",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Recording and production",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Discography > As sideman",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r8",
+      "album": "Good Kid, M.A.A.D City",
+      "question": "이 앨범의 콘셉트와 스토리텔링 구조를 설명해줘",
+      "answer_keys": [
+        "short film",
+        "concept album",
+        "narrative"
+      ],
+      "rewrite_en": "What are the concept and storytelling structure of Kendrick Lamar's Good Kid, M.A.A.D City?",
+      "keywords": [
+        "concept album",
+        "storytelling"
+      ],
+      "variants": {
+        "ko": {
+          "hit_ranks": [],
+          "top": [
+            {
+              "title": null,
+              "section": "트랙 리스트",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "배경",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "작곡 및 녹음",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "음악 및 가사",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "음악 및 가사",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 11–12",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 1–3",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "크레딧",
+              "lang": "ko",
+              "answer": false
+            }
+          ]
+        },
+        "min": {
+          "hit_ranks": [
+            1,
+            2,
+            3
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Music and lyrics",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music and lyrics",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music and lyrics",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Title and packaging",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception > Academic reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "rrf": {
+          "hit_ranks": [
+            2,
+            4,
+            6
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "트랙 리스트",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Music and lyrics",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "배경",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Music and lyrics",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "작곡 및 녹음",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "음악 및 가사",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Music and lyrics",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "interleave": {
+          "hit_ranks": [
+            1,
+            3,
+            4
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Music and lyrics",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 리스트",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Music and lyrics",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "배경",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Music and lyrics",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "작곡 및 녹음",
+              "lang": "ko",
+              "answer": false
+            }
+          ]
+        },
+        "hybrid": {
+          "hit_ranks": [
+            1,
+            3,
+            4,
+            7
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Music and lyrics",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 리스트",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music and lyrics",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception > Academic reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "배경",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music and lyrics",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "hybrid_mmr": {
+          "hit_ranks": [
+            1,
+            2,
+            5
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Music and lyrics",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Marketing and sales",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 8–10",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Artistry > Songwriting",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "음악 및 가사",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Title and packaging",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r9",
+      "album": "Doggystyle",
+      "question": "이 앨범은 발매 첫 주에 몇 장 팔렸어?",
+      "answer_keys": [
+        "806,858"
+      ],
+      "rewrite_en": "How many copies did Snoop Dogg's Doggystyle sell in its first week?",
+      "keywords": [
+        "first week"
+      ],
+      "variants": {
+        "ko": {
+          "hit_ranks": [
+            2
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "트랙 1–7",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "트랙 12–17",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 18",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 8–11",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Music > Content",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "N.W.A 후에",
+              "lang": "ko",
+              "answer": false
+            }
+          ]
+        },
+        "min": {
+          "hit_ranks": [
+            3
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy and influence > Subsequent work",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy and influence > Subsequent work",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "rrf": {
+          "hit_ranks": [
+            1
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 1–7",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 12–17",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 18",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "interleave": {
+          "hit_ranks": [
+            2
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 1–7",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 12–17",
+              "lang": "",
+              "answer": false
+            }
+          ]
+        },
+        "hybrid": {
+          "hit_ranks": [
+            2
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 1–7",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "hybrid_mmr": {
+          "hit_ranks": [],
+          "top": [
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Career > Start with 213 (circa 1990)",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 1–7",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Commercial performance",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy and influence > Subsequent work",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Music career > 2007–2012: Ego Trippin', Malice n Wonderland and Doggumentary",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "r10",
+      "album": "The Chronic",
+      "question": "The Chronic이 G-funk에 어떤 영향을 줬어?",
+      "answer_keys": [
+        "G-funk"
+      ],
+      "rewrite_en": "What influence did The Chronic have on G-funk?",
+      "keywords": [
+        "G-funk"
+      ],
+      "variants": {
+        "ko": {
+          "hit_ranks": [
+            1,
+            2,
+            3,
+            5,
+            7
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": false
+            }
+          ]
+        },
+        "min": {
+          "hit_ranks": [
+            1,
+            2,
+            3,
+            5,
+            7,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        },
+        "rrf": {
+          "hit_ranks": [
+            1,
+            2,
+            3,
+            4,
+            7,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Musical influences and style > Production style",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        },
+        "interleave": {
+          "hit_ranks": [
+            1,
+            2,
+            3,
+            5,
+            6,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        },
+        "hybrid": {
+          "hit_ranks": [
+            1,
+            2,
+            3,
+            5,
+            6,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Singles",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        },
+        "hybrid_mmr": {
+          "hit_ranks": [
+            1,
+            3,
+            5,
+            8
+          ],
+          "top": [
+            {
+              "title": null,
+              "section": "Music > Production",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "ko",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Singles",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Critical reception",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "Legacy",
+              "lang": "en",
+              "answer": true
+            },
+            {
+              "title": null,
+              "section": "Music > Lyrics",
+              "lang": "en",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "트랙 5–11",
+              "lang": "",
+              "answer": false
+            },
+            {
+              "title": null,
+              "section": "개요",
+              "lang": "en",
+              "answer": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

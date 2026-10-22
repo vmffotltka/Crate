@@ -21,12 +21,15 @@ const ICON = {
   check: '<svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg>',
   fact: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>',
   compare: '<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg>',
+  person: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+  vinyl: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3.5a8.5 8.5 0 0 1 6 2.5"/></svg>',
   user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>',
   arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   ext: '<svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"/></svg>',
   warn: '<svg viewBox="0 0 24 24"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/></svg>',
   notes: '<svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/></svg>',
   tree: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><path d="M8 6h4v12H8M12 12h4"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>',
 };
 const DISC = '<svg class="brand-disc" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" class="disc"/><circle cx="32" cy="32" r="23" class="groove"/><circle cx="32" cy="32" r="18" class="groove"/><path d="M10 20 A25 25 0 0 1 24 8" class="shine"/><circle cx="32" cy="32" r="10.5" class="label"/><circle cx="32" cy="32" r="2.4" class="hole"/></svg>';
 
@@ -34,6 +37,8 @@ const MODES = {
   qa: { label: "질의응답", icon: ICON.chat, desc: "앨범에 대해 묻고, 수집한 문서를 근거로 답을 받습니다.", ph: (t) => `${t}에 대해 무엇이든 물어보세요` },
   guide: { label: "청취 가이드", icon: ICON.headphones, desc: "처음 듣는 사람을 위한 배경 · 사운드 · 감상 포인트를 근거와 함께 정리합니다.", ph: () => "원하는 가이드 방향을 적어 주세요 (예: 샘플 위주로)" },
   factcheck: { label: "사실 판정", icon: ICON.fact, desc: "소문이나 기록이 사실인지 문서 근거로 판정합니다.", ph: () => "판정할 주장을 적어 주세요" },
+  person: { label: "아티스트 질문", icon: ICON.person, desc: "인물 문서와 참여 앨범 문서를 근거로 답합니다. 앞 대화를 이어서 물을 수 있습니다.", ph: (t) => `${t}에 대해 무엇이든 물어보세요` },
+  sample: { label: "샘플 질문", icon: ICON.vinyl, desc: "이 원곡 문서와, 원곡을 쓴 곡 · 앨범 문서를 근거로 답합니다.", ph: () => "이 샘플에 대해 물어보세요" },
   compare: { label: "앨범 비교", icon: ICON.compare, desc: "다른 앨범과 나란히 놓고 프로듀서 · 샘플 · 주제 · 평가를 근거로 비교합니다.", ph: () => "비교할 관점을 적어 주세요 (비워 두면 전반 비교)" },
 };
 const SOURCE = { meta: "앨범 메타데이터", wikipedia: "위키백과", musicbrainz: "MusicBrainz" };
@@ -97,6 +102,7 @@ const state = {
   status: null,
   itemId: null,
   compareWith: null,   // 앨범 비교 모드에서 고른 두 번째 앨범
+  subject: null,       // 인물 · 샘플 원곡 대화일 때 {kind, key, id, data}
   detail: null,
   mode: "qa",
   chats: store.get("chats", {}),        // { 앨범ID: [메시지] } — 앨범별로 대화를 나눠 보관 (F2009)
@@ -289,6 +295,11 @@ async function renderLanding() {
         <p class="eyebrow">Foreign hip-hop · evidence first</p>
         <h1 class="display">근거로 말하는<br>외국 힙합 아카이브</h1>
         <p class="lede">앨범 ${state.items.length.toLocaleString()}장의 메타데이터와, 질문할 때마다 모으는 위키백과 · MusicBrainz 문서를 근거로 답합니다. 모든 답에는 출처가 붙고, 문서로 확인되지 않는 건 모른다고 말합니다.</p>
+        <aside class="name-note" aria-label="CRATE 라는 이름">
+          <b>crate <small>/kreɪt/ · 크레이트</small></b>
+          <p>LP 를 담아 두는 레코드 상자. 힙합 프로듀서들은 레코드 가게의 크레이트를 뒤져(<i>crate digging</i>) 비트에 쓸 재즈 · 펑크 · 소울 음반을 찾았습니다.
+          이곳은 앨범 ${state.items.length.toLocaleString()}장을 담은 상자이고, 디깅 · 샘플 계보 · 근거 있는 대화로 그 상자를 함께 뒤적입니다.</p>
+        </aside>
       </div>
       ${turntable({ id: "crate", title: "CRATE" }, { mark: "CRATE", size: "lg", colors: ["#d9480f", "#5c1d07"], extra: "on idle-spin" })}
     </div>
@@ -313,6 +324,10 @@ function albumCard(it, reason = null) {
 
 // ---------------------------------------------------------------- 앨범 화면
 async function openAlbum(id) {
+  state.subject = null;
+  if (SUBJECT_MODES.includes(state.mode)) state.mode = "qa";
+  $("#albumView").classList.remove("missing");
+  $("#listen").hidden = false;
   state.itemId = id;
   state.active = null;
   store.set("itemId", id);
@@ -330,6 +345,7 @@ async function openAlbum(id) {
   renderHero();
   loadPreviews(id);
   loadLineage(id);
+  loadRecs(id);
   renderModes();
   renderThread();
   renderNotes();
@@ -337,6 +353,7 @@ async function openAlbum(id) {
 }
 
 function renderHero(spinning = false) {
+  if (state.subject) { renderSubjectHero(); return; }
   const d = state.detail;
   if (!d) return;
   const links = [
@@ -361,7 +378,8 @@ function renderHero(spinning = false) {
 }
 
 function renderModes() {
-  $("#modeTabs").innerHTML = Object.entries(MODES).map(([k, m]) =>
+  const modes = Object.entries(MODES).filter(([k]) => (state.subject ? k === state.subject.kind : !SUBJECT_MODES.includes(k)));
+  $("#modeTabs").innerHTML = modes.map(([k, m]) =>
     `<button class="mode-tab" role="tab" data-mode="${k}" aria-selected="${k === state.mode}">${m.icon}${m.label}</button>`).join("");
   $("#modeDesc").textContent = MODES[state.mode].desc;
   $("#albumView").dataset.mode = state.mode;   // 입력창 · 선택된 탭이 모드 색을 따른다
@@ -409,6 +427,7 @@ function renderSuggestions() {
 }
 
 function summaryLine(r) {
+  if (r.cached) return `저장된 답변 · 근거 ${r.cited.length}건 인용 · ${r.timing.total}초`;
   const fresh = r.collect.indexed.length;
   const head = fresh ? `새 문서 ${fresh}건 수집` : `수집 문서 ${r.collected_docs}건 재사용`;
   return `${head} · 근거 ${r.cited.length}건 인용 · ${r.timing.total}초`;
@@ -443,6 +462,8 @@ function renderMessage(m, i) {
         ${r.cited.length ? `<button type="button" class="ghost-btn" data-open="${i}" data-tab="cited">${ICON.notes}근거 ${r.cited.length}건</button>` : ""}
         ${verifyChip(m, i)}
         <button type="button" class="ghost-btn" data-open="${i}" data-tab="process">${ICON.tree}과정</button>
+        ${r.cached && i === chat().length - 1 && !state.busy ? `<button type="button" class="ghost-btn" data-regen="${i}"
+          title="같은 질문을 앞서 받은 답변입니다. LLM 으로 새로 생성합니다">${ICON.refresh}새로 생성</button>` : ""}
       </div>${followupChips(m, i)}</div>`;
   }
   return `<div class="msg assistant" data-mode="${esc(m.mode)}"><div class="avatar"></div><div><div class="msg-meta">${mode.icon}${mode.label}</div>${body}</div></div>`;
@@ -530,7 +551,6 @@ function personLinks(names, ids = []) {
 let peopleTimer = 0;
 
 async function renderPeople() {
-  $("#personPage").hidden = true;
   const box = $("#peopleList");
   box.hidden = false;
   if (!box.dataset.ready) {
@@ -553,119 +573,109 @@ async function loadPeople(q = "") {
     : '<p class="muted">일치하는 인물이 없습니다.</p>';
 }
 
-const person = { id: null, data: null, answer: null, busy: false };
+// ---------------------------------------------------------------- 인물 · 샘플 원곡: 앨범 화면과 같은 대화 · 라이너 노트를 쓴다
+// 대화 상대(subject)만 바꾼다 — 인물은 "E:<QID>", 원곡은 "S:<원곡 키>". 근거 말풍선 · 근거 검증 · 이어서 물어보기 · 여러 번 이어 묻기가 그대로 동작한다.
+const SUBJECT_MODES = ["person", "sample"];
 
-async function renderPerson(id) {
-  $("#peopleList").hidden = true;
-  const page = $("#personPage");
-  page.hidden = false;
-  if (person.id !== id) { person.id = id; person.answer = null; }
-  page.innerHTML = '<div class="listen-empty"><span class="eq"><i></i><i></i><i></i><i></i></span>불러오는 중</div>';
+async function openSubject(kind, id) {
+  const key = kind === "person" ? `E:${id}` : `S:${id}`;
+  state.subject = { kind, key, id, data: null };
+  state.itemId = key;
+  state.active = null;
+  state.mode = kind;
+  $("#landing").hidden = true;
+  $("#albumView").hidden = false;
+  $("#listen").hidden = true;
+  $("#lineage").hidden = true;
+  $("#recs").hidden = true;
+  $("#albumView").classList.remove("missing");
+  $("#albumHero").innerHTML = '<div class="listen-empty"><span class="eq"><i></i><i></i><i></i><i></i></span>불러오는 중</div>';
   let d;
-  try { d = await api(`/api/people/${encodeURIComponent(id)}`); } catch (e) { page.innerHTML = `<div class="error-box">${esc(e.message)}</div>`; return; }
-  if (person.id !== id) return;
-  person.data = d;
-  const years = d.years ? `${d.years[0]}–${d.years[1]}` : "";
-  const tl = d.as_artist.map((it) => `<a class="tl-item" href="#/album/${encodeURIComponent(it.id)}" title="${esc(it.title)}">
-      <span class="tl-year">${esc(it.year ?? "")}</span>${sleeve(it, "md")}<b>${esc(it.title)}</b></a>`).join("");
-  page.innerHTML = `
-    <nav class="crumbs"><a class="back" href="#/people">← 아티스트</a><span class="path"><b>${esc(d.name)}</b></span></nav>
-    <header class="person-hero">
+  try {
+    d = kind === "person" ? await api(`/api/people/${encodeURIComponent(id)}`) : await api(`/api/samples/original?key=${encodeURIComponent(id)}`);
+  } catch (e) {   // 없는 인물 · 원곡: 이전 대상의 대화가 남지 않게 대화 영역을 숨기고 돌아갈 곳만 보인다
+    if (state.subject?.key !== key) return;
+    const [href, label] = kind === "person" ? ["#/people", "아티스트"] : ["#/collection", "컬렉션"];
+    $("#crumbs").innerHTML = `<a class="back-btn" href="${href}"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>${label}</a>`;
+    $("#albumHero").innerHTML = `<div class="error-box">${esc(e.message)}</div>`;
+    $("#albumView").classList.add("missing");
+    return;
+  }
+  if (state.subject?.key !== key) return;
+  state.subject.data = d;
+  // 대화 · 안내 · 수집 문서 탭이 쓰는 공통 모양으로 맞춘다
+  state.detail = kind === "person"
+    ? { id: key, title: d.name, year: d.years?.[0], suggestions: { person: d.suggestions },
+        collected: d.documents.map((doc) => ({ ...doc, source_type: "wikipedia", own: true, query: "" })) }
+    : { id: key, title: d.title, year: d.years?.[0], suggestions: { sample: [
+          `이 곡들은 “${d.title}”을 각각 어떻게 샘플링했어?`, `“${d.title}”은 원래 어떤 곡이고 왜 힙합에서 많이 쓰였어?`,
+          `“${d.title}”을 크레이트에서 가장 먼저 쓴 곡은 뭐야?`] },
+        collected: [] };
+  const last = chat().map((m, i) => (m.result ? i : -1)).filter((i) => i >= 0).pop();
+  state.active = last ?? null;
+  renderSubjectHero();
+  renderModes();
+  renderThread();
+  renderNotes();
+  $("#main").scrollTop = 0;
+}
+
+function renderSubjectHero() {
+  const s = state.subject;
+  const d = s?.data;
+  if (!d) return;
+  const [c1, c2] = colorsOf(s.key);
+  $("#albumView").style.setProperty("--c1", c1);
+  $("#albumView").style.setProperty("--c2", c2);
+  if (s.kind === "person") {
+    const years = d.years ? `${d.years[0]}–${d.years[1]}` : "";
+    const tl = d.as_artist.map((it) => `<a class="tl-item" href="#/album/${encodeURIComponent(it.id)}" title="${esc(it.title)}">
+        <span class="tl-year">${esc(it.year ?? "")}</span>${sleeve(it, "md")}<b>${esc(it.title)}</b></a>`).join("");
+    $("#crumbs").innerHTML = `<a class="back-btn" href="#/people"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>아티스트</a>
+      <span class="path">${d.as_artist.length ? "아티스트" : "프로듀서"} / <b>${esc(d.name)}</b></span>`;
+    $("#albumHero").innerHTML = `<div class="subject-hero">
       <p class="eyebrow">${d.as_artist.length ? "Artist" : "Producer"}${years ? ` · ${years}` : ""}</p>
-      <h1 class="display">${esc(d.name)}</h1>
+      <h1>${esc(d.name)}</h1>
       <p class="person-sub">${d.name_ko ? `${esc(d.name_ko)} · ` : ""}앨범 ${d.as_artist.length}장${d.as_producer.length ? ` · 프로듀서로 참여 ${d.as_producer.length}장` : ""}</p>
       ${d.tags.length ? `<div class="chips">${d.tags.map((t) => `<span class="chip">${esc(t.label)} <small>${t.count}</small></span>`).join("")}</div>` : ""}
       ${d.documents.length ? `<p class="person-docs">인물 문서 · ${d.documents.map((doc) => `<a href="${safeUrl(doc.url)}" target="_blank" rel="noopener">${esc(doc.title)} (${esc(LANG[doc.lang] ?? doc.lang)})</a>`).join(" · ")}</p>` : ""}
-    </header>
-    ${d.as_artist.length ? `<section class="panel"><div class="panel-head"><h2>디스코그래피</h2><span class="muted small">크레이트 속 앨범 · 발매 순</span></div>
-      <div class="timeline">${tl}</div></section>` : ""}
-    ${d.as_producer.length ? `<section class="panel"><div class="panel-head"><h2>프로듀서로 참여한 앨범</h2><span class="muted small">${d.as_producer.length}장</span></div>
-      <div class="grid">${d.as_producer.map((it) => albumCard(it)).join("")}</div></section>` : ""}
-    ${d.collaborators.length ? `<section class="panel"><div class="panel-head"><h2>자주 함께한 사람</h2><span class="muted small">함께한 앨범 수</span></div>
-      <div class="chips">${d.collaborators.map((c) => `<a class="chip person-chip" href="#/people/${encodeURIComponent(c.id)}">${esc(c.name)} <small>${c.count}</small></a>`).join("")}</div></section>` : ""}
-    <section class="panel person-ask"><div class="panel-head"><h2>${esc(d.name)}에 대해 묻기</h2><span class="muted small">인물 문서와 참여 앨범 문서를 근거로 답합니다</span></div>
-      <div class="chips">${d.suggestions.map((q) => `<button type="button" class="chip" data-person-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
-      <form class="composer person-composer" id="personForm"><textarea id="personPrompt" rows="1" maxlength="500" placeholder="${esc(d.name)}에 대해 무엇이든 물어보세요" aria-label="인물 질문"></textarea>
-        <button class="send" type="submit" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
-      <div id="personAnswer"></div></section>`;
-  if (person.answer) paintPersonAnswer(person.answer);
-}
-
-function askPerson(question) {
-  if (person.id) askSubject(person, "#personAnswer", { item_id: `E:${person.id}`, mode: "person", question });
-}
-
-function paintPersonAnswer(a) { paintAnswerBox("#personAnswer", a); }
-
-function paintAnswerBox(target, a) {
-  const out = $(target);
-  if (!out) return;
-  const r = a.result;
-  const body = a.error ? `<div class="error-box">${esc(a.error)}</div>`
-    : r ? `<div class="md">${markdown(r.answer)}</div>
-        <div class="person-evidence"><h5>인용 근거 ${r.cited.length}건</h5>${r.cited.map((e) => `<div class="pev" id="pev-${e.n}">
-          <span class="cite">근거 ${e.n}</span><span class="src src-${esc(e.source_type)}">${esc(e.source_label)}</span>
-          <a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}${e.section ? ` &gt; ${esc(e.section)}` : ""}</a></div>`).join("")}</div>`
-    : a.text ? `<div class="md">${markdown(a.text.replace(/\[[^\]\n]*$/, ""))}</div>`
-    : `<div class="pending"><div class="pending-head"><span class="eq"><i></i><i></i><i></i><i></i></span>근거를 모으는 중</div>${a.steps.slice(-1).map((s) => `<p class="muted small">${esc(s)}</p>`).join("")}</div>`;
-  out.innerHTML = `<div class="person-q">${ICON.user}<span>${esc(a.question)}</span></div><div class="answer person-a">${body}</div>`;
-}
-
-// ---------------------------------------------------------------- 샘플 원곡 페이지 (같은 원곡을 쓴 크레이트 속 곡들)
-const sampleState = { key: null, answer: null, busy: false };
-
-async function renderSample(key) {
-  const page = $("#sampleView");
-  if (sampleState.key !== key) { sampleState.key = key; sampleState.answer = null; }
-  page.innerHTML = '<div class="listen-empty"><span class="eq"><i></i><i></i><i></i><i></i></span>불러오는 중</div>';
-  let d;
-  try { d = await api(`/api/samples/original?key=${encodeURIComponent(key)}`); } catch (e) { page.innerHTML = `<div class="error-box">${esc(e.message)}</div>`; return; }
-  if (sampleState.key !== key) return;
-  const years = d.years ? `${d.years[0]}–${d.years[1]}` : "";
-  page.innerHTML = `
-    <nav class="crumbs"><a class="back" href="#/collection">← 컬렉션</a><span class="path">샘플 원곡 / <b>${esc(d.title)}</b></span></nav>
-    <header class="person-hero">
+      ${d.as_artist.length ? `<details class="subject-more" open><summary>디스코그래피 <small>${d.as_artist.length}장 · 발매 순</small></summary><div class="timeline">${tl}</div></details>` : ""}
+      ${d.as_producer.length ? `<details class="subject-more"><summary>프로듀서로 참여한 앨범 <small>${d.as_producer.length}장</small></summary>
+        <div class="timeline">${d.as_producer.map((it) => `<a class="tl-item" href="#/album/${encodeURIComponent(it.id)}"><span class="tl-year">${esc(it.year ?? "")}</span>${sleeve(it, "md")}<b>${esc(it.title)}</b><small>${esc(it.artists.join(", "))}</small></a>`).join("")}</div></details>` : ""}
+      ${d.collaborators.length ? `<details class="subject-more"><summary>자주 함께한 사람 <small>${d.collaborators.length}명</small></summary>
+        <div class="chips">${d.collaborators.map((c) => `<a class="chip person-chip" href="#/people/${encodeURIComponent(c.id)}">${esc(c.name)} <small>${c.count}</small></a>`).join("")}</div></details>` : ""}
+    </div>`;
+  } else {
+    const years = d.years ? `${d.years[0]}–${d.years[1]}` : "";
+    $("#crumbs").innerHTML = `<a class="back-btn" href="#/collection"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>컬렉션</a>
+      <span class="path">샘플 원곡 / <b>${esc(d.title)}</b></span>`;
+    $("#albumHero").innerHTML = `<div class="subject-hero">
       <p class="eyebrow">Sample source${years ? ` · ${years}` : ""}</p>
-      <h1 class="display">${esc(d.title)}</h1>
+      <h1>${esc(d.title)}</h1>
       <p class="person-sub">${esc(d.artist)} · 크레이트 앨범 <b>${d.albums}장</b>의 곡 ${d.uses.length}개가 이 원곡을 샘플링했습니다</p>
-    </header>
-    <section class="panel"><div class="panel-head"><h2>이 원곡을 쓴 곡</h2><span class="muted small">발매 순 · 샘플 관계: MusicBrainz (CC0)</span></div>
-      <ol class="sample-uses">${d.uses.map((u) => `<li>
-        <span class="su-year">${esc(u.year ?? "?")}</span>
-        <a class="su-album" href="#/album/${encodeURIComponent(u.item.id)}">${sleeve(u.item, "sm")}</a>
-        <div class="su-meta"><b>${esc(u.track)}</b>
-          <small><a href="#/album/${encodeURIComponent(u.item.id)}">${esc(u.item.title)}</a> — ${esc(u.item.artists.join(", "))}</small>
-          ${u.producers.length ? `<small class="su-prod">프로듀서 ${esc(u.producers.join(", "))}</small>` : ""}</div>
-      </li>`).join("")}</ol></section>
-    <section class="panel person-ask"><div class="panel-head"><h2>이 샘플에 대해 묻기</h2><span class="muted small">이 원곡을 쓴 앨범들의 수록곡 · 크레딧 · 위키 문서를 근거로 답합니다</span></div>
-      <div class="chips">${[`이 곡들은 “${d.title}”을 각각 어떻게 샘플링했어?`, `“${d.title}”을 크레이트에서 가장 먼저 쓴 곡은 뭐고 어떤 곡이야?`]
-        .map((q) => `<button type="button" class="chip" data-sample-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
-      <form class="composer person-composer" id="sampleForm"><textarea id="samplePrompt" rows="1" maxlength="500" placeholder="이 샘플에 대해 물어보세요" aria-label="샘플 질문"></textarea>
-        <button class="send" type="submit" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
-      <div id="sampleAnswer"></div></section>`;
-  if (sampleState.answer) paintAnswerBox("#sampleAnswer", sampleState.answer);
+      <details class="subject-more" open><summary>이 원곡을 쓴 곡 <small>발매 순 · 샘플 관계: MusicBrainz (CC0)</small></summary>
+        <ol class="sample-uses">${d.uses.map((u) => `<li><span class="su-year">${esc(u.year ?? "?")}</span>
+          <a class="su-album" href="#/album/${encodeURIComponent(u.item.id)}">${sleeve(u.item, "sm")}</a>
+          <div class="su-meta"><b>${esc(u.track)}</b><small><a href="#/album/${encodeURIComponent(u.item.id)}">${esc(u.item.title)}</a> — ${esc(u.item.artists.join(", "))}</small>
+            ${u.producers.length ? `<small class="su-prod">프로듀서 ${esc(u.producers.join(", "))}</small>` : ""}</div></li>`).join("")}</ol></details>
+    </div>`;
+  }
 }
 
-// 인물 · 샘플 페이지 공통: 한 번 묻고 답을 스트리밍으로 받아 그 자리에 그린다
-async function askSubject(st, target, payload) {
-  const q = payload.question.trim();
-  if (!q || st.busy) return;
-  st.busy = true;
-  st.answer = { question: q, steps: [], text: "", result: null };
-  const paint = () => paintAnswerBox(target, st.answer);
-  paint();
-  try {
-    st.answer.result = await streamPost("/api/ask/stream", { ...payload, question: q }, {
-      progress: (step) => { st.answer.steps.push(step); if (!st.answer.text) paint(); },
-      token: (t) => { st.answer.text += t; paint(); },
-    });
-  } catch (e) { st.answer.error = e.message; }
-  st.busy = false;
-  paint();
-}
+// ---------------------------------------------------------------- 이 앨범이 좋았다면 (같은 프로듀서 · 샘플 원곡 · 스타일)
+const REC_ICON = { producer: ICON.person, sample: ICON.vinyl, style: ICON.check, era: ICON.check };
 
-function askSample(question) {
-  if (sampleState.key) askSubject(sampleState, "#sampleAnswer", { item_id: sampleState.key, mode: "sample", question });
+async function loadRecs(id) {
+  const el = $("#recs");
+  el.hidden = true;
+  const rows = await api(`/api/items/${encodeURIComponent(id)}/recommend`).catch(() => []);
+  if (state.itemId !== id || !rows.length) return;
+  el.innerHTML = `<div class="recs-head"><p class="eyebrow">Side C · Next in the crate</p><h3>이 앨범이 좋았다면</h3>
+      <p class="lineage-sum">같은 프로듀서 · 같은 샘플 원곡 · 같은 스타일로 골랐습니다. 이유에 마우스를 올리면 출처가 보입니다.</p></div>
+    <div class="recs-grid">${rows.map((r) => `<a class="rec" href="#/album/${encodeURIComponent(r.item.id)}">
+      ${sleeve(r.item, "sm")}<div class="rec-body"><b>${esc(r.item.title)}</b><small>${esc(r.item.artists.join(", "))} · ${esc(r.item.year ?? "")}</small>
+      <ul>${r.reasons.map((x) => `<li class="rr-${x.kind}" title="출처: ${esc(x.source)}">${REC_ICON[x.kind] ?? ""}<span>${esc(x.text)}</span></li>`).join("")}</ul></div></a>`).join("")}</div>`;
+  el.hidden = false;
 }
 
 // ---------------------------------------------------------------- 샘플 계보 (수록곡 → 원곡 → 같은 원곡을 쓴 다른 앨범)
@@ -790,7 +800,7 @@ function renderListen() {
           <div class="vol"><button class="icon-btn" id="muteBtn" aria-label="음소거"></button>
             <input type="range" id="volRange" min="0" max="1" step="0.01" aria-label="볼륨"></div>
           <span class="sep"></span>
-          <button class="ghost-btn" id="listBtn" aria-controls="tracks">${LIST}트랙 목록<b>${d.tracks.length}</b></button>
+          <button class="ghost-btn" id="listBtn" aria-controls="tracks" aria-label="트랙 목록">${LIST}<span class="lbl">트랙 목록</span><b>${d.tracks.length}</b></button>
         </div>
       </div>
     </div>
@@ -914,7 +924,7 @@ if ("mediaSession" in navigator) {
 }
 
 // ---------------------------------------------------------------- 질문 보내기
-async function ask(question) {
+async function ask(question, { fresh = false } = {}) {
   const compare = state.mode === "compare";
   if (compare && !state.compareWith) { flashComparePick(); return; }
   const text = question.trim() || (compare ? "두 앨범을 비교해 줘." : "");
@@ -970,7 +980,7 @@ async function ask(question) {
   });
   try {
     const result = await streamPost("/api/ask/stream", {
-      item_id: state.itemId, question: text, mode, history, compare_with: other?.id ?? null,
+      item_id: state.itemId, question: text, mode, history, compare_with: other?.id ?? null, fresh,
       top_k: state.prefs.top_k || null, search_type: state.prefs.search_type || null,
     }, {
       progress: (step) => { pending.steps.push(step); if (!pending.text) paintSteps(); },
@@ -994,7 +1004,7 @@ async function ask(question) {
     renderNotes();
     syncComposer();
     scrollToBottom();
-    api(`/api/items/${encodeURIComponent(state.itemId)}`).then((d) => { state.detail = d; if (state.active == null) renderNotes(); }).catch(() => {});
+    if (!state.subject) api(`/api/items/${encodeURIComponent(state.itemId)}`).then((d) => { state.detail = d; if (state.active == null) renderNotes(); }).catch(() => {});
     loadStatus();
   }
 }
@@ -1109,7 +1119,7 @@ function evidenceCard(e, citedSet) {
   const where = [e.section && esc(e.section), e.lang && (LANG[e.lang] ?? esc(e.lang)), e.url && `<a href="${safeUrl(e.url)}" target="_blank" rel="noopener">원문 보기</a>`].filter(Boolean);
   const body = e.content.replace(/^\[[^\]]*\]\n/, "").trim();
   return `<article class="ev${citedSet && !citedSet.has(e.n) ? " dim" : ""}" id="ev-${e.n}">
-    <div class="ev-head"><span class="ev-n">근거 ${e.n}</span><span class="src src-${esc(e.source_type)}">${esc(SOURCE[e.source_type] ?? e.source_label)}</span></div>
+    <div class="ev-head"><span class="ev-n">근거 ${e.n}</span><span class="src src-${esc(e.source_type)}">${esc(e.source_label || SOURCE[e.source_type])}</span></div>
     <h4>${esc(e.title)}</h4>
     <div class="where">${where.join("<span>·</span>")}</div>
     <p class="body">${esc(body)}</p>
@@ -1182,7 +1192,7 @@ function showTip(chip) {
   if (!e) { tip.hidden = true; return; }
   const body = e.content.replace(/^\[[^\]]*\]\n/, "").replace(/\s+/g, " ").trim();
   const where = [e.section, e.lang && (LANG[e.lang] ?? e.lang)].filter(Boolean).map(esc).join(" · ");
-  tip.innerHTML = `<div class="ev-head"><span class="ev-n">근거 ${e.n}</span><span class="src src-${esc(e.source_type)}">${esc(SOURCE[e.source_type] ?? e.source_label)}</span></div>
+  tip.innerHTML = `<div class="ev-head"><span class="ev-n">근거 ${e.n}</span><span class="src src-${esc(e.source_type)}">${esc(e.source_label || SOURCE[e.source_type])}</span></div>
     <b>${esc(e.title)}</b>${where ? `<div class="tip-where">${where}</div>` : ""}
     <p>${esc(body.slice(0, 280))}${body.length > 280 ? "…" : ""}</p>
     <div class="tip-foot">${chat()[idx]?.result ? "누르면 라이너 노트에서 전체를 봅니다" : "답변이 끝나면 라이너 노트에서 전체를 볼 수 있습니다"}</div>`;
@@ -1361,24 +1371,30 @@ let collectionTimer = 0;
 function route() {
   const hash = location.hash.replace(/^#/, "") || "/";
   const [, view, id] = hash.split("/");
-  state.view = ["explore", "collection", "people", "sample"].includes(view) ? view : "archive";
+  const subjectRoute = (view === "people" || view === "sample") && id;
+  state.view = subjectRoute ? "archive" : ["explore", "collection", "people"].includes(view) ? view : "archive";
   document.body.classList.toggle("view-explore", state.view !== "archive");   // 근거 패널이 필요 없는 화면
-  document.body.classList.toggle("view-landing", state.view === "archive" && !(view === "album" && id));
-  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-current", t.dataset.view === state.view ? "page" : "false"));
+  document.body.classList.toggle("view-landing", state.view === "archive" && !(view === "album" && id) && !subjectRoute);
+  const navView = subjectRoute ? (view === "people" ? "people" : "collection") : state.view;
+  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-current", t.dataset.view === navView ? "page" : "false"));
   $("#archiveView").hidden = state.view !== "archive";
   $("#exploreView").hidden = state.view !== "explore";
   $("#collectionView").hidden = state.view !== "collection";
   $("#peopleView").hidden = state.view !== "people";
-  $("#sampleView").hidden = state.view !== "sample";
-  if (state.view === "sample" && id) renderSample(decodeURIComponent(hash.split("/").slice(2).join("/")));
-  if (state.view === "people") { if (id) renderPerson(decodeURIComponent(id)); else renderPeople(); }
+
+  if (state.view === "people") renderPeople();
   clearInterval(collectionTimer);
   if (state.view === "collection") { renderCollection(); collectionTimer = setInterval(renderCollection, 5000); }
   closeDrawers();
   if (state.view !== "archive") $("#main").scrollTop = 0;   // 다른 화면으로 오면 맨 위부터
   if (!(state.view === "archive" && view === "album" && id)) listen.itemId = null; // 재생은 멈추지 않는다 (백그라운드)
+  if (!subjectRoute) {   // 인물 · 원곡 대화를 벗어나면 앨범 모드로 되돌린다
+    state.subject = null;
+    if (SUBJECT_MODES.includes(state.mode)) state.mode = "qa";
+  }
   if (state.view === "archive") {
-    if (view === "album" && id) openAlbum(decodeURIComponent(id));
+    if (subjectRoute) openSubject(view === "people" ? "person" : "sample", decodeURIComponent(hash.split("/").slice(2).join("/")));
+    else if (view === "album" && id) openAlbum(decodeURIComponent(id));
     else { state.itemId = null; state.detail = null; $("#albumView").hidden = true; $("#landing").hidden = false; renderAlbumList(); renderLanding(); }
   }
 }
@@ -1406,34 +1422,6 @@ function initSettings() {
 function bind() {
   window.addEventListener("hashchange", route);
   $("#albumSearch").addEventListener("input", () => renderAlbumList({ reset: true }));
-  $("#sampleView").addEventListener("submit", (e) => {
-    if (e.target.id !== "sampleForm") return;
-    e.preventDefault();
-    const ta = $("#samplePrompt"); askSample(ta.value); ta.value = "";
-  });
-  $("#sampleView").addEventListener("keydown", (e) => {
-    if (e.target.id === "samplePrompt" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#sampleForm").requestSubmit(); }
-  });
-  $("#sampleView").addEventListener("click", (e) => {
-    const chip = e.target.closest("[data-sample-q]");
-    if (chip) { askSample(chip.dataset.sampleQ); return; }
-    const cite = e.target.closest("#sampleAnswer .md .cite");
-    if (cite) $(`#sampleAnswer #pev-${cite.dataset.n}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-  });
-  $("#peopleView").addEventListener("submit", (e) => {
-    if (e.target.id !== "personForm") return;
-    e.preventDefault();
-    const ta = $("#personPrompt"); askPerson(ta.value); ta.value = "";
-  });
-  $("#peopleView").addEventListener("keydown", (e) => {
-    if (e.target.id === "personPrompt" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#personForm").requestSubmit(); }
-  });
-  $("#peopleView").addEventListener("click", (e) => {
-    const chip = e.target.closest("[data-person-q]");
-    if (chip) { askPerson(chip.dataset.personQ); return; }
-    const cite = e.target.closest("#personAnswer .md .cite");
-    if (cite) $(`#pev-${cite.dataset.n}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-  });
   $("#comparePick").addEventListener("click", (e) => {
     if (e.target.closest("#compareClear")) { state.compareWith = null; renderComparePick(); $("#compareSearch")?.focus(); return; }
     const chip = e.target.closest(".cp-chip");
@@ -1482,6 +1470,18 @@ function bind() {
     if (e.target.id === "volRange") { const v = Number(e.target.value); audio.volume = v; audio.muted = v === 0; }
   });
   document.addEventListener("click", (e) => {
+    const regen = e.target.closest("[data-regen]");
+    if (regen && !state.busy) {   // 저장된 답변 → 같은 질문을 새로 생성 (마지막 질문 · 답변 쌍을 바꾼다)
+      const msgs = chat();
+      const i = Number(regen.dataset.regen);
+      const q = msgs[i - 1];
+      if (i !== msgs.length - 1 || q?.role !== "user") return;
+      msgs.splice(i - 1, 2);
+      if (state.mode !== q.mode) { state.mode = q.mode; renderModes(); }
+      if (q.compare) state.compareWith = q.compare.id;
+      ask(q.text, { fresh: true });
+      return;
+    }
     const fchip = e.target.closest(".fchip");
     if (fchip) {   // 이어서 물어보기 칩 → 질의응답 모드로 바로 보낸다
       if (state.mode !== "qa") { state.mode = "qa"; renderModes(); }
@@ -1533,9 +1533,11 @@ function bind() {
     if (open) { document.body.classList.add("rail-open"); $("#scrim").hidden = false; $("#railToggle").setAttribute("aria-expanded", "true"); }
   });
   document.body.insertAdjacentHTML("beforeend", '<div id="citeTip" class="cite-tip" role="tooltip" hidden></div>');
-  document.addEventListener("mouseover", (e) => { const c = e.target.closest?.(".cite"); if (c) showTip(c); });
+  // 터치 화면에는 호버가 없다: 근거 번호를 누르면 라이너 노트(서랍)가 그 근거를 펼치므로 말풍선은 띄우지 않는다
+  const touch = matchMedia("(hover: none)").matches;
+  document.addEventListener("mouseover", (e) => { const c = e.target.closest?.(".cite"); if (c && !touch) showTip(c); });
   document.addEventListener("mouseout", (e) => { if (e.target.closest?.(".cite") && !e.relatedTarget?.closest?.(".cite")) hideTip(); });
-  document.addEventListener("focusin", (e) => { if (e.target.matches?.(".cite")) showTip(e.target); });
+  document.addEventListener("focusin", (e) => { if (e.target.matches?.(".cite") && !touch) showTip(e.target); });
   document.addEventListener("focusout", (e) => { if (e.target.matches?.(".cite")) hideTip(); });
   $("#main").addEventListener("scroll", hideTip, { passive: true });
   document.addEventListener("keydown", (e) => {

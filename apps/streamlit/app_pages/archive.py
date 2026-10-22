@@ -145,6 +145,10 @@ if not current:
             f"앨범 {len(items)}장의 메타데이터와, 질문할 때마다 모으는 위키백과 · MusicBrainz 문서를 근거로 답합니다. "
             "모든 답에는 출처가 붙고, 문서로 확인되지 않는 건 모른다고 말합니다."
         )
+        with st.container(border=True):
+            st.markdown("**crate** · 크레이트 — LP 를 담아 두는 레코드 상자")
+            st.caption("힙합 프로듀서들은 레코드 가게의 크레이트를 뒤져(*crate digging*) 비트에 쓸 재즈 · 펑크 · 소울 음반을 찾았습니다. "
+                       f"이곳은 앨범 {len(items):,}장을 담은 상자이고, 디깅 · 샘플 계보 · 근거 있는 대화로 그 상자를 함께 뒤적입니다.")
     with deck_col:
         st.image(ui.turntable_svg("crate", "CRATE", colors=("#d9480f", "#5c1d07")), width=260)
     with st.container(horizontal=True, gap="medium"):
@@ -187,6 +191,7 @@ def ask_sample(prompt_text: str) -> None:
 
 
 ui.lineage_section(current, ask_sample, select_item)
+ui.recs_section(current, select_item)
 with st.container(horizontal=True, vertical_alignment="center"):
     mode = st.segmented_control(
         "모드", list(ui.MODE_META), default="qa", required=True, key="mode",

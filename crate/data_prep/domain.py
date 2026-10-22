@@ -182,7 +182,8 @@ def cover_available(item: dict) -> bool:
         return False
 
 
-ENTITY_PREFIX = "E:"   # 아티스트 · 프로듀서 문서의 검색 범위 ID (앨범마다 중복 저장하지 않고 한 번만 색인)
+ENTITY_PREFIX = "E:"
+SAMPLE_PREFIX = "S:"   # 샘플 원곡 문서 범위 ("S:<원곡 키>")   # 아티스트 · 프로듀서 문서의 검색 범위 ID (앨범마다 중복 저장하지 않고 한 번만 색인)
 
 
 def entity_scopes(item: dict) -> list[str]:

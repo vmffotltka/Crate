@@ -79,7 +79,8 @@ python -m tests.smoke_offline          # 키 없이: 청킹 · 병합 · 인용 
 python -m tests.ui_apptest             # Streamlit AppTest: 화면 흐름 · 안내 문구 · 키 없음/색인 없음
 python -m tests.api_test               # FastAPI: 스키마 · SSE · 오류 응답 · 정적 파일
 python -m evaluation.compare_retrieval # F2014 유사도 vs MMR, Top-k 비교 → docs/eval/retrieval_comparison.md
-python -m evaluation.compare_rag --judge   # F2015 RAG 전후 비교 → docs/eval/rag_comparison.md
+python -m evaluation.benchmark_retrieval  # 검색 벤치마크: 답이 든 청크의 Hit@k · MRR, 검색 구성 6가지 → docs/eval/retrieval_benchmark.md
+python -m evaluation.compare_rag --judge   # F2015 RAG 전후 비교 + 문장별 근거 검증 → docs/eval/rag_comparison.md
 ```
 
 ---
@@ -106,8 +107,8 @@ python -m evaluation.compare_rag --judge   # F2015 RAG 전후 비교 → docs/ev
 | 번호 | 기능 | 구현 |
 |---|---|---|
 | F2013 | 프론트엔드 직접 구현 | `apps/web` (HTML/CSS/JS) + `crate/api` (FastAPI, pydantic 스키마, SSE 스트리밍) |
-| F2014 | MMR 검색 | `search_type: "mmr"`, `fetch_k 30 → top_k`, `lambda 0.5`. 화면에서 유사도/MMR 전환, 비교 리포트 `docs/eval/retrieval_comparison.md` |
-| F2015 | RAG 전후 비교 | 대표 질문 7개를 RAG 없이/있이 답하게 해 사실 정확성 · 근거 제시 · 모름 인정 3기준 비교 → `docs/eval/rag_comparison.md` |
+| F2014 | MMR 검색 | `search_type: "mmr"`, `fetch_k 30 → top_k`, `lambda 0.5`. 화면에서 유사도/MMR 전환, 비교 리포트 `docs/eval/retrieval_comparison.md`, 검색 벤치마크(Hit@k · MRR) `docs/eval/retrieval_benchmark.md` |
+| F2015 | RAG 전후 비교 | 대표 질문 7개를 RAG 없이/있이 답하게 해 사실 정확성 · 근거 제시 · 모름 인정 3기준 + RAG 답변의 문장별 근거 검증 비교 → `docs/eval/rag_comparison.md` |
 | F2016 | 여러 문서 출처 결합 | 위키백과(서술형) + MusicBrainz(수록곡 · 크레딧 · 샘플, 구조형) + 인물 위키 문서. 출처마다 청킹 방식이 다르고 근거에 출처 종류 표시 |
 
 ### 그 밖의 화면 기능
@@ -115,12 +116,15 @@ python -m evaluation.compare_rag --judge   # F2015 RAG 전후 비교 → docs/ev
 - **근거 검증**: 답변이 끝나면 근거 번호가 붙은 문장마다 인용 근거가 실제로 뒷받침하는지 다시 판정해 "검증 · 지지 7 · 부분 1" 배지와 문장별 이유를 보여줍니다
 - **아티스트 · 프로듀서 페이지**: 디스코그래피 타임라인 · 프로듀서 참여작 · 자주 함께한 사람 · 인물 문서, 인물에 대한 질문(인물 문서 + 참여 앨범 문서 근거)
 - **샘플 원곡 페이지**: 한 원곡을 샘플링한 크레이트 속 곡을 발매 순으로 보고, 그 샘플을 어떻게 썼는지 질문
+- **이 앨범이 좋았다면**: 같은 프로듀서 · 같은 샘플 원곡 · 같은 스타일로 고른 다른 아티스트의 앨범 6장과 고른 이유(출처 표시)
+- **같은 질문 답변 캐시**: 이전 대화 없이 같은 질문을 같은 설정 · 같은 문서로 다시 하면 저장된 답변을 즉시 돌려줍니다(“저장된 답변” 표시, ‘새로 생성’ 가능). 설정 `cache.answers`
 - **이어서 물어보기 칩**: 답변 아래에 답변 · 근거에 나온 대상으로 만든 후속 질문 3개
 - **크레이트 정렬 · 분류**: 인기 · 최신 · 오래된 · 제목 순, 연대, 스타일(갱스터 · 트랩 · 재즈 · 컨셔스 …) · 지역(동부 · 서부 · 남부 …)
 - **이어지는 질문**: "그 사람이 만든 다른 곡은?"처럼 앞 대화를 가리키는 질문을, 같은 앨범의 최근 대화로 풀어 완결된 질문으로 바꾼 뒤 검색 · 답변 (바꾼 질문을 답변 위에 표시)
 - **샘플 계보**: 앨범의 수록곡별 샘플 원곡을 선으로 잇고, 같은 원곡을 쓴 크레이트 속 다른 앨범으로 이동 · 그 샘플에 대해 바로 질문. 컬렉션 화면에 "가장 많이 샘플링된 원곡"
 - 답변을 생성되는 대로 표시(스트리밍), `[근거 N]` 에 마우스를 올리면 근거 원문 미리보기
 - 모드별 색 구분(질의응답 · 청취 가이드 · 사실 판정)
+- 휴대폰 · 태블릿 폭 대응: 한 줄 상단 바 · 모드 탭(가로 스크롤), 서랍형 크레이트 · 라이너 노트, 터치 화면에서는 근거 번호를 누르면 라이너 노트가 그 근거를 펼침
 - 30초 미리듣기(iTunes) — 페이지를 옮겨도 계속 재생, 음량 조절, 턴테이블 애니메이션
 - 실제 앨범 커버(Cover Art Archive), 컬렉션 대시보드(수집 작업 진행률 · 출처별 구성 · 연대 · 장르)
 

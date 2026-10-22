@@ -34,6 +34,10 @@ def _previews() -> tuple[int, int, int]:
 def source_key(d: dict, scope: str = "") -> str:
     if scope.startswith(domain.ENTITY_PREFIX):
         return "아티스트 · 프로듀서 문서 (위키)"
+    if scope.startswith(domain.SAMPLE_PREFIX):
+        return "샘플 원곡 문서 (위키)"
+    if str(d.get("query", "")).startswith("수록곡 문서:"):
+        return "힙합 곡 문서 (위키)"
     if d.get("source_type") == "musicbrainz":
         return "MusicBrainz 수록곡"
     if not d.get("own"):

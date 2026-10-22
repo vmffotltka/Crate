@@ -48,8 +48,13 @@ def build_evidence(chunks: list[dict]) -> list[Evidence]:
         st = m.get("source_type", "wikipedia")
         title = m.get("title") if st == "meta" else m.get("doc_title", "")
         label = SOURCE_LABELS.get(st, st)
-        if str(m.get("item_id", "")).startswith(domain.ENTITY_PREFIX):  # 아티스트 · 프로듀서 문서
+        scope = str(m.get("item_id", ""))
+        if scope.startswith(domain.ENTITY_PREFIX):  # 아티스트 · 프로듀서 문서
             label = f"{label} (인물)"
+        elif scope.startswith(domain.SAMPLE_PREFIX):  # 샘플 원곡 문서
+            label = f"{label} (원곡)"
+        elif str(m.get("query", "")).startswith("수록곡 문서:"):  # 힙합 곡 단위 문서
+            label = f"{label} (곡)"
         out.append(Evidence(
             n=len(out) + 1, chunk_id=c["id"], source_type=st, source_label=label,
             title=title or "", url=m.get("url", ""), content=c["content"],

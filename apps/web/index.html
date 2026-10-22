@@ -86,14 +86,15 @@
           <div class="album-hero" id="albumHero"></div>
           <section class="listen" id="listen" aria-label="수록곡 미리듣기"></section>
           <section class="lineage" id="lineage" aria-label="샘플 계보" hidden></section>
+          <section class="recs" id="recs" aria-label="이 앨범이 좋았다면" hidden></section>
           <div class="mode-bar">
             <div class="mode-tabs" role="tablist" aria-label="모드" id="modeTabs"></div>
             <div class="mode-actions">
-              <button class="ghost-btn notes-toggle" id="notesToggle" aria-controls="notes">
-                <svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/></svg>라이너 노트
+              <button class="ghost-btn notes-toggle" id="notesToggle" aria-controls="notes" aria-label="라이너 노트">
+                <svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/></svg><span class="lbl">라이너 노트</span>
               </button>
-              <button class="ghost-btn" id="clearChat" hidden>
-                <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>대화 지우기
+              <button class="ghost-btn" id="clearChat" aria-label="대화 지우기" hidden>
+                <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg><span class="lbl">대화 지우기</span>
               </button>
             </div>
           </div>
@@ -131,11 +132,7 @@
       <!-- 아티스트 · 프로듀서 -->
       <section id="peopleView" class="view" hidden>
         <div id="peopleList"></div>
-        <div id="personPage" hidden></div>
       </section>
-
-      <!-- 샘플 원곡 -->
-      <section id="sampleView" class="view" hidden></section>
 
       <!-- 컬렉션 현황 -->
       <section id="collectionView" class="view" hidden>
