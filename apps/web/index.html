@@ -54,10 +54,13 @@
   <div class="layout" id="layout">
     <!-- 크레이트: 앨범 목록 -->
     <aside class="rail" id="rail" aria-label="앨범 목록">
-      <div class="rail-head">
-        <h2>크레이트</h2>
-        <span class="count" id="albumCount"></span>
+      <div class="rail-tabs" role="tablist" aria-label="왼쪽 목록">
+        <button type="button" role="tab" id="railTabCrate" data-rail="crate" aria-selected="true" aria-controls="cratePane">
+          크레이트<span class="count" id="albumCount"></span></button>
+        <button type="button" role="tab" id="railTabChats" data-rail="chats" aria-selected="false" aria-controls="chatsPane">
+          대화<span class="count" id="chatCount"></span></button>
       </div>
+      <div class="rail-pane" id="cratePane" role="tabpanel" aria-labelledby="railTabCrate">
       <label class="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
         <input id="albumSearch" type="search" placeholder="제목 · 아티스트 검색" autocomplete="off" aria-label="앨범 검색">
@@ -75,6 +78,11 @@
         <div class="tag-rows" id="tagChips" aria-label="스타일 · 지역 분류"></div>
       </div>
       <ul class="album-list" id="albumList" role="list"></ul>
+      </div>
+      <div class="rail-pane" id="chatsPane" role="tabpanel" aria-labelledby="railTabChats" hidden>
+        <p class="chats-note">이 브라우저에 저장된 대화입니다. 누르면 이어서 물어볼 수 있습니다.</p>
+        <ul class="chat-list" id="chatList" role="list"></ul>
+      </div>
     </aside>
 
     <main class="stage" id="main" tabindex="-1">

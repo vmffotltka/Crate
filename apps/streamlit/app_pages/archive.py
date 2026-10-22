@@ -147,8 +147,7 @@ if not current:
         )
         with st.container(border=True):
             st.markdown("**crate** · 크레이트 — LP 를 담아 두는 레코드 상자")
-            st.caption("힙합 프로듀서들은 레코드 가게의 크레이트를 뒤져(*crate digging*) 비트에 쓸 재즈 · 펑크 · 소울 음반을 찾았습니다. "
-                       f"이곳은 앨범 {len(items):,}장을 담은 상자이고, 디깅 · 샘플 계보 · 근거 있는 대화로 그 상자를 함께 뒤적입니다.")
+            st.caption(f"프로듀서들이 샘플을 찾아 상자를 뒤지던 것(*crate digging*)처럼, 앨범 {len(items):,}장을 근거와 함께 뒤져 봅니다.")
     with deck_col:
         st.image(ui.turntable_svg("crate", "CRATE", colors=("#d9480f", "#5c1d07")), width=260)
     with st.container(horizontal=True, gap="medium"):

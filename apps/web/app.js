@@ -30,6 +30,7 @@ const ICON = {
   notes: '<svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h6"/></svg>',
   tree: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><path d="M8 6h4v12H8M12 12h4"/></svg>',
   refresh: '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
 };
 const DISC = '<svg class="brand-disc" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" class="disc"/><circle cx="32" cy="32" r="23" class="groove"/><circle cx="32" cy="32" r="18" class="groove"/><path d="M10 20 A25 25 0 0 1 24 8" class="shine"/><circle cx="32" cy="32" r="10.5" class="label"/><circle cx="32" cy="32" r="2.4" class="hole"/></svg>';
 
@@ -105,14 +106,16 @@ const state = {
   subject: null,       // 인물 · 샘플 원곡 대화일 때 {kind, key, id, data}
   detail: null,
   mode: "qa",
-  chats: store.get("chats", {}),        // { 앨범ID: [메시지] } — 앨범별로 대화를 나눠 보관 (F2009)
+  chats: store.get("chats", {}),
+  chatMeta: store.get("chatMeta", {}),  // { 대상ID: {kind, title, sub, at} } — 왼쪽 '대화' 목록용 (제목 · 마지막 질문 시각)
+  railTab: store.get("railTab", "crate"),        // { 앨범ID: [메시지] } — 앨범별로 대화를 나눠 보관 (F2009)
   prefs: store.get("prefs", { top_k: null, search_type: null }),
   active: null,                          // 라이너 노트에 펼친 답변 (메시지 인덱스)
   notesTab: "cited",
   busy: false,
 };
 const chat = () => (state.chats[state.itemId] ??= []);
-const saveChats = () => store.set("chats", state.chats);
+const saveChats = () => { store.set("chats", state.chats); store.set("chatMeta", state.chatMeta); renderChatList(); };
 
 // ---------------------------------------------------------------- API
 class ApiError extends Error {
@@ -275,7 +278,8 @@ function renderAlbumList({ reset = false } = {}) {
   const current = state.itemId && list.find((it) => it.id === state.itemId);
   if (current && !shown.includes(current)) shown = [current, ...shown];
   const rest = list.length - shown.length;
-  $("#albumCount").textContent = filtered ? `${list.length.toLocaleString()} / ${state.items.length.toLocaleString()}` : `${state.items.length.toLocaleString()}장`;
+  $("#albumCount").textContent = (filtered ? list.length : state.items.length).toLocaleString();
+  $("#railTabCrate").title = filtered ? `조건에 맞는 앨범 ${list.length.toLocaleString()} / ${state.items.length.toLocaleString()}장` : `앨범 ${state.items.length.toLocaleString()}장`;
   $("#albumList").innerHTML = list.length
     ? shown.map((it) => `<li><button class="album-item" data-id="${esc(it.id)}" aria-current="${it.id === state.itemId}">
         ${sleeve(it, "sm")}<span class="meta"><span class="t">${esc(it.title)}</span><span class="a">${esc(it.artists.join(", "))} · ${esc(it.year ?? "")}</span></span>
@@ -297,8 +301,7 @@ async function renderLanding() {
         <p class="lede">앨범 ${state.items.length.toLocaleString()}장의 메타데이터와, 질문할 때마다 모으는 위키백과 · MusicBrainz 문서를 근거로 답합니다. 모든 답에는 출처가 붙고, 문서로 확인되지 않는 건 모른다고 말합니다.</p>
         <aside class="name-note" aria-label="CRATE 라는 이름">
           <b>crate <small>/kreɪt/ · 크레이트</small></b>
-          <p>LP 를 담아 두는 레코드 상자. 힙합 프로듀서들은 레코드 가게의 크레이트를 뒤져(<i>crate digging</i>) 비트에 쓸 재즈 · 펑크 · 소울 음반을 찾았습니다.
-          이곳은 앨범 ${state.items.length.toLocaleString()}장을 담은 상자이고, 디깅 · 샘플 계보 · 근거 있는 대화로 그 상자를 함께 뒤적입니다.</p>
+          <p>LP 를 담는 레코드 상자. 프로듀서들이 샘플을 찾아 상자를 뒤지던 것(<i>crate digging</i>)처럼, 앨범 ${state.items.length.toLocaleString()}장을 근거와 함께 뒤져 봅니다.</p>
         </aside>
       </div>
       ${turntable({ id: "crate", title: "CRATE" }, { mark: "CRATE", size: "lg", colors: ["#d9480f", "#5c1d07"], extra: "on idle-spin" })}
@@ -662,6 +665,69 @@ function renderSubjectHero() {
   }
 }
 
+// ---------------------------------------------------------------- 왼쪽 '대화' 목록 (앨범 · 인물 · 원곡별로 저장된 대화)
+function touchChat() {
+  const s = state.subject;
+  const it = s ? null : state.items.find((x) => x.id === state.itemId);
+  state.chatMeta[state.itemId] = s
+    ? { kind: s.kind, id: s.id, title: s.kind === "person" ? s.data?.name ?? s.id : s.data?.title ?? s.id,
+        sub: s.kind === "person" ? "아티스트" : s.data?.artist ?? "샘플 원곡", at: Date.now() }
+    : { kind: "album", id: state.itemId, title: it?.title ?? state.itemId, sub: it?.artists?.join(", ") ?? "", at: Date.now() };
+}
+
+function chatHref(id, meta) {
+  if (meta?.kind === "person" || id.startsWith("E:")) return `#/people/${encodeURIComponent(id.slice(2))}`;
+  if (meta?.kind === "sample" || id.startsWith("S:")) return `#/sample/${encodeURIComponent(id.slice(2))}`;
+  return `#/album/${encodeURIComponent(id)}`;
+}
+
+function ago(ts) {
+  if (!ts) return "";
+  const m = Math.round((Date.now() - ts) / 60000);
+  if (m < 1) return "방금";
+  if (m < 60) return `${m}분 전`;
+  if (m < 60 * 24) return `${Math.round(m / 60)}시간 전`;
+  return `${Math.round(m / 1440)}일 전`;
+}
+
+function chatEntries() {
+  return Object.entries(state.chats)
+    .filter(([, msgs]) => msgs.some((m) => m.role === "user"))
+    .map(([id, msgs]) => {
+      const meta = state.chatMeta[id];
+      const it = state.items.find((x) => x.id === id);
+      const kind = meta?.kind ?? (id.startsWith("E:") ? "person" : id.startsWith("S:") ? "sample" : "album");
+      const last = [...msgs].reverse().find((m) => m.role === "user");
+      return { id, kind, meta, item: it, title: meta?.title ?? it?.title ?? id.slice(2), sub: meta?.sub ?? it?.artists?.join(", ") ?? "",
+               last: last?.text ?? "", turns: msgs.filter((m) => m.role === "user").length, at: meta?.at ?? 0 };
+    })
+    .sort((a, b) => b.at - a.at);
+}
+
+function renderChatList() {
+  const rows = chatEntries();
+  $("#chatCount").textContent = rows.length ? String(rows.length) : "";
+  $(".chats-note").hidden = !rows.length;
+  if (state.railTab !== "chats") return;
+  $("#chatList").innerHTML = rows.length ? rows.map((r) => `<li class="chat-row${r.id === state.itemId ? " current" : ""}">
+      <a class="chat-item" href="${chatHref(r.id, r.meta)}"${r.id === state.itemId ? ' aria-current="true"' : ""}>
+        ${r.kind === "album" && r.item ? sleeve(r.item, "sm") : `<span class="chat-ico chat-${r.kind}">${r.kind === "person" ? ICON.person : ICON.vinyl}</span>`}
+        <span class="meta"><span class="t">${esc(r.title)}</span>
+          <span class="q">${esc(r.last)}</span>
+          <span class="a">${esc(r.sub)}${r.sub ? " · " : ""}질문 ${r.turns}개${r.at ? ` · ${ago(r.at)}` : ""}</span></span></a>
+      <button type="button" class="chat-del" data-chat-del="${esc(r.id)}" aria-label="${esc(r.title)} 대화 지우기" title="대화 지우기">${ICON.close}</button></li>`).join("")
+    : `<li class="list-empty">아직 대화가 없습니다. 크레이트에서 앨범을 고르거나 아티스트 · 샘플 원곡 페이지에서 물어보세요.</li>`;
+}
+
+function setRailTab(tab) {
+  state.railTab = tab;
+  store.set("railTab", tab);
+  for (const b of document.querySelectorAll(".rail-tabs [role=tab]")) b.setAttribute("aria-selected", String(b.dataset.rail === tab));
+  $("#cratePane").hidden = tab !== "crate";
+  $("#chatsPane").hidden = tab !== "chats";
+  renderChatList();
+}
+
 // ---------------------------------------------------------------- 이 앨범이 좋았다면 (같은 프로듀서 · 샘플 원곡 · 스타일)
 const REC_ICON = { producer: ICON.person, sample: ICON.vinyl, style: ICON.check, era: ICON.check };
 
@@ -936,6 +1002,7 @@ async function ask(question, { fresh = false } = {}) {
   const history = recentHistory(msgs);   // 새 질문을 넣기 전의 대화 (지시어 풀이용)
   const other = compare ? state.items.find((it) => it.id === state.compareWith) : null;
   msgs.push({ role: "user", mode, text, ...(other ? { compare: { id: other.id, title: other.title, artist: other.artists[0] } } : {}) });
+  touchChat();
   const pending = { role: "assistant", mode, pending: true, steps: [], text: "", evidence: null };
   msgs.push(pending);
   const index = msgs.length - 1;
@@ -1397,6 +1464,7 @@ function route() {
     else if (view === "album" && id) openAlbum(decodeURIComponent(id));
     else { state.itemId = null; state.detail = null; $("#albumView").hidden = true; $("#landing").hidden = false; renderAlbumList(); renderLanding(); }
   }
+  renderChatList();   // 지금 열린 대화를 목록에서 표시
 }
 
 // ---------------------------------------------------------------- 설정 대화상자
@@ -1523,7 +1591,21 @@ function bind() {
   });
   $("#prompt").addEventListener("input", (e) => { e.target.style.height = "auto"; e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`; });
   $("#digForm").addEventListener("submit", (e) => { e.preventDefault(); dig($("#digInput").value); });
-  $("#clearChat").addEventListener("click", () => { state.chats[state.itemId] = []; state.active = null; saveChats(); renderThread(); renderNotes(); syncComposer(); });
+  $("#clearChat").addEventListener("click", () => {
+    delete state.chats[state.itemId]; delete state.chatMeta[state.itemId]; state.active = null;
+    saveChats(); renderThread(); renderNotes(); syncComposer();
+  });
+  $("#rail").addEventListener("click", (e) => {
+    const tab = e.target.closest(".rail-tabs [role=tab]");
+    if (tab) { setRailTab(tab.dataset.rail); return; }
+    const del = e.target.closest("[data-chat-del]");
+    if (del) {   // 목록에서 대화 지우기 (지금 열린 대화면 화면도 비운다)
+      const id = del.dataset.chatDel;
+      delete state.chats[id]; delete state.chatMeta[id];
+      if (id === state.itemId && !state.busy) { state.active = null; renderThread(); renderNotes(); syncComposer(); }
+      saveChats();
+    }
+  });
   $("#notesToggle").addEventListener("click", () => { renderNotes(); document.body.classList.add("notes-open"); $("#scrim").hidden = false; });
   $("#notesClose").addEventListener("click", closeDrawers);
   $("#scrim").addEventListener("click", closeDrawers);
@@ -1558,6 +1640,7 @@ async function main() {
   tagCatalog = await api("/api/tags").catch(() => []);
   renderTagChips();
   renderAlbumList();
+  setRailTab(state.railTab === "chats" ? "chats" : "crate");
   if (!location.hash && store.get("itemId", null)) location.hash = `#/album/${store.get("itemId")}`;
   else route();
 }
