@@ -1,0 +1,22 @@
+# 체크리스트 6 · F2006 — Top-k 변경 → 근거 목록 변화
+# 실행: 2026-10-23 14:06 · python -m scripts.checklist_evidence --only 6
+
+질문: N.Y. State of Mind는 누가 프로듀싱했고 어떤 곡을 샘플링했어? (앨범 Illmatic)
+
+Top-k = 3 → 근거 4건 (메타데이터 1 + 문서 3)
+  [근거 1] 앨범 메타데이터 · Illmatic — Nas (1994)
+  [근거 2] 위키백과 · N.Y. State of Mind > Music
+  [근거 3] 위키백과 · N.Y. State of Mind > 개요
+  [근거 4] 위키백과 · N.Y. State of Mind > 개요
+
+Top-k = 8 → 근거 9건 (메타데이터 1 + 문서 8)
+  [근거 1] 앨범 메타데이터 · Illmatic — Nas (1994)
+  [근거 2] 위키백과 · N.Y. State of Mind > Music
+  [근거 3] 위키백과 · N.Y. State of Mind > 개요
+  [근거 4] 위키백과 · N.Y. State of Mind > 개요
+  [근거 5] 위키백과 · N.Y. State of Mind > Recording
+  [근거 6] 위키백과 · N.Y. State of Mind > Legacy
+  [근거 7] 위키백과 · N.Y. State of Mind > Legacy
+  [근거 8] 위키백과 · Illmatic > Songs
+  [근거 9] 위키백과 · N.Y. State of Mind > Legacy
+

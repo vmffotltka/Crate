@@ -1,0 +1,12 @@
+# 체크리스트 5 · F2005 — 청크 크기 변경 → 청크 수 변화
+# 실행: 2026-10-23 14:04 · python -m scripts.checklist_evidence --only 5
+
+대상: Illmatic 의 수집 문서 전부 (수집 캐시에서 읽어 임시 컬렉션에 색인 · 실제 DB 는 건드리지 않음)
+설정 변경: 실행할 때마다 settings.json 의 chunking 값을 환경변수 RAG_CHUNKING__CHUNK_SIZE / __CHUNK_OVERLAP 로 덮어쓴다(설정 파일을 고친 것과 같음).
+
+chunk_size=1000 · chunk_overlap=200 → 문서 21개 · 청크 874개  (기본값)
+chunk_size=500 · chunk_overlap=100 → 문서 21개 · 청크 1242개
+chunk_size=2000 · chunk_overlap=300 → 문서 21개 · 청크 706개
+
+설정값을 바꿔 다시 색인하면 청크 수가 달라진다. 수록곡 · 크레딧(MusicBrainz) 문서는 트랙 단위로 자르므로 길이 설정의 영향이 작다.
+실제 DB 를 새 설정으로 바꿀 때는 `python -m crate.collect.reindex --reset`.

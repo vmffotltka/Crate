@@ -1,0 +1,21 @@
+# 체크리스트 24 · NF2007 — 출처 · 이용 조건
+# 실행: 2026-10-23 14:03 · python -m scripts.checklist_evidence --only 24
+
+README.md '4. 데이터와 출처 (NF2007)' 절:
+
+## 4. 데이터와 출처 (NF2007)
+
+| 데이터 | 출처 | 이용 조건 |
+|---|---|---|
+| 앨범 메타데이터 2,000장 | Wikidata | CC0 1.0 |
+| 앨범 · 인물 문서, 요약 | 한국어/영어 위키백과 | CC BY-SA 4.0 — 근거에 제목 · 원문 URL 표시 |
+| 수록곡 · 크레딧 · 샘플 | MusicBrainz | 핵심 데이터 CC0 1.0 |
+| 앨범 커버 | Cover Art Archive | 저작권은 권리자에게. 저장 · 가공 없이 URL 로만 표시, 출처 표시 |
+| 30초 미리듣기 | iTunes Search API | 음원 저장 · 재배포 없이 URL 재생, "미리듣기 제공: Apple Music" 표시 |
+
+자세한 수집 기준과 지키는 규칙은 [data/SOURCES.md](data/SOURCES.md). 가사 전문, SNS, 리뷰 사이트는 수집하지 않습니다.
+
+---
+
+
+상세 표: data/SOURCES.md · 화면: 컬렉션 현황(14_collection.png) 하단 출처표

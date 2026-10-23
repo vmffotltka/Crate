@@ -1,0 +1,8 @@
+# 체크리스트 23 · NF2006 — 외부 호출 예절
+# 실행: 2026-10-23 14:03 · python -m scripts.checklist_evidence --only 23
+
+crate/core/http.py PoliteSession (위키백과 · Wikidata · MusicBrainz · 커버 · 미리듣기 호출이 모두 이 세션을 쓴다)
+  재시도: 최대 5회 · 지수 대기 backoff_factor=1.5 · 대상 상태 코드 [429, 500, 502, 503, 504] · Retry-After 따름=True
+  호출 간격: 요청 시작 간격을 min_interval 이상으로 강제 (위키백과 0.5초 · 미리듣기 3초 · MusicBrainz 1초 이상)
+  User-Agent: 'HipHopLab/0.1 (<연락처>) python-requests/2.34.2' · 연락처 포함: 예 (.env WIKI_CONTACT, 값은 출력하지 않음)
+  임베딩 일괄 색인: crate/collect/reindex.py _with_retry — 일시 오류 3 · 6 · 12초 간격 재시도

@@ -1,0 +1,32 @@
+# 체크리스트 8 · F2008 — 근거 번호 = 근거 목록 · 출처 구분
+# 실행: 2026-10-23 14:09 · python -m scripts.checklist_evidence --only 8
+
+질문: N.Y. State of Mind는 누가 프로듀싱했고 어떤 곡을 샘플링했어?
+
+[답변]
+“N.Y. State of Mind”는 디제이 프리미어(DJ Premier)가 프로듀싱했고, 조 챔버스(Joe Chambers)의 “Mind Rain”, 도널드 버드(Donald Byrd)의 “Flight Time”, 쿨 앤 더 갱(Kool & the Gang)의 “N.T.” 등을 샘플링했어.[근거 2][근거 3][근거 4]
+
+크레딧에는 에릭 비 앤드 라킴(Eric B. & Rakim)의 “Mahogany”도 샘플 원곡으로 올라 있어.[근거 4] 또 프리미어는 에릭 비 앤드 라킴의 “Mahogany”와 나스(Nas)가 메인 소스(Main Source)의 “Live at the Barbeque”에 참여했을 때 녹음한 보컬을 스크래치로 사용했다고 설명돼 있어.[근거 2]
+
+더 들어 볼 만한 점은 “N.T.”의 드럼 브레이크와 “Mind Rain”의 피아노 루프가 곡의 어둡고 미니멀한 분위기를 이루는 데 쓰였다는 거야.[근거 3][근거 5]
+
+본문의 근거 번호: [2, 3, 4, 5]
+화면에 표시하는 근거(cited) 번호: [2, 3, 4, 5]
+일치: 예
+
+표시되는 근거 목록 (출처 종류 구분):
+  [근거 2] 위키백과 (wikipedia) · N.Y. State of Mind · https://en.wikipedia.org/wiki/N.Y._State_of_Mind
+  [근거 3] 위키백과 (wikipedia) · N.Y. State of Mind · https://en.wikipedia.org/wiki/N.Y._State_of_Mind
+  [근거 4] MusicBrainz (musicbrainz) · Illmatic 수록곡 · 크레딧 · https://musicbrainz.org/release/ce07c6e9-f8c5-4a14-ab53-4a734ff74c36
+  [근거 5] 위키백과 (wikipedia) · Illmatic · https://en.wikipedia.org/wiki/Illmatic
+
+검색된 근거 전체 (라이너 노트 '검색된 근거' 탭 — 근거 1 은 항상 선택한 앨범의 메타데이터):
+  [근거 1] 앨범 메타데이터 · Illmatic — Nas (1994)
+  [근거 2] 위키백과 · N.Y. State of Mind > 개요
+  [근거 3] 위키백과 · N.Y. State of Mind > Music
+  [근거 4] MusicBrainz · Illmatic 수록곡 · 크레딧 > 트랙 1–5
+  [근거 5] 위키백과 · Illmatic > Songs
+  [근거 6] 위키백과 · N.Y. State of Mind > Recording
+  [근거 7] 위키백과 · N.Y. State of Mind > 개요
+  [근거 8] 위키백과 · N.Y. State of Mind > Legacy
+  [근거 9] 위키백과 · N.Y. State of Mind > Legacy

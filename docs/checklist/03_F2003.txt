@@ -1,0 +1,26 @@
+# 체크리스트 3 · F2003 · F2004 — 검색어 목록 · 선별 / 버림
+# 실행: 2026-10-23 14:10 · python -m scripts.checklist_evidence --only 3
+
+앨범: Funkdafied (Da Brat) · 질문: Funkdafied 를 낸 So So Def 레이블은 어떤 곳이고, Jermaine Dupri 는 어떤 프로듀서야?
+
+[프롬프트 1] 검색어 목록:
+  - So So Def Recordings (en)
+  - Jermaine Dupri (en)
+  영어 검색문: What kind of record label is So So Def, which released Funkdafied, and what kind of producer is Jermaine Dupri?
+  어휘 검색어: So So Def Recordings, record label, Jermaine Dupri, record producer
+
+[프롬프트 2] 후보 7건 → 선별 1건 · 버림 6건
+  선별(색인 대상):
+    + So So Def Recordings (en) — Funkdafied를 발매한 So So Def Recordings의 설립 배경과 레이블 성격을 설명한다.
+  버림:
+    - So So Def Bass All-Stars (en) — 선별 제외 (프롬프트 2)
+    - So Sick (en) — 선별 제외 (프롬프트 2)
+    - Def (en) — 선별 제외 (프롬프트 2)
+    - Jermaine Dupri discography (en) — 선별 제외 (프롬프트 2)
+    - Jermaine Dupri production discography (en) — 선별 제외 (프롬프트 2)
+    - Leah LaBelle (en) — 선별 제외 (프롬프트 2)
+
+이번에 새로 색인한 문서:
+    So So Def Recordings · 청크 7개
+
+수집 시간: 12.7초

@@ -1,0 +1,22 @@
+# 체크리스트 11 · F2011 — 조건 탐색 결과 대조
+# 실행: 2026-10-23 14:10 · python -m scripts.checklist_evidence --only 11
+
+조건: 1990년대에 나온 이스트코스트 힙합 앨범
+후보 40건 → 제시 12건 (9.97초)
+
+| 제시된 앨범 | 연도 | 장르 | 1990년대 | 이스트코스트 |
+|---|---|---|---|---|
+| Ready to Die — The Notorious B.I.G. | 1994 | East Coast hip-hop | ✓ | ✓ |
+| Illmatic — Nas | 1994 | East Coast hip-hop, boom bap, jazz rap | ✓ | ✓ |
+| Life After Death — The Notorious B.I.G. | 1997 | East Coast hip-hop, gangsta rap, mafioso rap | ✓ | ✓ |
+| Enter the Wu-Tang (36 Chambers) — Wu-Tang Clan | 1993 | East Coast hip-hop, hardcore hip-hop, boom bap | ✓ | ✓ |
+| Reasonable Doubt — Jay-Z | 1996 | East Coast hip-hop, mafioso rap, boom bap | ✓ | ✓ |
+| It Was Written — Nas | 1996 | East Coast hip-hop, gangsta rap, mafioso rap | ✓ | ✓ |
+| The Low End Theory — A Tribe Called Quest | 1991 | East Coast hip-hop, alternative hip-hop, jazz rap | ✓ | ✓ |
+| Only Built 4 Cuban Linx... — Raekwon | 1995 | East Coast hip-hop, mafioso rap, hardcore hip-hop | ✓ | ✓ |
+| Return to the 36 Chambers: The Dirty Version — Ol' Dirty Bastard | 1995 | East Coast hip-hop, hardcore hip-hop | ✓ | ✓ |
+| Liquid Swords — GZA | 1995 | East Coast hip-hop, hip-hop | ✓ | ✓ |
+| I Am... — Nas | 1999 | East Coast hip-hop | ✓ | ✓ |
+| It's Dark and Hell Is Hot — DMX | 1998 | East Coast hip-hop, horrorcore, hardcore hip-hop | ✓ | ✓ |
+
+조건과 맞지 않는 항목: 0건

@@ -1,0 +1,22 @@
+# 체크리스트 1 · F2001 — 항목 수 = 색인 청크 수 · 색인 텍스트
+# 실행: 2026-10-23 14:03 · python -m scripts.checklist_evidence --only 1
+
+로드한 항목 수: 2000
+album_meta 컬렉션 청크 수: 2000
+일치: 예
+
+--- 항목 1건의 색인 텍스트 (Illmatic) ---
+앨범: Illmatic
+아티스트: Nas (나스)
+발매: 1994-04-19 (1990년대)
+유형: album
+장르: East Coast hip-hop (이스트코스트 힙합), boom bap (붐뱁), jazz rap (재즈 랩), hardcore hip-hop (하드코어 힙합), conscious hip-hop (컨셔스 힙합), gangsta rap (갱스터 랩)
+레이블: Columbia Records
+프로듀서: DJ Premier, Large Professor, Pete Rock, L.E.S., Nas, Q-Tip, Godfather Don, Meech Wells, Def Jef, Marley Marl, Nicholas Loftin, Rockwilder
+소개: 《Illmatic》은 미국의 래퍼 나스의 데뷔 스튜디오 음반이다. 1994년 4월 19일, 컬럼비아 레코드에 의해 발매되었다. MC 서치의 도움으로 레이블과 계약한 나스는 1992년과 1993년 뉴욕의 청킹 스튜디오, D&D 레코딩, 배터리 스튜디오, 유니크 레코딩 스튜디오에서 음반을 녹음했다. 음반 제작은 DJ 프리미어, 라지 프로페서, 피트 록, 큐팁, L.E.S., 나스가 직접 담당했다. 하드코어 힙합 음반으로 스타일링된 《Illmatic》은 뉴욕 퀸스에 있는 퀸스브리지 하우스에서 성장한 나스의 경험을 바탕으로 다음절적인 내적 운율과 도시 내 내 이야기를 담고 있다.
+이 음반은 미국 빌보드 200 차트에서 첫 주에 63,000장이 판매되어 12위로 데뷔했다. 초기 판매량은 기대 이하로 떨어졌고 다섯 장의 싱글은 큰 차트 성공을 거두지 못했다. 음반의 초기 판매량은 낮았지만 《Illmatic》은 대부분의 음악 평론가들로부터 극찬을 받았으며, 이들은 음반의 제작과 나스의 서정성을 칭찬했다. 1996년 1월 17일, 미국 음반 산업 협회로부터 골드 인증을 받았으며, 2001년 12월 11일에는 미국에서 1,000,000장을 판매한 후 플래티넘 인증을 받았다. 2019년 2월 6일, 현재 이 음반은 미국에서 200만 장이 판매되었다.
+Summary: Illmatic is the debut studio album by the American rapper Nas, released on April 19, 1994, through Columbia Records. After signing with the label with the help of MC Serch, Nas recorded the album in 1992 and 1993 at Chung King Studios, D&D Recording, Battery Studios, and Unique Recording Studios in New York City. The album's production was handled by DJ Premier, Large Professor, Pete Rock, Q-Tip, L.E.S., and Nas himself. Styled as a hardcore hip-hop album, Illmatic features multi-syllabic internal rhymes and inner-city narratives based on Nas's experiences growing up in the Queensbridge Houses in Queens, New York. He started writing lyrics for the album when he was 16 years old.
+The album debuted at number 12 on the US Billboard 200 chart, selling 59,000 copies in its first week. Initial sales fell below expectations and its five singles failed to achieve significant chart success. Despite the album's low initial sales, Illmatic received rave reviews from most music critics, who praised its production and Nas's lyricism. On January 17, 1996, the album was certified gold by the Recording Industry Association of America, and on December 11, 2001, it earned a platinum certification after shipping 1,000,000 copies in the United States. As of February 6, 2019, the album had sold 2 million copies in the United States.
+Since its initial reception, Illmatic has been acclaimed by writers and music critics as a landmark album in East Coast hip-hop. Its influence on subsequent hip-hop a
+
+들어 있어야 할 속성: 앨범 ✓, 아티스트 ✓, 발매 ✓, 장르 ✓, 레이블 ✓, 프로듀서 ✓

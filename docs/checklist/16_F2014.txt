@@ -1,0 +1,19 @@
+# 체크리스트 16 · F2014 — 유사도 vs MMR
+# 실행: 2026-10-23 14:07 · python -m scripts.checklist_evidence --only 16
+
+질문: 이 앨범의 제작 배경과 평가를 알려줘 (앨범 Illmatic) · Top-k 8
+
+| 순위 | 유사도 검색 | MMR |
+|---|---|---|
+| 1 | Illmatic — Nas (1994) | Illmatic — Nas (1994) |
+| 2 | Illmatic > Production | Illmatic > Production |
+| 3 | Illmatic 수록곡 · 크레딧 > 트랙 10 | 큐팁 > 앨범 |
+| 4 | Illmatic 수록곡 · 크레딧 > 트랙 1–5 | DJ Premier production discography > 2000 > Heather B - 12" |
+| 5 | Illmatic 수록곡 · 크레딧 > 트랙 6–9 | Good Kid, M.A.A.D City > 개요 |
+| 6 | DJ Premier production discography > 개요 | Illmatic 수록곡 · 크레딧 > 트랙 1–5 |
+| 7 | 큐팁 > 앨범 | DJ Premier production discography > 개요 |
+| 8 | DJ Premier production discography > 2020 > Gang Starr - One of the Best Yet (Instrumentals) | DJ Premier production discography > 2015 > The Four Owls - Natural Order |
+| 9 | DJ Premier production discography > 2020 > The Four Owls - Nocturnal Instinct | DJ Premier production discography > 2020 > Gang Starr - One of the Best Yet (Instrumentals) |
+
+서로 다른 문서 수: 유사도 5 · MMR 6 · 공통 청크 6/9
+질문 6개 평균 비교: docs/eval/retrieval_comparison.md (python -m evaluation.compare_retrieval)

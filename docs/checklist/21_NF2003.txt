@@ -1,0 +1,8 @@
+# 체크리스트 21 · NF2003 · NF2004 — 키 · 내부 정보
+# 실행: 2026-10-23 14:08 · python -m scripts.checklist_evidence --only 21
+
+실제 키 값으로 검색 (값은 출력하지 않음): 저장소 추적 파일 84개 중 0건 · 제출 zip 안 0건
+키 형태(sk-… · S16P…) 문자열: 0건 (테스트의 가짜 키 'sk-test-not-used' 제외)
+.env 가 git 에 올라가 있음: 아니오 · .gitignore 로 제외: 예 · 제출 zip 안 .env: 0개
+
+화면 노출: 일부러 내부 오류를 낸 API 테스트(tests/api_test.py '내부 오류는 500 · 안내 문구만')에서 응답에 키 · 'Traceback' · 예외 문구가 없음을 확인. 화면 오류 문구는 crate/service/rag_service.py user_message 의 안내 문구만 쓴다. 프롬프트 전문은 화면 · API 응답 어디에도 내보내지 않는다.

@@ -1,0 +1,9 @@
+# 체크리스트 4 · F2004 · NF2002 — 같은 질문 재수집 없음
+# 실행: 2026-10-23 14:10 · python -m scripts.checklist_evidence --only 4
+
+앨범: Funkdafied · 질문: Funkdafied 를 낸 So So Def 레이블은 어떤 곳이고, Jermaine Dupri 는 어떤 프로듀서야?
+
+1회차: 검색어 2개 중 이미 수집해 건너뜀 0개 · 위키 검색 후보 7건 · 새로 색인 1건 · 12.7초
+2회차: 검색어 2개 중 이미 수집해 건너뜀 2개 · 위키 검색 후보 0건 · 새로 색인 0건 · 2.7초
+
+2회차는 같은 검색어를 수집 기록(chroma_db/collect_log.json)에서 찾아 위키 검색 · 본문 수집 · 색인을 건너뛴다(NF2002).

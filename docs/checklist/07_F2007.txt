@@ -1,0 +1,22 @@
+# 체크리스트 7 · F2007 — LangGraph retrieve · generate
+# 실행: 2026-10-23 14:03 · python -m scripts.checklist_evidence --only 7
+
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	retrieve(retrieve)
+	generate(generate)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> retrieve;
+	retrieve --> generate;
+	generate --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+
+노드: ['retrieve', 'generate']
+정의: crate/rag/graph.py build_graph() — START → retrieve → generate → END

@@ -1,0 +1,21 @@
+# 체크리스트 22 · NF2005 — 모듈 분리
+# 실행: 2026-10-23 14:03 · python -m scripts.checklist_evidence --only 22
+
+crate/data_prep      데이터 준비 (도메인에 묶인 부분: 앨범 수집 · 색인 텍스트 · 프롬프트)
+    __init__.py, collect_albums.py, collect_covers.py, collect_previews.py, domain.py, previews.py, prompts.py
+crate/collect        외부 문서 수집 · 청킹
+    __init__.py, bulk_ingest.py, chunking.py, documents.py, ingest_entities.py, ingest_songs.py, musicbrainz.py, pipeline.py, reindex.py, wikipedia.py
+crate/vectorstore    벡터 DB 컬렉션 · 색인
+    __init__.py, index_meta.py, store.py
+crate/rag            검색 · 근거 병합 · LangGraph(retrieve → generate)
+    __init__.py, evidence.py, graph.py, retrieve.py
+crate/service        서비스 기능 (질의응답 · 디깅 · 특화 기능, 두 화면 공통)
+    __init__.py, answer_cache.py, collection_stats.py, people.py, rag_service.py, recommend.py, samples.py
+crate/api            웹 화면용 API (요청 · 응답 스키마)
+    __init__.py, schemas.py, server.py
+crate/core           설정 · LLM · HTTP(호출 예절)
+    __init__.py, config.py, http.py, jobs.py, llm.py
+apps/streamlit       Streamlit 화면
+    __init__.py, components.py, streamlit_app.py
+apps/web             HTML · CSS · JS 화면
+    app.js, index.html, styles.css
