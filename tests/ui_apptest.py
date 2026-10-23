@@ -150,6 +150,16 @@ def run_with_fakes() -> None:
     check("다시 시도 → 답변 생성", hist[-1]["role"] == "assistant" and hist[-2]["content"] == "중단된 질문"
           and not any("중단되었습니다" in w.value for w in at.warning))
 
+    # 답변이 오류로 끝났으면 오류 아래 '다시 시도' → 같은 질문을 다시 보내 답변
+    at.session_state["chats"][illmatic["id"]] += [{"role": "user", "mode": "qa", "content": "오류가 난 질문"},
+                                                  {"role": "assistant", "mode": "qa", "result": None, "error": "LLM 서버에 연결하지 못했습니다."}]
+    at.run()
+    check("오류 답변 아래 다시 시도 버튼", any(b.key == f"retry_err_{illmatic['id']}" for b in at.button), str([b.key for b in at.button][-6:]))
+    at.button(key=f"retry_err_{illmatic['id']}").click().run()
+    hist = at.session_state["chats"][illmatic["id"]]
+    check("다시 시도 → 오류 대신 답변", hist[-1]["role"] == "assistant" and hist[-1].get("result") and not hist[-1].get("error")
+          and hist[-2]["content"] == "오류가 난 질문" and sum(1 for m in hist if m.get("content") == "오류가 난 질문") == 1)
+
     at.switch_page("app_pages/explore.py").run()
     check("디깅 화면", any(t.value == "디깅" for t in at.title), str(at.exception))
     at.text_input[0].set_value("90년대 이스트코스트 붐뱁 앨범")

@@ -487,6 +487,19 @@ def explore(condition: str, progress: Progress | None = None) -> dict:
 
 
 # ------------------------------------------------------------------ 오류 안내
+def is_transient(exc: Exception) -> bool:
+    """잠깐 기다렸다 다시 하면 될 가능성이 큰 오류 (연결 · 시간 초과 · 요청 제한 · 게이트웨이 5xx)."""
+    import openai
+    import requests
+
+    if isinstance(exc, (openai.APIConnectionError, openai.APITimeoutError, openai.RateLimitError, openai.InternalServerError)):
+        return True
+    if isinstance(exc, (requests.ConnectionError, requests.Timeout)):
+        return True
+    status = getattr(getattr(exc, "response", None), "status_code", None) or getattr(exc, "status_code", None)
+    return isinstance(status, int) and status in (502, 503, 504)
+
+
 def user_message(exc: Exception) -> str:
     """예외 → 화면용 안내. 상세 내용은 서버 로그에만 남긴다 (NF2004)."""
     import openai
@@ -502,7 +515,9 @@ def user_message(exc: Exception) -> str:
     if isinstance(exc, openai.RateLimitError):
         return "요청이 많아 잠시 제한되었습니다. 잠시 후 다시 시도해 주세요."
     if isinstance(exc, (openai.APIConnectionError, openai.APITimeoutError)):
-        return "LLM 서버에 연결하지 못했습니다. 네트워크와 OPENAI_BASE_URL 설정을 확인해 주세요."
+        return "LLM 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요. 계속되면 네트워크와 OPENAI_BASE_URL 설정을 확인해 주세요."
+    if isinstance(exc, openai.InternalServerError):
+        return "LLM 서버가 잠시 응답하지 않습니다. 잠시 후 다시 시도해 주세요."
     if isinstance(exc, openai.BadRequestError):
         return "모델이 요청을 거부했습니다. 모델 이름과 설정(temperature 등)을 확인해 주세요."
     if isinstance(exc, requests.RequestException):

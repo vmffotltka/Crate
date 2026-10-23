@@ -333,7 +333,7 @@ def stream(work: Callable[[Emit], dict]) -> StreamingResponse:
         try:
             q.put(("result", work(lambda event, data: q.put((event, data)))))
         except Exception as exc:
-            q.put(("error", {"error": svc.user_message(exc), "kind": "error"}))
+            q.put(("error", {"error": svc.user_message(exc), "kind": "retryable" if svc.is_transient(exc) else "error"}))
         finally:
             q.put(None)
 

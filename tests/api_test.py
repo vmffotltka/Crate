@@ -191,6 +191,23 @@ def main() -> None:
     r = c.post("/api/ask", json={"item_id": "Q847541", "question": "x", "mode": "qa"})
     text = r.text
     check("내부 오류는 500 · 안내 문구만", r.status_code == 500 and "secret" not in text and "sk-123" not in text and "Traceback" not in text, r.json()["error"])
+
+    import httpx
+    import openai
+
+    def sse_error(exc):
+        class Flaky:
+            def invoke(self, _):
+                raise exc
+        llm.chat_model = lambda role="default": Flaky()
+        with c.stream("POST", "/api/ask/stream", json={"item_id": "Q847541", "question": "연결 테스트 질문", "mode": "qa", "fresh": True}) as s:
+            ev = sse_events("".join(s.iter_text()))
+        return ev[-1] if ev else ("", {})
+
+    kind, data = sse_error(openai.APIConnectionError(request=httpx.Request("POST", "http://x")))
+    check("연결 오류 → SSE error · kind=retryable · 다시 시도 안내", kind == "error" and data.get("kind") == "retryable" and "다시 시도" in data.get("error", ""), str(data))
+    kind, data = sse_error(RuntimeError("boom"))
+    check("그 밖의 오류 → kind=error (자동 재시도 안 함)", kind == "error" and data.get("kind") == "error", str(data))
     llm.chat_model = original
 
     print("\n[화면 정적 파일]")

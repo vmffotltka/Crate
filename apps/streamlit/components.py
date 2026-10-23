@@ -504,6 +504,12 @@ def _ask_subject_followup(state_key: str, question: str) -> None:
     st.session_state[state_key] = question
 
 
+def _retry_subject(subject_id: str, state_key: str) -> None:
+    turns = st.session_state.subject_chats[subject_id]
+    if turns and turns[-1].get("error"):
+        st.session_state[state_key] = turns.pop()["question"]
+
+
 def subject_chat(subject_id: str, mode: str, suggestions: list[str], placeholder: str) -> None:
     """인물("E:<QID>") · 샘플 원곡("S:<키>") 대화. 여러 번 이어 묻기 · 근거 배지(마우스를 올리면 원문) ·
     근거 검증 · 이어서 물어보기 칩을 앨범 대화와 같은 방식으로 제공한다."""
@@ -519,6 +525,9 @@ def subject_chat(subject_id: str, mode: str, suggestions: list[str], placeholder
         with st.chat_message("assistant", avatar=":material/forum:"):
             if t.get("error"):
                 st.error(t["error"], icon=":material/error:")
+                if i == len(turns) - 1:
+                    st.button("다시 시도", icon=":material/refresh:", key=f"sretry_{subject_id}", on_click=_retry_subject,
+                              args=(subject_id, pending_key))
                 continue
             st.caption(f":material/check: {summary_label(t['result'])}")
             render_result(t["result"])

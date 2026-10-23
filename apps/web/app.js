@@ -130,6 +130,14 @@ async function api(path, options = {}) {
   return body;
 }
 
+// 브라우저가 서버에 닿지 못한 경우(fetch 실패) · 응답이 끊긴 경우 · 서버가 '잠깐의 장애'로 알린 경우는 다시 시도할 만하다
+const isRetryable = (e) => {
+  if (e instanceof TypeError) return true;                       // fetch 실패 (서버에 닿지 못함)
+  if (e?.payload?.kind) return e.payload.kind === "retryable";   // 서버가 오류 종류를 알려 주면 그대로 따른다
+  return /끊겼|연결하지 못|응답하지 않/.test(e?.message || "");     // 스트림이 끊긴 경우 등
+};
+const friendlyError = (e) => (e instanceof TypeError ? "서버에 연결하지 못했습니다. 네트워크와 서버가 켜져 있는지 확인한 뒤 다시 시도해 주세요." : e.message);
+
 function errorMessage(status, body) {
   if (body?.error) return body.error;
   if (status === 422) return "입력값을 확인해 주세요.";
@@ -502,7 +510,12 @@ function renderMessage(m, i) {
     body = `<div class="pending"><div class="pending-head"><span class="eq"><i></i><i></i><i></i><i></i></span>근거를 모으는 중</div>
       <ul class="steps">${(m.steps.length ? m.steps : ["요청을 보내는 중"]).map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>`;
   } else if (m.error) {
-    body = `<div class="error-box">${esc(m.error)}</div>`;
+    const last = i === chat().length - 1 && !state.busy;
+    body = `<div class="error-box"><div class="error-msg">${ICON.warn}<span>${esc(m.error)}</span></div>
+      ${last ? `<div class="error-actions">
+        <button type="button" class="ghost-btn retry-btn" data-retry="${i}">${ICON.refresh}다시 시도</button>
+        <button type="button" class="ghost-btn" data-edit="${i}" title="질문을 입력창으로 되돌려 고친 뒤 보냅니다">질문 고치기</button>
+        ${m.retryable ? '<span class="muted small">잠깐의 연결 문제일 수 있습니다. 보통 다시 시도하면 됩니다.</span>' : ""}</div>` : ""}</div>`;
   } else {
     const r = m.result;
     body = `<div class="answer${state.active === i ? " active" : ""}${m.verifyAll ? " verify-all" : ""}" data-index="${i}">
@@ -1098,7 +1111,7 @@ async function ask(question, { fresh = false } = {}) {
     wait();
   });
   try {
-    const result = await streamPost("/api/ask/stream", {
+    const send = () => streamPost("/api/ask/stream", {
       item_id: state.itemId, question: text, mode, history, compare_with: other?.id ?? null, fresh,
       top_k: state.prefs.top_k || null, search_type: state.prefs.search_type || null,
     }, {
@@ -1106,6 +1119,17 @@ async function ask(question, { fresh = false } = {}) {
       evidence: (ev) => { pending.evidence = ev; },
       token: (t) => { received += t; if (!raf) raf = requestAnimationFrame(frame); },
     });
+    let result;
+    try {
+      result = await send();
+    } catch (e) {
+      // 잠깐의 연결 문제이고 아직 답변 글자가 오지 않았으면 한 번만 조용히 다시 보낸다 (글자가 온 뒤면 중복되므로 버튼으로)
+      if (!isRetryable(e) || received) throw e;
+      pending.steps.push("연결이 불안정해 다시 시도하는 중");
+      paintSteps();
+      await new Promise((r) => setTimeout(r, 1500));
+      result = await send();
+    }
     await drain();
     if (raf) cancelAnimationFrame(raf);
     msgs[index] = { role: "assistant", mode, result };
@@ -1114,7 +1138,7 @@ async function ask(question, { fresh = false } = {}) {
     state.active = index;
     state.notesTab = result.cited.length ? "cited" : "process";
   } catch (e) {
-    msgs[index] = { role: "assistant", mode, error: e.message };
+    msgs[index] = { role: "assistant", mode, error: friendlyError(e), retryable: isRetryable(e) };
   } finally {
     state.busy = false;
     saveChats();
@@ -1715,6 +1739,20 @@ function bind() {
     if (mark && !e.target.closest(".cite") && claimMarkActive(mark)) { focusClaimCard(mark); return; }
     const card = e.target.closest(".claim[data-claim]");
     if (card && !e.target.closest(".cite")) { focusClaimSentence(Number(card.dataset.claim)); return; }
+    const retry = e.target.closest("[data-retry], [data-edit]");
+    if (retry && !state.busy) {   // 실패한 질문: 같은 질문 다시 보내기 / 입력창으로 되돌리기 (실패한 질문 · 오류 한 쌍을 지운다)
+      const msgs = chat();
+      const i = Number(retry.dataset.retry ?? retry.dataset.edit);
+      const q = msgs[i - 1];
+      if (i !== msgs.length - 1 || q?.role !== "user") return;
+      msgs.splice(i - 1, 2);
+      if (state.mode !== q.mode) { state.mode = q.mode; renderModes(); }
+      if (q.compare) state.compareWith = q.compare.id;
+      if (retry.dataset.retry != null) { ask(q.text); return; }
+      saveChats(); renderThread(); syncComposer();
+      const ta = $("#prompt"); ta.value = q.text; ta.focus(); ta.dispatchEvent(new Event("input"));
+      return;
+    }
     const regen = e.target.closest("[data-regen]");
     if (regen && !state.busy) {   // 저장된 답변 → 같은 질문을 새로 생성 (마지막 질문 · 답변 쌍을 바꾼다)
       const msgs = chat();

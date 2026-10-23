@@ -76,6 +76,15 @@ def retry_last(item_id: str) -> None:
         st.session_state.retry_prompt = (msg["content"], msg["mode"])
 
 
+def retry_failed(item_id: str) -> None:
+    """마지막 답변이 오류로 끝났으면, 그 질문 · 오류 한 쌍을 지우고 같은 질문을 다시 보낸다."""
+    history = st.session_state.chats[item_id]
+    if len(history) >= 2 and history[-1].get("error") and history[-2]["role"] == "user":
+        history.pop()
+        msg = history.pop()
+        st.session_state.retry_prompt = (msg["content"], msg["mode"])
+
+
 def on_pick() -> None:
     st.session_state.selected_item = st.session_state.album_picker
 
@@ -223,6 +232,8 @@ for idx, msg in enumerate(history):
         with st.chat_message("assistant", avatar=ui.MODE_AVATAR[msg["mode"]]):
             if msg.get("error"):
                 st.error(msg["error"], icon=":material/error:")
+                if idx == len(history) - 1:
+                    st.button("다시 시도", icon=":material/refresh:", key=f"retry_err_{current}", on_click=retry_failed, args=(current,))
             else:
                 st.caption(f":material/check: {ui.summary_label(msg['result'])}")
                 ui.render_result(msg["result"])
