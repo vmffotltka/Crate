@@ -10,7 +10,7 @@
 > | 제출물 | 위치 |
 > |---|---|
 > | 제출 zip | [`submission/AI코어프로젝트2_[외국힙합RAG]_서울_10반_유현서.zip`](submission/) (실행 방법은 [1-0. 빠른 실행](#1-0-빠른-실행-평가자용-windows)) |
-> | 셀프 체크리스트 (공식 엑셀 양식) | [`submission/2회차_셀프_체크리스트_유현서.xlsx`](submission/2회차_셀프_체크리스트_유현서.xlsx) — 27항목 중 통과 26 · 해당없음 1 |
+> | 셀프 · 상호 체크리스트 (공식 엑셀 양식) | [`submission/2회차_셀프_체크리스트_유현서.xlsx`](submission/2회차_셀프_체크리스트_유현서.xlsx) — 27항목 중 통과 26 · 해당없음 1, 상호 점검자 정지훈 · 피드백 포함 |
 > | 요구사항 정의서 · RAG 파이프라인 설계문서 · 검증 결과 | [`docs/01`](docs/01_요구사항_정의서.md) · [`docs/02`](docs/02_RAG_파이프라인_설계문서.md) · [`docs/03`](docs/03_검증_결과.md) (셀프 · 상호 체크리스트 5절, 실행 증빙 [`docs/checklist/`](docs/checklist/)) |
 > | RAG 사용 전후 비교 (F2015) | [`docs/eval/rag_comparison.md`](docs/eval/rag_comparison.md) |
 
