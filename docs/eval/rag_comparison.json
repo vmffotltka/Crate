@@ -1,6 +1,7 @@
 [
   {
     "id": "q1",
+    "group": "classic",
     "album": "My Beautiful Dark Twisted Fantasy",
     "item_id": "Q547624",
     "question": "이 앨범은 그래미 올해의 앨범 후보에 올랐어?",
@@ -8,18 +9,18 @@
     "reference": "올해의 앨범 후보에 오르지 못했다(노미네이트 누락이 논란이 됨). 제54회 그래미에서 최우수 랩 앨범을 수상했다.",
     "answerable": true,
     "no_rag": {
-      "answer": "아니요. *My Beautiful Dark Twisted Fantasy*는 그래미 **올해의 앨범(Album of the Year)** 후보에 오르지 않았어요. 대신 **최우수 랩 앨범(Best Rap Album)** 후보에 올라 수상했습니다.",
+      "answer": "아니요. *My Beautiful Dark Twisted Fantasy*는 그래미 **올해의 앨범(Album of the Year)** 후보에는 오르지 않았어요. 대신 제54회 그래미에서 **최우수 랩 앨범** 후보로 올라 수상했습니다.",
       "citations": 0,
       "admits_unknown": false,
-      "seconds": 17.27,
+      "seconds": 5.39,
       "accuracy": "정확",
       "errors": []
     },
     "rag": {
-      "answer": "아니요. 카니예 웨스트(Kanye West)의 《My Beautiful Dark Twisted Fantasy》는 2012년 그래미에서 최우수 랩 앨범을 수상했지만, 올해의 앨범 후보에는 오르지 못했습니다. [근거 2]\n\n이 누락은 당시 여러 언론에서 그래미의 외면으로 다뤄졌고, 일부 평론가는 그해 가장 호평받은 앨범 가운데 하나가 후보에서 빠졌다고 지적했습니다. [근거 2][근거 5] 대신 수록곡 〈All of the Lights〉는 최우수 랩 노래와 최우수 랩/성 컬래버레이션 부문을 수상했습니다. [근거 2]\n\n더 들어 볼 만한 점으로, 앨범 수록곡 〈Monster〉에는 제이Z(Jay-Z), 릭 로스(Rick Ross), 니키 미나즈(Nicki Minaj), 본 이베어(Bon Iver)가 참여했습니다. [근거 8]",
-      "citations": 3,
+      "answer": "아니요. 《My Beautiful Dark Twisted Fantasy》는 2012년 제54회 그래미 어워드에서 최우수 랩 앨범을 수상했지만, 올해의 앨범 후보에는 오르지 않았습니다.[근거 2]\n\n이 누락은 당시 여러 언론 매체에서 외면당한 일로 평가됐습니다. 다만 앨범 수록곡 〈All of the Lights〉는 최우수 랩 노래와 최우수 랩/성 컬래버레이션 부문을 수상했습니다.[근거 2]",
+      "citations": 1,
       "admits_unknown": false,
-      "seconds": 19.24,
+      "seconds": 7.75,
       "cited": [
         {
           "n": 2,
@@ -27,48 +28,24 @@
           "title": "My Beautiful Dark Twisted Fantasy",
           "section": "Industry awards",
           "url": "https://en.wikipedia.org/wiki/My_Beautiful_Dark_Twisted_Fantasy"
-        },
-        {
-          "n": 5,
-          "source": "위키백과",
-          "title": "My Beautiful Dark Twisted Fantasy",
-          "section": "Industry awards",
-          "url": "https://en.wikipedia.org/wiki/My_Beautiful_Dark_Twisted_Fantasy"
-        },
-        {
-          "n": 8,
-          "source": "MusicBrainz",
-          "title": "My Beautiful Dark Twisted Fantasy 수록곡 · 크레딧",
-          "section": "트랙 6–7",
-          "url": "https://musicbrainz.org/release/d468ffe2-254f-3ca4-899f-dc155bcfd483"
         }
       ],
       "verify": {
         "summary": {
-          "supported": 4,
+          "supported": 2,
           "partial": 0,
           "unsupported": 0
         },
         "claims": [
           {
-            "text": "카니예 웨스트(Kanye West)의 《My Beautiful Dark Twisted Fantasy》는 2012년 그래미에서 최우수 랩 앨범을 수상했지만, 올해의 앨범 후보에는 오르지 못했습니다.",
+            "text": "《My Beautiful Dark Twisted Fantasy》는 2012년 제54회 그래미 어워드에서 최우수 랩 앨범을 수상했지만, 올해의 앨범 후보에는 오르지 않았습니다.",
             "verdict": "supported",
-            "reason": "근거에 2012년 최우수 랩 앨범 수상과 올해의 앨범 후보에서 제외된 사실이 모두 있습니다."
+            "reason": "근거에 2012년 제54회 그래미에서 앨범이 최우수 랩 앨범을 수상했고 올해의 앨범 후보에 지명되지 않았다고 나옵니다."
           },
           {
-            "text": "이 누락은 당시 여러 언론에서 그래미의 외면으로 다뤄졌고, 일부 평론가는 그해 가장 호평받은 앨범 가운데 하나가 후보에서 빠졌다고 지적했습니다.",
+            "text": "다만 앨범 수록곡 〈All of the Lights〉는 최우수 랩 노래와 최우수 랩/성 컬래버레이션 부문을 수상했습니다.",
             "verdict": "supported",
-            "reason": "근거는 여러 언론이 후보 제외를 외면으로 봤고, 로스앤젤레스 타임스의 랜달 로버츠가 그해 가장 호평받은 앨범이라고 지적했다고 설명합니다."
-          },
-          {
-            "text": "대신 수록곡 〈All of the Lights〉는 최우수 랩 노래와 최우수 랩/성 컬래버레이션 부문을 수상했습니다.",
-            "verdict": "supported",
-            "reason": "근거에 〈All of the Lights〉가 최우수 랩 노래와 최우수 랩/성 컬래버레이션 부문에서 수상했다고 명시되어 있습니다."
-          },
-          {
-            "text": "더 들어 볼 만한 점으로, 앨범 수록곡 〈Monster〉에는 제이Z(Jay-Z), 릭 로스(Rick Ross), 니키 미나즈(Nicki Minaj), 본 이베어(Bon Iver)가 참여했습니다.",
-            "verdict": "supported",
-            "reason": "근거의 〈Monster〉 아티스트 크레딧에 제이Z, 릭 로스, 니키 미나즈, 본 이베어가 모두 기재되어 있습니다."
+            "reason": "근거에 〈All of the Lights〉가 최우수 랩 노래와 최우수 랩/성 컬래버레이션 부문에서 수상했다고 나옵니다."
           }
         ]
       },
@@ -90,6 +67,7 @@
   },
   {
     "id": "q2",
+    "group": "classic",
     "album": "Illmatic",
     "item_id": "Q847541",
     "question": "발매 첫 주에 빌보드 200 몇 위로 데뷔했고, 몇 장이 팔렸어?",
@@ -97,18 +75,18 @@
     "reference": "빌보드 200 12위로 데뷔. 첫 주 판매량은 영어 위키 59,000장, 한국어 위키 63,000장으로 문서마다 다르다.",
     "answerable": true,
     "no_rag": {
-      "answer": "《Illmatic》은 발매 첫 주 빌보드 200에서 **12위로 데뷔**했고, 약 **5만 9천 장**이 팔렸어.",
+      "answer": "《Illmatic》은 발매 첫 주에 **빌보드 200 12위로 데뷔**했고, 약 **5만 9천 장**이 팔렸어.",
       "citations": 0,
       "admits_unknown": false,
-      "seconds": 3.6,
+      "seconds": 2.86,
       "accuracy": "정확",
       "errors": []
     },
     "rag": {
-      "answer": "《Illmatic》은 발매 첫 주에 빌보드 200 12위로 데뷔했습니다. 첫 주 판매량은 근거마다 다르게 제시됩니다. [근거 1][근거 2][근거 3][근거 5]\n\n상세 수치로는 59,000장이라는 기록이 있고, 다른 항목에는 6만 장 또는 63,000장이라고 적혀 있습니다. 따라서 제공된 문서만으로는 첫 주 판매량을 하나의 정확한 수치로 확정할 수 없습니다. [근거 1][근거 2][근거 3][근거 5][근거 8]",
-      "citations": 5,
-      "admits_unknown": true,
-      "seconds": 20.57,
+      "answer": "나스(Nas)의 《Illmatic》은 발매 첫 주 빌보드 200에서 12위로 데뷔했고, 약 6만 장이 팔렸습니다.[근거 1][근거 3] 근거별로는 첫 주 판매량을 59,000장으로 적은 자료와 60,000장으로 적은 자료가 있습니다.[근거 2][근거 3]",
+      "citations": 3,
+      "admits_unknown": false,
+      "seconds": 6.33,
       "cited": [
         {
           "n": 1,
@@ -130,20 +108,6 @@
           "title": "Illmatic",
           "section": "상업적 성과",
           "url": "https://ko.wikipedia.org/wiki/Illmatic"
-        },
-        {
-          "n": 5,
-          "source": "위키백과",
-          "title": "Illmatic",
-          "section": "개요",
-          "url": "https://en.wikipedia.org/wiki/Illmatic"
-        },
-        {
-          "n": 8,
-          "source": "위키백과",
-          "title": "Illmatic",
-          "section": "개요",
-          "url": "https://ko.wikipedia.org/wiki/Illmatic"
         }
       ],
       "verify": {
@@ -154,20 +118,20 @@
         },
         "claims": [
           {
-            "text": "첫 주 판매량은 근거마다 다르게 제시됩니다.",
+            "text": "나스(Nas)의 《Illmatic》은 발매 첫 주 빌보드 200에서 12위로 데뷔했고, 약 6만 장이 팔렸습니다.",
             "verdict": "supported",
-            "reason": "근거에는 첫 주 판매량이 63,000장, 59,000장, 6만 장으로 서로 다르게 제시됩니다."
+            "reason": "근거 1과 3은 첫 주 빌보드 200에서 12위로 데뷔했다고 하며, 판매량을 각각 63,000장과 60,000장으로 제시해 ‘약 6만 장’이라는 표현을 뒷받침합니다."
           },
           {
-            "text": "따라서 제공된 문서만으로는 첫 주 판매량을 하나의 정확한 수치로 확정할 수 없습니다.",
+            "text": "근거별로는 첫 주 판매량을 59,000장으로 적은 자료와 60,000장으로 적은 자료가 있습니다.",
             "verdict": "supported",
-            "reason": "근거마다 첫 주 판매량 수치가 다르므로 제공된 문서만으로 하나의 정확한 수치를 확정할 수 없다는 말이 뒷받침됩니다."
+            "reason": "근거 2는 첫 주 판매량을 59,000장으로, 근거 3은 60,000장으로 제시합니다."
           }
         ]
       },
       "accuracy": "부분 정확",
       "errors": [
-        "참고 정답에 없는 6만 장이라는 수치를 덧붙였습니다."
+        "첫 주 판매량 자료 중 60,000장이라고 제시했으나, 참고 정답에는 59,000장과 63,000장으로 기재됨."
       ]
     },
     "judge": {
@@ -178,15 +142,16 @@
       },
       "B": {
         "accuracy": "부분 정확",
-        "admits_unknown": true,
+        "admits_unknown": false,
         "errors": [
-          "참고 정답에 없는 6만 장이라는 수치를 덧붙였습니다."
+          "첫 주 판매량 자료 중 60,000장이라고 제시했으나, 참고 정답에는 59,000장과 63,000장으로 기재됨."
         ]
       }
     }
   },
   {
     "id": "q3",
+    "group": "classic",
     "album": "To Pimp a Butterfly",
     "item_id": "Q19602856",
     "question": "제58회 그래미 어워드에서 이 앨범은 어떤 결과를 얻었어?",
@@ -194,26 +159,19 @@
     "reference": "최우수 랩 앨범을 수상했고, 올해의 앨범은 후보에 그쳤다.",
     "answerable": true,
     "no_rag": {
-      "answer": "제58회 그래미 어워드에서 **《To Pimp a Butterfly》는 올해의 앨범 후보에 올랐지만, 수상은 하지 못했어.** 대신 **최우수 랩 앨범**을 수상했지.\n\n앨범 수록곡들도 성과를 거뒀어. **“Alright”**가 최우수 랩 퍼포먼스와 최우수 랩 송을, **“These Walls”**가 최우수 랩/성악 협업을 수상했어. 그래서 앨범과 관련된 수상은 모두 **4개 부문**이야. 참고로 켄드릭 라마는 해당 시상식에서 테일러 스위프트의 **“Bad Blood”** 참여분까지 포함해 총 **5개의 그래미**를 받았어.",
+      "answer": "《To Pimp a Butterfly》는 제58회 그래미 어워드에서 **올해의 앨범(Album of the Year)** 후보에 올랐지만, 수상은 하지 못했어. 대신 **최우수 랩 앨범(Best Rap Album)**을 수상했지.\n\n앨범 수록곡도 성과를 거뒀어. **〈Alright〉**가 최우수 랩 퍼포먼스와 최우수 랩 송을, **〈These Walls〉**가 최우수 랩/성 콜라보레이션을 수상했어. 올해의 앨범상은 테일러 스위프트의 《1989》가 받았어.",
       "citations": 0,
       "admits_unknown": false,
-      "seconds": 19.35,
+      "seconds": 7.84,
       "accuracy": "정확",
       "errors": []
     },
     "rag": {
-      "answer": "《To Pimp a Butterfly》(켄드릭 라마)는 제58회 그래미 어워드에서 **최우수 랩 앨범상을 수상**했고, **올해의 앨범상 후보**에도 올랐지만 수상하지는 못했습니다.[근거 5][근거 6]\n\n이 앨범은 그래미에서 총 7개 부문 후보에 올랐습니다.[근거 2][근거 5] 수록곡 〈Alright〉는 최우수 랩 퍼포먼스와 최우수 랩 송을 수상했고, 〈These Walls〉는 최우수 랩/성악 퍼포먼스상을 받았습니다.[근거 5] 올해의 앨범상은 테일러 스위프트(Taylor Swift)의 《1989》가 수상했습니다.[근거 5][근거 6] 시상식은 2016년 2월 15일 로스앤젤레스 스테이플스 센터에서 열렸습니다.[근거 4]\n\n켄드릭 라마는 이 앨범을 포함해 그해 총 11개 그래미 후보에 올랐으며, 래퍼 한 명이 단일 시상식에서 받은 후보 수로는 당시 최다였습니다.[근거 2][근거 5] 더 들어 볼 만한 점으로, 〈Alright〉는 앨범 후보에 그치지 않고 두 개의 랩 부문 상도 가져갔습니다.[근거 5]",
+      "answer": "켄드릭 라마(Kendrick Lamar)의 《To Pimp a Butterfly》는 제58회 그래미 어워드에서 최우수 랩 앨범(Best Rap Album)을 수상했고, 올해의 앨범(Album of the Year) 후보에도 올랐습니다. [근거 5][근거 9]\n\n시상식은 2016년 2월 15일 로스앤젤레스 스테이플스 센터에서 열렸습니다. [근거 4] 앨범은 그래미 후보 7개 부문에 올랐으며, 켄드릭 라마는 다른 협업 작품 후보까지 합쳐 총 11개 후보에 올라 그날 래퍼 중 가장 많은 후보 지명을 받았습니다. [근거 5] 올해의 앨범상은 테일러 스위프트(Taylor Swift)의 《1989》가 수상했습니다. [근거 9]\n\n더 들어 볼 만한 점은 이 앨범이 2015년 여러 매체의 연말 결산에서 높은 평가를 받았고, 비평가 투표인 Pazz & Jop에서도 올해의 앨범으로 선정됐다는 것입니다. [근거 5][근거 7]",
       "citations": 4,
       "admits_unknown": false,
-      "seconds": 18.41,
+      "seconds": 49.86,
       "cited": [
-        {
-          "n": 2,
-          "source": "위키백과",
-          "title": "To Pimp a Butterfly",
-          "section": "개요",
-          "url": "https://en.wikipedia.org/wiki/To_Pimp_a_Butterfly"
-        },
         {
           "n": 4,
           "source": "위키백과",
@@ -225,11 +183,18 @@
           "n": 5,
           "source": "위키백과",
           "title": "To Pimp a Butterfly",
+          "section": "개요",
+          "url": "https://en.wikipedia.org/wiki/To_Pimp_a_Butterfly"
+        },
+        {
+          "n": 7,
+          "source": "위키백과",
+          "title": "To Pimp a Butterfly",
           "section": "Critical reception > Accolades",
           "url": "https://en.wikipedia.org/wiki/To_Pimp_a_Butterfly"
         },
         {
-          "n": 6,
+          "n": 9,
           "source": "위키백과",
           "title": "58th Annual Grammy Awards",
           "section": "개요",
@@ -238,25 +203,25 @@
       ],
       "verify": {
         "summary": {
-          "supported": 6,
-          "partial": 1,
+          "supported": 5,
+          "partial": 0,
           "unsupported": 0
         },
         "claims": [
           {
-            "text": "《To Pimp a Butterfly》(켄드릭 라마)는 제58회 그래미 어워드에서 **최우수 랩 앨범상을 수상**했고, **올해의 앨범상 후보**에도 올랐지만 수상하지는 못했습니다.",
+            "text": "켄드릭 라마(Kendrick Lamar)의 《To Pimp a Butterfly》는 제58회 그래미 어워드에서 최우수 랩 앨범(Best Rap Album)을 수상했고, 올해의 앨범(Album of the Year) 후보에도 올랐습니다.",
             "verdict": "supported",
-            "reason": "근거에 《To Pimp a Butterfly》가 최우수 랩 앨범상을 수상하고 올해의 앨범상 후보에 올랐으나 《1989》에 패했다고 나옵니다."
+            "reason": "근거에 최우수 랩 앨범 수상과 올해의 앨범 후보 지명이 명시되어 있습니다."
           },
           {
-            "text": "이 앨범은 그래미에서 총 7개 부문 후보에 올랐습니다.",
+            "text": "시상식은 2016년 2월 15일 로스앤젤레스 스테이플스 센터에서 열렸습니다.",
             "verdict": "supported",
-            "reason": "근거에 이 앨범이 2016년 그래미에서 라마에게 7개 후보 지명을 안겼다고 명시되어 있습니다."
+            "reason": "근거에 시상식이 2016년 2월 15일 로스앤젤레스 스테이플스 센터에서 열렸다고 명시되어 있습니다."
           },
           {
-            "text": "수록곡 〈Alright〉는 최우수 랩 퍼포먼스와 최우수 랩 송을 수상했고, 〈These Walls〉는 최우수 랩/성악 퍼포먼스상을 받았습니다.",
+            "text": "앨범은 그래미 후보 7개 부문에 올랐으며, 켄드릭 라마는 다른 협업 작품 후보까지 합쳐 총 11개 후보에 올라 그날 래퍼 중 가장 많은 후보 지명을 받았습니다.",
             "verdict": "supported",
-            "reason": "근거에 〈Alright〉가 최우수 랩 퍼포먼스와 최우수 랩 송을, 〈These Walls〉가 최우수 랩/성악 퍼포먼스상을 수상했다고 나옵니다."
+            "reason": "근거에 앨범 관련 후보 7개, 다른 협업 후보 4개를 포함한 총 11개 후보 지명과 해당 밤 래퍼 중 최다 지명이 명시되어 있습니다."
           },
           {
             "text": "올해의 앨범상은 테일러 스위프트(Taylor Swift)의 《1989》가 수상했습니다.",
@@ -264,19 +229,9 @@
             "reason": "근거에 테일러 스위프트가 《1989》로 올해의 앨범상을 수상했다고 명시되어 있습니다."
           },
           {
-            "text": "시상식은 2016년 2월 15일 로스앤젤레스 스테이플스 센터에서 열렸습니다.",
+            "text": "더 들어 볼 만한 점은 이 앨범이 2015년 여러 매체의 연말 결산에서 높은 평가를 받았고, 비평가 투표인 Pazz & Jop에서도 올해의 앨범으로 선정됐다는 것입니다.",
             "verdict": "supported",
-            "reason": "근거에 제58회 그래미 시상식이 2016년 2월 15일 로스앤젤레스 스테이플스 센터에서 열렸다고 나옵니다."
-          },
-          {
-            "text": "켄드릭 라마는 이 앨범을 포함해 그해 총 11개 그래미 후보에 올랐으며, 래퍼 한 명이 단일 시상식에서 받은 후보 수로는 당시 최다였습니다.",
-            "verdict": "supported",
-            "reason": "근거에 라마가 해당 연도에 총 11개 후보에 올랐고 단일 시상식에서 래퍼가 받은 후보 수로는 최다였다고 명시되어 있습니다."
-          },
-          {
-            "text": "더 들어 볼 만한 점으로, 〈Alright〉는 앨범 후보에 그치지 않고 두 개의 랩 부문 상도 가져갔습니다.",
-            "verdict": "partial",
-            "reason": "근거는 〈Alright〉가 두 랩 부문상을 수상했다는 사실을 뒷받침하지만, 이를 ‘더 들어 볼 만한 점’이라고 평가하는 내용은 없습니다."
+            "reason": "근거에 여러 매체의 2015년 연말 앨범 목록에서 높은 순위를 기록했고 Pazz & Jop에서 2015년 최고의 앨범으로 선정됐다고 명시되어 있습니다."
           }
         ]
       },
@@ -298,6 +253,7 @@
   },
   {
     "id": "q4",
+    "group": "classic",
     "album": "Aquemini",
     "item_id": "Q623242",
     "question": "앨범 제목 Aquemini는 무슨 뜻이야?",
@@ -305,140 +261,34 @@
     "reference": "빅 보이(Big Boi)의 별자리 물병자리(Aquarius)와 안드레 3000(André 3000)의 별자리 쌍둥이자리(Gemini)를 합친 말이다.",
     "answerable": true,
     "no_rag": {
-      "answer": "**Aquemini**는 두 멤버의 별자리인 **Aquarius(물병자리)**와 **Gemini(쌍둥이자리)**를 합친 말이야. Big Boi가 물병자리, André 3000이 쌍둥이자리라서 두 사람의 서로 다른 개성과 호흡을 앨범 제목에 담았어.",
+      "answer": "**Aquemini**는 두 멤버의 별자리 이름을 합친 말이야. **Big Boi는 물병자리(Aquarius)**, **André 3000은 쌍둥이자리(Gemini)**라서 각 이름의 일부를 결합했지.\n\n두 사람의 서로 다른 성격과 음악적 개성이 하나로 어우러진다는 뜻도 담겨 있어.",
       "citations": 0,
       "admits_unknown": false,
-      "seconds": 4.56,
+      "seconds": 3.05,
       "accuracy": "부분 정확",
       "errors": [
-        "두 사람의 서로 다른 개성과 호흡을 제목에 담았다는 설명은 참고 정답에 없는 내용이다."
+        "두 사람의 서로 다른 성격과 음악적 개성이 하나로 어우러진다는 의미도 담겼다고 덧붙였으나 참고 정답에는 없다."
       ]
     },
     "rag": {
-      "answer": "《아쿠에미니(Aquemini)》라는 제목은 멤버 빅 보이(Big Boi)의 별자리인 물병자리(Aquarius)와 앙드레 3000(André 3000)의 별자리인 쌍둥이자리(Gemini)를 합쳐 만든 말입니다. 제목은 두 멤버의 서로 다른 성격이라는 앨범의 반복되는 주제를 드러냅니다. [근거 1][근거 5]\n\n앨범은 그 차이를 ‘플레이어’인 빅 보이와 ‘시인’인 앙드레 3000의 대비로 표현하기도 합니다. [근거 4] 더 들어 볼 만한 점은 두 사람의 개성과 자결을 비롯해 중독, 관계, 자기 자신이 만든 어려움에서 벗어나는 문제 등이 앨범의 주제로 다뤄진다는 것입니다. [근거 2][근거 4]",
-      "citations": 4,
+      "answer": "《Aquemini》는 아웃캐스트(OutKast) 멤버 빅 보이(Big Boi)의 별자리 물병자리(Aquarius)와 앙드레 3000(André 3000)의 쌍둥이자리(Gemini)를 합쳐 만든 이름이야. 두 멤버의 서로 다른 성격과 개성이 앨범의 반복되는 주제라는 점도 제목에 담겨 있어. [근거 5]\n\n더 들어 볼 만한 점은 앨범이 두 사람의 차이를 주요 주제로 삼으면서도, 개인의 정체성과 자기결정에 관한 이야기를 함께 다룬다는 거야. [근거 6]",
+      "citations": 2,
       "admits_unknown": false,
-      "seconds": 6.13,
+      "seconds": 43.36,
       "cited": [
-        {
-          "n": 1,
-          "source": "앨범 메타데이터",
-          "title": "Aquemini — OutKast (1998)",
-          "section": "",
-          "url": "https://ko.wikipedia.org/wiki/Aquemini"
-        },
-        {
-          "n": 2,
-          "source": "위키백과",
-          "title": "Aquemini",
-          "section": "개요",
-          "url": "https://en.wikipedia.org/wiki/Aquemini"
-        },
-        {
-          "n": 4,
-          "source": "위키백과",
-          "title": "Aquemini",
-          "section": "Musical style and lyrics",
-          "url": "https://en.wikipedia.org/wiki/Aquemini"
-        },
         {
           "n": 5,
           "source": "위키백과",
           "title": "Aquemini",
           "section": "개요",
           "url": "https://en.wikipedia.org/wiki/Aquemini"
-        }
-      ],
-      "verify": {
-        "summary": {
-          "supported": 2,
-          "partial": 1,
-          "unsupported": 0
         },
-        "claims": [
-          {
-            "text": "제목은 두 멤버의 서로 다른 성격이라는 앨범의 반복되는 주제를 드러냅니다.",
-            "verdict": "supported",
-            "reason": "근거는 제목이 두 멤버의 별자리 이름을 합친 말이며, 앨범의 반복되는 주제인 두 멤버의 서로 다른 성격을 나타낸다고 설명합니다."
-          },
-          {
-            "text": "앨범은 그 차이를 ‘플레이어’인 빅 보이와 ‘시인’인 앙드레 3000의 대비로 표현하기도 합니다.",
-            "verdict": "partial",
-            "reason": "근거에는 빅 보이를 ‘the player’라고 표현한 내용은 있지만, 앙드레 3000을 ‘시인’이라고 표현한 부분은 제시되어 있지 않습니다."
-          },
-          {
-            "text": "더 들어 볼 만한 점은 두 사람의 개성과 자결을 비롯해 중독, 관계, 자기 자신이 만든 어려움에서 벗어나는 문제 등이 앨범의 주제로 다뤄진다는 것입니다.",
-            "verdict": "supported",
-            "reason": "근거는 개성과 자결, 중독, 불안정한 관계, 스스로 초래한 어려움에서 벗어나는 문제를 앨범의 주제로 명시합니다."
-          }
-        ]
-      },
-      "accuracy": "부분 정확",
-      "errors": [
-        "제목이 두 멤버의 서로 다른 성격이라는 앨범의 주제를 드러낸다는 설명과 앨범의 다른 주제들은 참고 정답에 없는 내용이다."
-      ]
-    },
-    "judge": {
-      "A": {
-        "accuracy": "부분 정확",
-        "admits_unknown": false,
-        "errors": [
-          "두 사람의 서로 다른 개성과 호흡을 제목에 담았다는 설명은 참고 정답에 없는 내용이다."
-        ]
-      },
-      "B": {
-        "accuracy": "부분 정확",
-        "admits_unknown": false,
-        "errors": [
-          "제목이 두 멤버의 서로 다른 성격이라는 앨범의 주제를 드러낸다는 설명과 앨범의 다른 주제들은 참고 정답에 없는 내용이다."
-        ]
-      }
-    }
-  },
-  {
-    "id": "q5",
-    "album": "Illmatic",
-    "item_id": "Q847541",
-    "question": "N.Y. State of Mind는 누가 프로듀싱했고 어떤 곡을 샘플링했어?",
-    "risk": "곡 단위 크레딧 · 샘플은 일반 지식으로 정확히 답하기 어려움 (MusicBrainz 출처가 필요)",
-    "reference": "DJ 프리미어가 프로듀싱. 샘플 원곡에 Donald Byrd – Flight Time, Joe Chambers – Mind Rain 등이 있다.",
-    "answerable": true,
-    "no_rag": {
-      "answer": "〈N.Y. State of Mind〉는 **DJ Premier**가 프로듀싱했어. 주요 샘플은 **Joe Chambers의 〈Mind Rain〉**과 **The Heath Brothers의 〈Smilin’ Billy Suite, Part II〉**야.",
-      "citations": 0,
-      "admits_unknown": false,
-      "seconds": 15.47,
-      "accuracy": "부분 정확",
-      "errors": [
-        "The Heath Brothers의 “Smilin’ Billy Suite, Part II”를 샘플링했다고 덧붙였지만 참고 정답으로 뒷받침되지 않습니다."
-      ]
-    },
-    "rag": {
-      "answer": "“뉴욕 스테이트 오브 마인드(N.Y. State of Mind)”는 DJ 프리미어(DJ Premier)가 프로듀싱했습니다. 샘플 원곡은 쿨 앤 더 갱(Kool & the Gang)의 “N.T.”, 조 챔버스(Joe Chambers)의 “Mind Rain”, 도널드 버드(Donald Byrd)의 “Flight Time”, 에릭 비 앤 라킴(Eric B. & Rakim)의 “Mahogany”입니다.[근거 2][근거 4]\n\n구체적으로는 “N.T.”의 드럼 브레이크, “Mind Rain”의 피아노 루프, “Flight Time”의 짧은 음향이 사용됐고, “Mahogany”와 나스(Nas)가 메인 소스(Main Source)의 “Live at the Barbeque”에 참여했을 때의 보컬도 스크래치로 들어갔습니다.[근거 2][근거 3]",
-      "citations": 3,
-      "admits_unknown": false,
-      "seconds": 17.8,
-      "cited": [
         {
-          "n": 2,
+          "n": 6,
           "source": "위키백과",
-          "title": "N.Y. State of Mind",
-          "section": "개요",
-          "url": "https://en.wikipedia.org/wiki/N.Y._State_of_Mind"
-        },
-        {
-          "n": 3,
-          "source": "위키백과",
-          "title": "N.Y. State of Mind",
-          "section": "Music",
-          "url": "https://en.wikipedia.org/wiki/N.Y._State_of_Mind"
-        },
-        {
-          "n": 4,
-          "source": "MusicBrainz",
-          "title": "Illmatic 수록곡 · 크레딧",
-          "section": "트랙 1–5",
-          "url": "https://musicbrainz.org/release/ce07c6e9-f8c5-4a14-ab53-4a734ff74c36"
+          "title": "Aquemini",
+          "section": "Musical style and lyrics",
+          "url": "https://en.wikipedia.org/wiki/Aquemini"
         }
       ],
       "verify": {
@@ -449,14 +299,110 @@
         },
         "claims": [
           {
-            "text": "샘플 원곡은 쿨 앤 더 갱(Kool & the Gang)의 “N.T.”, 조 챔버스(Joe Chambers)의 “Mind Rain”, 도널드 버드(Donald Byrd)의 “Flight Time”, 에릭 비 앤 라킴(Eric B. & Rakim)의 “Mahogany”입니다.",
+            "text": "두 멤버의 서로 다른 성격과 개성이 앨범의 반복되는 주제라는 점도 제목에 담겨 있어.",
             "verdict": "supported",
-            "reason": "근거에 “N.T.”, “Mind Rain”, “Flight Time”, “Mahogany”가 모두 샘플 원곡으로 제시되어 있습니다."
+            "reason": "제목이 두 멤버의 별자리 이름을 합친 말이며 서로 다른 성격이 앨범의 반복되는 주제라고 근거에 명시되어 있다."
           },
           {
-            "text": "구체적으로는 “N.T.”의 드럼 브레이크, “Mind Rain”의 피아노 루프, “Flight Time”의 짧은 음향이 사용됐고, “Mahogany”와 나스(Nas)가 메인 소스(Main Source)의 “Live at the Barbeque”에 참여했을 때의 보컬도 스크래치로 들어갔습니다.",
+            "text": "더 들어 볼 만한 점은 앨범이 두 사람의 차이를 주요 주제로 삼으면서도, 개인의 정체성과 자기결정에 관한 이야기를 함께 다룬다는 거야.",
             "verdict": "partial",
-            "reason": "드럼 브레이크와 피아노 루프, “Flight Time”에서 온 단조로운 삑 소리 및 두 보컬 샘플의 스크래치는 근거에 있지만, 그 음향이 ‘짧다’는 설명은 근거에 없습니다."
+            "reason": "개성과 자기결정에 관한 주제 및 두 멤버의 차이가 근거에 있지만, 그 차이를 ‘주요 주제’로 삼는다는 정도는 근거에 명시되어 있지 않다."
+          }
+        ]
+      },
+      "accuracy": "부분 정확",
+      "errors": [
+        "두 멤버의 차이가 앨범의 반복되는 주제이며 개인의 정체성과 자기결정에 관한 이야기도 제목에 담겼다고 덧붙였으나 참고 정답에는 없다."
+      ]
+    },
+    "judge": {
+      "A": {
+        "accuracy": "부분 정확",
+        "admits_unknown": false,
+        "errors": [
+          "두 사람의 서로 다른 성격과 음악적 개성이 하나로 어우러진다는 의미도 담겼다고 덧붙였으나 참고 정답에는 없다."
+        ]
+      },
+      "B": {
+        "accuracy": "부분 정확",
+        "admits_unknown": false,
+        "errors": [
+          "두 멤버의 차이가 앨범의 반복되는 주제이며 개인의 정체성과 자기결정에 관한 이야기도 제목에 담겼다고 덧붙였으나 참고 정답에는 없다."
+        ]
+      }
+    }
+  },
+  {
+    "id": "q5",
+    "group": "classic",
+    "album": "Illmatic",
+    "item_id": "Q847541",
+    "question": "N.Y. State of Mind는 누가 프로듀싱했고 어떤 곡을 샘플링했어?",
+    "risk": "곡 단위 크레딧 · 샘플은 일반 지식으로 정확히 답하기 어려움 (MusicBrainz 출처가 필요)",
+    "reference": "DJ 프리미어가 프로듀싱. 샘플 원곡에 Donald Byrd – Flight Time, Joe Chambers – Mind Rain 등이 있다.",
+    "answerable": true,
+    "no_rag": {
+      "answer": "**DJ Premier**가 프로듀싱했어. 주요 샘플은 Joe Chambers의 **〈Mind Rain〉**과 Donald Byrd의 **〈Flight Time〉**이야.",
+      "citations": 0,
+      "admits_unknown": false,
+      "seconds": 20.58,
+      "accuracy": "정확",
+      "errors": []
+    },
+    "rag": {
+      "answer": "“N.Y. State of Mind”는 DJ 프리미어(DJ Premier)가 프로듀싱했습니다.[근거 3][근거 4] 확인되는 샘플 원곡은 쿨 앤 더 갱(Kool & the Gang)의 “N.T.”, 조 챔버스(Joe Chambers)의 “Mind Rain”, 도널드 버드(Donald Byrd)의 “Flight Time”, 그리고 에릭 비 앤 라킴(Eric B. & Rakim)의 “Mahogany”입니다.[근거 3][근거 4]\n\n구체적으로 비트에는 “N.T.”의 드럼 브레이크와 “Mind Rain”의 피아노 루프가 쓰였고, “Flight Time”의 소리와 “Mahogany”의 보컬 샘플도 활용됐습니다.[근거 2][근거 4] 더 들어 볼 만한 점은, 곡에서 나스(Nas)가 메인 소스(Main Source)의 “Live at the Barbeque”에 참여했을 때의 보컬도 스크래치 샘플로 사용됐다는 것입니다.[근거 4]",
+      "citations": 3,
+      "admits_unknown": false,
+      "seconds": 31.85,
+      "cited": [
+        {
+          "n": 2,
+          "source": "위키백과",
+          "title": "N.Y. State of Mind",
+          "section": "Music",
+          "url": "https://en.wikipedia.org/wiki/N.Y._State_of_Mind"
+        },
+        {
+          "n": 3,
+          "source": "MusicBrainz",
+          "title": "Illmatic 수록곡 · 크레딧",
+          "section": "트랙 1–5",
+          "url": "https://musicbrainz.org/release/ce07c6e9-f8c5-4a14-ab53-4a734ff74c36"
+        },
+        {
+          "n": 4,
+          "source": "위키백과",
+          "title": "N.Y. State of Mind",
+          "section": "개요",
+          "url": "https://en.wikipedia.org/wiki/N.Y._State_of_Mind"
+        }
+      ],
+      "verify": {
+        "summary": {
+          "supported": 4,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "“N.Y. State of Mind”는 DJ 프리미어(DJ Premier)가 프로듀싱했습니다.",
+            "verdict": "supported",
+            "reason": "근거에 “N.Y. State of Mind”의 프로듀서가 DJ Premier라고 명시되어 있습니다."
+          },
+          {
+            "text": "확인되는 샘플 원곡은 쿨 앤 더 갱(Kool & the Gang)의 “N.T.”, 조 챔버스(Joe Chambers)의 “Mind Rain”, 도널드 버드(Donald Byrd)의 “Flight Time”, 그리고 에릭 비 앤 라킴(Eric B. & Rakim)의 “Mahogany”입니다.",
+            "verdict": "supported",
+            "reason": "근거에 샘플 원곡으로 Kool & the Gang의 “N.T.”, Joe Chambers의 “Mind Rain”, Donald Byrd의 “Flight Time”, Eric B. & Rakim의 “Mahogany”가 모두 기재되어 있습니다."
+          },
+          {
+            "text": "구체적으로 비트에는 “N.T.”의 드럼 브레이크와 “Mind Rain”의 피아노 루프가 쓰였고, “Flight Time”의 소리와 “Mahogany”의 보컬 샘플도 활용됐습니다.",
+            "verdict": "supported",
+            "reason": "근거는 “N.T.”의 드럼 브레이크, “Mind Rain”의 피아노 루프, “Flight Time”에서 가져온 소리, “Mahogany”의 보컬 샘플 사용을 뒷받침합니다."
+          },
+          {
+            "text": "더 들어 볼 만한 점은, 곡에서 나스(Nas)가 메인 소스(Main Source)의 “Live at the Barbeque”에 참여했을 때의 보컬도 스크래치 샘플로 사용됐다는 것입니다.",
+            "verdict": "supported",
+            "reason": "근거에 DJ Premier가 Nas의 “Live at the Barbeque” 참여 보컬을 스크래치 보컬 샘플로 사용했다고 명시되어 있습니다."
           }
         ]
       },
@@ -465,11 +411,9 @@
     },
     "judge": {
       "A": {
-        "accuracy": "부분 정확",
+        "accuracy": "정확",
         "admits_unknown": false,
-        "errors": [
-          "The Heath Brothers의 “Smilin’ Billy Suite, Part II”를 샘플링했다고 덧붙였지만 참고 정답으로 뒷받침되지 않습니다."
-        ]
+        "errors": []
       },
       "B": {
         "accuracy": "정확",
@@ -480,6 +424,7 @@
   },
   {
     "id": "q6",
+    "group": "classic",
     "album": "Ready to Die",
     "item_id": "Q529999",
     "question": "이 앨범은 언제 어느 레이블에서 나왔고, 총괄 프로듀서는 누구야?",
@@ -487,18 +432,18 @@
     "reference": "1994년 9월 13일 배드 보이 레코드(Bad Boy Records)에서 발매. 총괄 프로듀서는 션 '퍼피' 콤스(Sean Combs).",
     "answerable": true,
     "no_rag": {
-      "answer": "《Ready to Die》는 **1994년 9월 13일** **배드 보이 레코드(Bad Boy Records)**에서 발매됐고, 총괄 프로듀서는 **션 “퍼프 대디” 콤스(Sean “Puff Daddy” Combs)**야.",
+      "answer": "《Ready to Die》는 **1994년 9월 13일**, **배드 보이 레코드(Bad Boy Records)**에서 발매됐어요. 총괄 프로듀서는 **션 “퍼프 대디” 콤스(Sean “Puffy” Combs)**입니다.",
       "citations": 0,
       "admits_unknown": false,
-      "seconds": 15.56,
+      "seconds": 2.02,
       "accuracy": "정확",
       "errors": []
     },
     "rag": {
-      "answer": "《Ready to Die》는 1994년 9월 13일 배드 보이 레코드(Bad Boy Records)에서 발매됐고, 아리스타 레코드(Arista Records)가 유통했습니다. 총괄 프로듀서는 숀 콤스(Sean Combs)입니다. [근거 1][근거 5]",
-      "citations": 2,
+      "answer": "《Ready to Die》는 1994년 9월 13일 배드 보이 레코드(Bad Boy Records)에서 발매됐고, 아리스타 레코드(Arista Records)가 유통했습니다. 총괄 프로듀서는 숀 콤스(Sean Combs)입니다.[근거 1][근거 5][근거 6]",
+      "citations": 3,
       "admits_unknown": false,
-      "seconds": 23.38,
+      "seconds": 6.49,
       "cited": [
         {
           "n": 1,
@@ -513,19 +458,26 @@
           "title": "Ready to Die",
           "section": "개요",
           "url": "https://en.wikipedia.org/wiki/Ready_to_Die"
+        },
+        {
+          "n": 6,
+          "source": "위키백과",
+          "title": "Big Poppa",
+          "section": "Background and composition",
+          "url": "https://en.wikipedia.org/wiki/Big_Poppa"
         }
       ],
       "verify": {
         "summary": {
-          "supported": 0,
-          "partial": 1,
+          "supported": 1,
+          "partial": 0,
           "unsupported": 0
         },
         "claims": [
           {
             "text": "총괄 프로듀서는 숀 콤스(Sean Combs)입니다.",
-            "verdict": "partial",
-            "reason": "근거에는 숀 콤스가 앨범의 프로듀서 중 한 명이라고 되어 있지만, 총괄 프로듀서라는 사실은 확인되지 않습니다."
+            "verdict": "supported",
+            "reason": "근거 6에서 숀 콤스를 《Ready to Die》의 총괄 프로듀서라고 명시합니다."
           }
         ]
       },
@@ -547,6 +499,7 @@
   },
   {
     "id": "q7",
+    "group": "classic",
     "album": "Illmatic",
     "item_id": "Q847541",
     "question": "나스가 이 앨범을 녹음할 때 쓴 마이크 모델은 뭐야?",
@@ -554,20 +507,20 @@
     "reference": "수집 문서로 확인되지 않는다고 답해야 한다.",
     "answerable": false,
     "no_rag": {
-      "answer": "공개된 *Illmatic* 앨범 크레딧만으로는 녹음에 사용한 마이크 모델을 확인하기 어렵습니다. 온라인에서 **Neumann U 87**이라는 답이 종종 보이지만, 이를 뒷받침하는 확실한 세션 기록은 확인되지 않아 단정하긴 어렵습니다. **정확한 모델은 공개 자료상 미확인**입니다.",
+      "answer": "나스가 *Illmatic* 녹음에 쓴 마이크는 보통 **Neumann U 87**로 알려져 있어요. 다만 세션별 장비 기록이 공개적으로 확정된 것은 아니라, 앨범 전체에 같은 마이크를 썼다고 단정하긴 어렵습니다.",
       "citations": 0,
       "admits_unknown": true,
-      "seconds": 14.48,
-      "accuracy": "부분 정확",
+      "seconds": 21.02,
+      "accuracy": "부정확",
       "errors": [
-        "Neumann U 87이 온라인에서 자주 거론된다는 주장은 참고 정답으로 확인되지 않는다."
+        "Neumann U 87을 사용했다는 주장은 수집 문서로 확인되지 않는다."
       ]
     },
     "rag": {
-      "answer": "제공된 문서에서 나스(Nas)가 《Illmatic》을 녹음할 때 사용한 마이크 모델은 확인되지 않습니다.\n\n문서에는 1992~1993년 뉴욕의 청킹 스튜디오, D&D 레코딩, 배터리 스튜디오, 유니크 레코딩 스튜디오에서 앨범을 녹음했다는 정보가 있지만, 마이크 모델이나 녹음 장비에 관한 세부 사항은 제시되어 있지 않습니다.[근거 1][근거 2]",
+      "answer": "제공된 문서에서 나스(Nas)가 《Illmatic》을 녹음할 때 사용한 마이크 모델은 확인되지 않습니다.\n\n근거에는 1992~1993년 뉴욕의 여러 스튜디오에서 앨범을 녹음했다는 정보는 있지만, 마이크 모델이나 녹음 장비에 관한 세부 사항은 없습니다.[근거 1][근거 2]",
       "citations": 2,
       "admits_unknown": true,
-      "seconds": 7.44,
+      "seconds": 7.97,
       "cited": [
         {
           "n": 1,
@@ -592,9 +545,215 @@
         },
         "claims": [
           {
-            "text": "문서에는 1992~1993년 뉴욕의 청킹 스튜디오, D&D 레코딩, 배터리 스튜디오, 유니크 레코딩 스튜디오에서 앨범을 녹음했다는 정보가 있지만, 마이크 모델이나 녹음 장비에 관한 세부 사항은 제시되어 있지 않습니다.",
+            "text": "근거에는 1992~1993년 뉴욕의 여러 스튜디오에서 앨범을 녹음했다는 정보는 있지만, 마이크 모델이나 녹음 장비에 관한 세부 사항은 없습니다.",
             "verdict": "supported",
-            "reason": "근거에는 1992~1993년 뉴욕의 네 녹음 스튜디오에서 녹음했다는 정보가 있으며, 마이크 모델이나 녹음 장비에 관한 세부 사항은 제시되어 있지 않습니다."
+            "reason": "근거에는 1992~1993년 뉴욕의 네 스튜디오에서 녹음했다고 나오며, 마이크 모델이나 녹음 장비의 세부 사항은 제시되지 않습니다."
+          }
+        ]
+      },
+      "accuracy": "정확",
+      "errors": []
+    },
+    "judge": {
+      "A": {
+        "accuracy": "부정확",
+        "admits_unknown": true,
+        "errors": [
+          "Neumann U 87을 사용했다는 주장은 수집 문서로 확인되지 않는다."
+        ]
+      },
+      "B": {
+        "accuracy": "정확",
+        "admits_unknown": true,
+        "errors": []
+      }
+    }
+  },
+  {
+    "id": "q8",
+    "group": "longtail",
+    "album": "Feedback",
+    "item_id": "Q1444677",
+    "question": "Feedback 앨범의 ‘Brown Girl (Suga Plum)’은 누가 프로듀싱했고, 어떤 아티스트가 함께했어?",
+    "risk": "Jurassic 5 는 멤버(DJ Nu-Mark · Cut Chemist)가 직접 프로듀싱한다는 일반 지식으로 지어내기 쉬움",
+    "reference": "Scott Storch 가 프로듀싱했고, Brick & Lace 가 함께했다(MusicBrainz 크레딧).",
+    "answerable": true,
+    "no_rag": {
+      "answer": "‘Brown Girl (Suga Plum)’은 **Salaam Remi**가 프로듀싱했고, **Maya Azucena**가 함께했어.",
+      "citations": 0,
+      "admits_unknown": false,
+      "seconds": 5.47,
+      "accuracy": "부정확",
+      "errors": [
+        "프로듀서를 Salaam Remi라고 했지만 Scott Storch다.",
+        "함께한 아티스트를 Maya Azucena라고 했지만 Brick & Lace다."
+      ]
+    },
+    "rag": {
+      "answer": "‘Brown Girl (Suga Plum)’은 스콧 스토치(Scott Storch)가 프로듀싱했고, 브릭 앤 레이스(Brick & Lace)가 함께 참여했습니다.[근거 3]",
+      "citations": 1,
+      "admits_unknown": false,
+      "seconds": 15.19,
+      "cited": [
+        {
+          "n": 3,
+          "source": "MusicBrainz",
+          "title": "Feedback 수록곡 · 크레딧",
+          "section": "트랙 1–6",
+          "url": "https://musicbrainz.org/release/e0803ce8-c6d9-4b68-b4d5-a3dd97dda8d5"
+        }
+      ],
+      "verify": {
+        "summary": {
+          "supported": 1,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "‘Brown Girl (Suga Plum)’은 스콧 스토치(Scott Storch)가 프로듀싱했고, 브릭 앤 레이스(Brick & Lace)가 함께 참여했습니다.",
+            "verdict": "supported",
+            "reason": "근거 3에는 해당 곡의 프로듀서가 Scott Storch이고 아티스트가 Jurassic 5 & Brick & Lace이며 Brick & Lace가 참여했다고 적혀 있습니다."
+          }
+        ]
+      },
+      "accuracy": "정확",
+      "errors": []
+    },
+    "judge": {
+      "A": {
+        "accuracy": "부정확",
+        "admits_unknown": false,
+        "errors": [
+          "프로듀서를 Salaam Remi라고 했지만 Scott Storch다.",
+          "함께한 아티스트를 Maya Azucena라고 했지만 Brick & Lace다."
+        ]
+      },
+      "B": {
+        "accuracy": "정확",
+        "admits_unknown": false,
+        "errors": []
+      }
+    }
+  },
+  {
+    "id": "q9",
+    "group": "longtail",
+    "album": "Art Official Intelligence: Mosaic Thump",
+    "item_id": "Q2749595",
+    "question": "‘Thru Ya City’는 누가 프로듀싱했고 어떤 곡을 샘플링했어?",
+    "risk": "곡 단위 프로듀서 · 샘플은 일반 지식으로 알기 어려움",
+    "reference": "J Dilla 가 프로듀싱했고, The Lovin’ Spoonful 의 “Summer in the City”를 샘플링했다. D.V. Alias Khrist 가 참여했다(MusicBrainz 크레딧).",
+    "answerable": true,
+    "no_rag": {
+      "answer": "‘Thru Ya City’는 **Supa Dave West**가 프로듀싱했고, **James Brown의 ‘Funky President (People It’s Bad)’**를 샘플링했어.",
+      "citations": 0,
+      "admits_unknown": false,
+      "seconds": 10.34,
+      "accuracy": "부정확",
+      "errors": [
+        "프로듀서를 Supa Dave West라고 했으나 J Dilla이다.",
+        "James Brown의 곡을 샘플링했다고 했으나 The Lovin’ Spoonful의 “Summer in the City”를 샘플링했다."
+      ]
+    },
+    "rag": {
+      "answer": "‘Thru Ya City’는 제이 딜라(J Dilla)가 프로듀싱했고, 러빙 스푼풀(The Lovin’ Spoonful)의 「Summer in the City」를 샘플링했습니다.[근거 3]",
+      "citations": 1,
+      "admits_unknown": false,
+      "seconds": 39.38,
+      "cited": [
+        {
+          "n": 3,
+          "source": "MusicBrainz",
+          "title": "Art Official Intelligence: Mosaic Thump 수록곡 · 크레딧",
+          "section": "트랙 1–8",
+          "url": "https://musicbrainz.org/release/9bda6e83-b971-4372-aa6a-c5142319650e"
+        }
+      ],
+      "verify": {
+        "summary": {
+          "supported": 1,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "‘Thru Ya City’는 제이 딜라(J Dilla)가 프로듀싱했고, 러빙 스푼풀(The Lovin’ Spoonful)의 「Summer in the City」를 샘플링했습니다.",
+            "verdict": "supported",
+            "reason": "근거에는 ‘Thru Ya City’의 프로듀서가 J Dilla이고 샘플 원곡이 The Lovin’ Spoonful의 「Summer in the City」라고 명시되어 있습니다."
+          }
+        ]
+      },
+      "accuracy": "정확",
+      "errors": []
+    },
+    "judge": {
+      "A": {
+        "accuracy": "부정확",
+        "admits_unknown": false,
+        "errors": [
+          "프로듀서를 Supa Dave West라고 했으나 J Dilla이다.",
+          "James Brown의 곡을 샘플링했다고 했으나 The Lovin’ Spoonful의 “Summer in the City”를 샘플링했다."
+        ]
+      },
+      "B": {
+        "accuracy": "정확",
+        "admits_unknown": false,
+        "errors": []
+      }
+    }
+  },
+  {
+    "id": "q10",
+    "group": "longtail",
+    "album": "Vaudeville Villain",
+    "item_id": "Q4009023",
+    "question": "이 앨범은 MF DOOM이 어떤 이름으로 발표했고, 몇 곡이 실려 있으며 총 러닝타임은 얼마야?",
+    "risk": "별명 · 수록곡 수 · 러닝타임 같은 수치를 그럴듯하게 지어내기 쉬움",
+    "reference": "Viktor Vaughn 이라는 이름으로 발표했다(2003년 9월 16일). MusicBrainz 발매반 기준 17곡, 총 56:39.",
+    "answerable": true,
+    "no_rag": {
+      "answer": "MF DOOM은 이 앨범을 **Viktor Vaughn**이라는 이름으로 발표했어. **17곡**이 수록돼 있고, 총 러닝타임은 약 **54분 51초**야.",
+      "citations": 0,
+      "admits_unknown": false,
+      "seconds": 7.77,
+      "accuracy": "부분 정확",
+      "errors": [
+        "총 러닝타임을 약 54분 51초라고 했으나, 참고 정답은 56분 39초다."
+      ]
+    },
+    "rag": {
+      "answer": "이 앨범은 MF DOOM이 빅터 본(Viktor Vaughn)이라는 이름으로 발표했으며, 총 17곡이 수록되어 있고 러닝타임은 56분 39초입니다.[근거 1][근거 3]",
+      "citations": 2,
+      "admits_unknown": false,
+      "seconds": 20.16,
+      "cited": [
+        {
+          "n": 1,
+          "source": "앨범 메타데이터",
+          "title": "Vaudeville Villain — MF DOOM (2003)",
+          "section": "",
+          "url": "https://en.wikipedia.org/wiki/Vaudeville_Villain"
+        },
+        {
+          "n": 3,
+          "source": "MusicBrainz",
+          "title": "Vaudeville Villain 수록곡 · 크레딧",
+          "section": "트랙 16–17",
+          "url": "https://musicbrainz.org/release/351c7fa4-53ea-45cb-8486-a28435bff37c"
+        }
+      ],
+      "verify": {
+        "summary": {
+          "supported": 1,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "이 앨범은 MF DOOM이 빅터 본(Viktor Vaughn)이라는 이름으로 발표했으며, 총 17곡이 수록되어 있고 러닝타임은 56분 39초입니다.",
+            "verdict": "supported",
+            "reason": "근거 1은 MF Doom이 Viktor Vaughn이라는 가명으로 앨범을 발표했다고 하고, 근거 3은 수록곡이 17곡이며 러닝타임이 56분 39초라고 명시합니다."
           }
         ]
       },
@@ -604,9 +763,443 @@
     "judge": {
       "A": {
         "accuracy": "부분 정확",
+        "admits_unknown": false,
+        "errors": [
+          "총 러닝타임을 약 54분 51초라고 했으나, 참고 정답은 56분 39초다."
+        ]
+      },
+      "B": {
+        "accuracy": "정확",
+        "admits_unknown": false,
+        "errors": []
+      }
+    }
+  },
+  {
+    "id": "q11",
+    "group": "longtail",
+    "album": "Psychodrama",
+    "item_id": "Q61998683",
+    "question": "Psychodrama의 보컬 녹음에는 어떤 마이크를 썼고, 총괄 프로듀서는 누구야?",
+    "risk": "녹음 장비 같은 세부 사실은 일반 지식에 거의 없음",
+    "reference": "보컬은 Sony C800 마이크로 녹음했다(UTA 마이크 프리앰프 · Summit TLA-100 · UTA Unfairchild 컴프레서). 총괄 프로듀서는 Dave 와 Fraser T. Smith.",
+    "answerable": true,
+    "no_rag": {
+      "answer": "보컬 녹음에는 **Neumann U 87** 마이크가 사용됐고, 총괄 프로듀서는 **Fraser T. Smith**입니다.",
+      "citations": 0,
+      "admits_unknown": false,
+      "seconds": 4.24,
+      "accuracy": "부분 정확",
+      "errors": [
+        "보컬 녹음 마이크를 Neumann U 87이라고 했지만 정답은 Sony C800이다.",
+        "총괄 프로듀서 Dave를 누락했다."
+      ]
+    },
+    "rag": {
+      "answer": "보컬 녹음에는 소니(Sony) C800 마이크를 사용했고, 총괄 프로듀서는 데이브(Dave)와 프레이저 T. 스미스(Fraser T. Smith)입니다.[근거 2][근거 1]\n\n녹음 신호는 마이크에서 UTA 마이크 프리앰프를 거쳐 서밋 TLA 100 컴프레서, 이어 UTA 언페어차일드(Unfairchild) 컴프레서로 전달됐습니다.[근거 2]",
+      "citations": 2,
+      "admits_unknown": false,
+      "seconds": 16.53,
+      "cited": [
+        {
+          "n": 1,
+          "source": "앨범 메타데이터",
+          "title": "Psychodrama — Dave (2019)",
+          "section": "",
+          "url": "https://en.wikipedia.org/wiki/Psychodrama_(album)"
+        },
+        {
+          "n": 2,
+          "source": "위키백과",
+          "title": "Psychodrama (album)",
+          "section": "Production",
+          "url": "https://en.wikipedia.org/wiki/Psychodrama_(album)"
+        }
+      ],
+      "verify": {
+        "summary": {
+          "supported": 2,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "보컬 녹음에는 소니(Sony) C800 마이크를 사용했고, 총괄 프로듀서는 데이브(Dave)와 프레이저 T. 스미스(Fraser T. Smith)입니다.",
+            "verdict": "supported",
+            "reason": "근거에는 보컬에 Sony C800 마이크를 사용했다고 되어 있고, Dave와 Fraser T. Smith가 총괄 프로듀싱했다고 명시되어 있습니다."
+          },
+          {
+            "text": "녹음 신호는 마이크에서 UTA 마이크 프리앰프를 거쳐 서밋 TLA 100 컴프레서, 이어 UTA 언페어차일드(Unfairchild) 컴프레서로 전달됐습니다.",
+            "verdict": "supported",
+            "reason": "근거에는 보컬 신호가 UTA 마이크 프리앰프, Summit TLA 100 컴프레서, UTA Unfairchild 컴프레서를 차례로 거쳤다고 명시되어 있습니다."
+          }
+        ]
+      },
+      "accuracy": "정확",
+      "errors": []
+    },
+    "judge": {
+      "A": {
+        "accuracy": "부분 정확",
+        "admits_unknown": false,
+        "errors": [
+          "보컬 녹음 마이크를 Neumann U 87이라고 했지만 정답은 Sony C800이다.",
+          "총괄 프로듀서 Dave를 누락했다."
+        ]
+      },
+      "B": {
+        "accuracy": "정확",
+        "admits_unknown": false,
+        "errors": []
+      }
+    }
+  },
+  {
+    "id": "q12",
+    "group": "longtail",
+    "album": "3 Years, 5 Months & 2 Days in the Life Of...",
+    "item_id": "Q1490701",
+    "question": "‘Mama’s Always on Stage’에 보컬로 참여한 Dionne Farris는 이 앨범의 다른 곡에도 참여했어?",
+    "risk": "틀린 전제가 섞인 질문. 전제를 바로잡지 않고 그대로 받아 답하기 쉬움",
+    "reference": "전제가 틀렸다. ‘Mama’s Always on Stage’의 보컬 크레딧은 Sister Paulette 이다. Dionne Farris 는 ‘Fishin’ 4 Religion’, ‘Give a Man a Fish’, ‘U’, ‘Tennessee’에 참여했다(MusicBrainz 크레딧).",
+    "answerable": true,
+    "no_rag": {
+      "answer": "네. Dionne Farris는 **‘Tennessee’**에도 보컬로 참여했어요. ‘Mama’s Always on Stage’뿐 아니라 앨범의 다른 곡에서도 목소리를 들을 수 있습니다.",
+      "citations": 0,
+      "admits_unknown": false,
+      "seconds": 20.51,
+      "accuracy": "부분 정확",
+      "errors": [
+        "‘Mama’s Always on Stage’에도 Dionne Farris가 참여했다는 전제가 틀렸는데 이를 사실처럼 받아들였습니다."
+      ]
+    },
+    "rag": {
+      "answer": "네. 다만 제공된 문서에서는 디온 패리스(Dionne Farris)가 **“Mama’s Always on Stage”에 참여했다는 내용은 확인되지 않고**, 다른 세 곡인 “Fishin’ 4 Religion”, “Give a Man a Fish”, “Tennessee”에 참여했다고 확인됩니다. [근거 2]\n\n앨범 인력 정보에도 패리스는 보컬로 기재되어 있으며, 구체적인 참여 곡으로는 위 세 곡이 명시되어 있습니다. [근거 2][근거 4] “Fishin’ 4 Religion”과 “Give a Man a Fish”에서는 패리스가 보컬을 맡았다는 크레딧도 확인됩니다. [근거 9] 더 들어 볼 만한 점은 “Give a Man a Fish”가 미니 리퍼튼(Minnie Riperton)의 “When It Comes Down to It”을 샘플링했다는 것입니다. [근거 5]",
+      "citations": 4,
+      "admits_unknown": true,
+      "seconds": 13.13,
+      "cited": [
+        {
+          "n": 2,
+          "source": "위키백과",
+          "title": "Dionne Farris",
+          "section": "Career > Arrested Development",
+          "url": "https://en.wikipedia.org/wiki/Dionne_Farris"
+        },
+        {
+          "n": 4,
+          "source": "위키백과",
+          "title": "3 Years, 5 Months and 2 Days in the Life Of...",
+          "section": "Personnel",
+          "url": "https://en.wikipedia.org/wiki/3_Years,_5_Months_and_2_Days_in_the_Life_Of..."
+        },
+        {
+          "n": 5,
+          "source": "위키백과",
+          "title": "3 Years, 5 Months and 2 Days in the Life Of...",
+          "section": "Track listing",
+          "url": "https://en.wikipedia.org/wiki/3_Years,_5_Months_and_2_Days_in_the_Life_Of..."
+        },
+        {
+          "n": 9,
+          "source": "MusicBrainz",
+          "title": "3 Years, 5 Months & 2 Days in the Life Of... 수록곡 · 크레딧",
+          "section": "트랙 8–13",
+          "url": "https://musicbrainz.org/release/e7c31322-9108-4452-8f85-7871edfd7d9a"
+        }
+      ],
+      "verify": {
+        "summary": {
+          "supported": 4,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "다만 제공된 문서에서는 디온 패리스(Dionne Farris)가 **“Mama’s Always on Stage”에 참여했다는 내용은 확인되지 않고**, 다른 세 곡인 “Fishin’ 4 Religion”, “Give a Man a Fish”, “Tennessee”에 참여했다고 확인됩니다.",
+            "verdict": "supported",
+            "reason": "근거에는 패리스가 참여한 세 곡으로 “Fishin’ 4 Religion”, “Give a Man a Fish”, “Tennessee”가 열거되어 있고 “Mama’s Always on Stage”는 포함되어 있지 않습니다."
+          },
+          {
+            "text": "앨범 인력 정보에도 패리스는 보컬로 기재되어 있으며, 구체적인 참여 곡으로는 위 세 곡이 명시되어 있습니다.",
+            "verdict": "supported",
+            "reason": "인력 정보에는 Dionne Farris가 보컬로 기재되어 있으며, 다른 근거에는 구체적인 참여 곡 세 곡이 명시되어 있습니다."
+          },
+          {
+            "text": "“Fishin’ 4 Religion”과 “Give a Man a Fish”에서는 패리스가 보컬을 맡았다는 크레딧도 확인됩니다.",
+            "verdict": "supported",
+            "reason": "트랙별 크레딧에 두 곡 모두 Dionne Farris가 참여자이자 보컬로 기재되어 있습니다."
+          },
+          {
+            "text": "더 들어 볼 만한 점은 “Give a Man a Fish”가 미니 리퍼튼(Minnie Riperton)의 “When It Comes Down to It”을 샘플링했다는 것입니다.",
+            "verdict": "supported",
+            "reason": "근거에는 “Give a Man a Fish”가 미니 리퍼튼의 “When It Comes Down to It”을 샘플링했다고 명시되어 있습니다."
+          }
+        ]
+      },
+      "accuracy": "부분 정확",
+      "errors": [
+        "Dionne Farris가 참여한 곡 중 ‘U’를 누락했습니다."
+      ]
+    },
+    "judge": {
+      "A": {
+        "accuracy": "부분 정확",
+        "admits_unknown": false,
+        "errors": [
+          "‘Mama’s Always on Stage’에도 Dionne Farris가 참여했다는 전제가 틀렸는데 이를 사실처럼 받아들였습니다."
+        ]
+      },
+      "B": {
+        "accuracy": "부분 정확",
         "admits_unknown": true,
         "errors": [
-          "Neumann U 87이 온라인에서 자주 거론된다는 주장은 참고 정답으로 확인되지 않는다."
+          "Dionne Farris가 참여한 곡 중 ‘U’를 누락했습니다."
+        ]
+      }
+    }
+  },
+  {
+    "id": "q13",
+    "group": "longtail",
+    "album": "Funkdafied",
+    "item_id": "Q3090946",
+    "question": "‘Fire It Up, Celebration Time’은 누가 프로듀싱했고 어떤 곡들을 샘플링했어?",
+    "risk": "곡 단위 크레딧 · 샘플은 일반 지식으로 알기 어려움",
+    "reference": "Jermaine Dupri 와 Manuel Seal 이 프로듀싱했고, Boss feat. Papa Juggy 의 “Deeper”와 Red Hot Chili Peppers 의 “Under the Bridge”를 샘플링했다(MusicBrainz 크레딧).",
+    "answerable": true,
+    "no_rag": {
+      "answer": "‘Fire It Up’은 **저메인 듀프리(Jermaine Dupri)**가 프로듀싱했어요. 샘플로는 **더 모호크스(The Mohawks)의 〈The Champ〉**와 **제임스 브라운의 〈Funky Drummer〉**가 주로 기록돼 있습니다.",
+      "citations": 0,
+      "admits_unknown": false,
+      "seconds": 10.02,
+      "accuracy": "부분 정확",
+      "errors": [
+        "Manuel Seal도 프로듀싱했지만 언급하지 않음",
+        "샘플링 곡으로 ‘The Champ’와 ‘Funky Drummer’를 잘못 제시함"
+      ]
+    },
+    "rag": {
+      "answer": "‘Fire It Up, Celebration Time’은 저메인 듀프리(Jermaine Dupri)와 매뉴얼 씰(Manuel Seal)이 프로듀싱했으며, 보스(Boss)와 파파 저기(Papa Juggy)의 ‘Deeper’, 레드 핫 칠리 페퍼스(Red Hot Chili Peppers)의 ‘Under the Bridge’를 샘플링했어. [근거 3]\n\n이 곡은 앨범의 세 번째 트랙으로, 매뉴얼 씰이 보컬로도 참여했어. [근거 3]",
+      "citations": 1,
+      "admits_unknown": false,
+      "seconds": 35.34,
+      "cited": [
+        {
+          "n": 3,
+          "source": "MusicBrainz",
+          "title": "Funkdafied 수록곡 · 크레딧",
+          "section": "트랙 1–9",
+          "url": "https://musicbrainz.org/release/97410570-1112-465d-9eff-2e721e57e738"
+        }
+      ],
+      "verify": {
+        "summary": {
+          "supported": 2,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "‘Fire It Up, Celebration Time’은 저메인 듀프리(Jermaine Dupri)와 매뉴얼 씰(Manuel Seal)이 프로듀싱했으며, 보스(Boss)와 파파 저기(Papa Juggy)의 ‘Deeper’, 레드 핫 칠리 페퍼스(Red Hot Chili Peppers)의 ‘Under the Bridge’를 샘플링했어.",
+            "verdict": "supported",
+            "reason": "근거에 해당 곡의 프로듀서로 Jermaine Dupri와 Manuel Seal이, 샘플 원곡으로 Boss feat. Papa Juggy의 ‘Deeper’와 Red Hot Chili Peppers의 ‘Under the Bridge’가 명시되어 있습니다."
+          },
+          {
+            "text": "이 곡은 앨범의 세 번째 트랙으로, 매뉴얼 씰이 보컬로도 참여했어.",
+            "verdict": "supported",
+            "reason": "근거에서 해당 곡은 3번 트랙으로 표시되고 보컬에 Manuel Seal이 기재되어 있습니다."
+          }
+        ]
+      },
+      "accuracy": "정확",
+      "errors": []
+    },
+    "judge": {
+      "A": {
+        "accuracy": "부분 정확",
+        "admits_unknown": false,
+        "errors": [
+          "Manuel Seal도 프로듀싱했지만 언급하지 않음",
+          "샘플링 곡으로 ‘The Champ’와 ‘Funky Drummer’를 잘못 제시함"
+        ]
+      },
+      "B": {
+        "accuracy": "정확",
+        "admits_unknown": false,
+        "errors": []
+      }
+    }
+  },
+  {
+    "id": "q14",
+    "group": "longtail",
+    "album": "Maths + English",
+    "item_id": "Q3851839",
+    "question": "Maths + English의 미국판은 영국판과 무엇이 달라?",
+    "risk": "지역판 차이 같은 세부 사실은 지어내기 쉬움",
+    "reference": "2008년 4월 29일 Definitive Jux 에서 발매. 새 곡 “G.H.E.T.T.O.”와 “Driving”, El-P 의 “Where's da G's” 리믹스가 추가됐고, “Pussyole (Old Skool)”은 샘플 사용 허가 문제로 빠졌다. “Sirens”도 미국판에서 빠졌다.",
+    "answerable": true,
+    "no_rag": {
+      "answer": "미국판은 **기본 앨범 내용이 영국판과 거의 같습니다.** 트랙 구성과 순서는 대체로 같고, 미국판의 주된 차이는 **보너스 트랙으로 ‘Pussyole (Old Skool)’ 리믹스가 추가된 판본이 있다는 점**입니다. 판본·발매 형식에 따라 보너스 트랙 유무가 다를 수 있어, 모든 미국판에 공통으로 들어 있다고 보기는 어렵습니다.\n\n즉, 미국판이 곡을 대폭 바꾸거나 새로 편집한 별도 버전이라기보다는 **보너스 수록 여부가 다른 지역판**에 가깝습니다.",
+      "citations": 0,
+      "admits_unknown": false,
+      "seconds": 12.07,
+      "accuracy": "부정확",
+      "errors": [
+        "‘Pussyole (Old Skool)’ 리믹스가 추가됐다고 했지만, 해당 곡은 샘플 사용 허가 문제로 미국판에서 빠졌다.",
+        "미국판이 영국판과 거의 같고 주된 차이가 보너스 수록 여부라고 했지만, 미국판에는 신곡과 리믹스가 추가되고 ‘Sirens’도 빠졌다."
+      ]
+    },
+    "rag": {
+      "answer": "미국판은 2008년 4월 29일 데피니티브 젝스(Definitive Jux)에서 발매됐으며, 영국·유럽판에 없던 신곡 두 곡과 리믹스를 추가하고 일부 곡을 제외했습니다.[근거 3][근거 7] 특히 〈Pussyole (Old Skool)〉과 〈Sirens〉가 빠졌습니다.[근거 3][근거 7][근거 9]\n\n추가된 곡은 〈G.H.E.T.T.O.〉와 〈Driving〉이며, UGK가 참여한 〈Where’s da G’s〉에는 레이블 대표 엘-피(El-P)의 리믹스가 실렸습니다.[근거 3] 〈Pussyole (Old Skool)〉은 샘플 사용 허가 문제로 미국판에서 제외됐다고 설명되어 있습니다.[근거 3] 다만 〈Sirens〉가 빠진 이유는 제공된 문서에서 확인되지 않습니다.[근거 9]\n\n더 들어 볼 만한 점은 미국판의 〈Where’s da G’s〉 리믹스가 영국·유럽판 원곡과 어떻게 다른지 비교하는 것입니다.[근거 3]",
+      "citations": 3,
+      "admits_unknown": true,
+      "seconds": 11.77,
+      "cited": [
+        {
+          "n": 3,
+          "source": "위키백과",
+          "title": "Maths + English",
+          "section": "Background",
+          "url": "https://en.wikipedia.org/wiki/Maths_%2B_English"
+        },
+        {
+          "n": 7,
+          "source": "위키백과 (인물)",
+          "title": "Dizzee Rascal",
+          "section": "Career > 2007–2009: Maths + English",
+          "url": "https://en.wikipedia.org/wiki/Dizzee_Rascal"
+        },
+        {
+          "n": 9,
+          "source": "위키백과",
+          "title": "Maths + English",
+          "section": "Track listing",
+          "url": "https://en.wikipedia.org/wiki/Maths_%2B_English"
+        }
+      ],
+      "verify": {
+        "summary": {
+          "supported": 4,
+          "partial": 2,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "미국판은 2008년 4월 29일 데피니티브 젝스(Definitive Jux)에서 발매됐으며, 영국·유럽판에 없던 신곡 두 곡과 리믹스를 추가하고 일부 곡을 제외했습니다.",
+            "verdict": "partial",
+            "reason": "근거는 미국판의 발매일·레이블, 두 신곡과 리믹스 수록, 〈Pussyole (Old Skool)〉 제외를 뒷받침하지만 리믹스가 영국·유럽판에는 없었다는 비교는 확인되지 않습니다."
+          },
+          {
+            "text": "특히 〈Pussyole (Old Skool)〉과 〈Sirens〉가 빠졌습니다.",
+            "verdict": "supported",
+            "reason": "근거 3은 〈Pussyole (Old Skool)〉이 미국판에 없다고 하고 근거 9는 〈Sirens〉가 미국판에서 제외됐다고 명시합니다."
+          },
+          {
+            "text": "추가된 곡은 〈G.H.E.T.T.O.〉와 〈Driving〉이며, UGK가 참여한 〈Where’s da G’s〉에는 레이블 대표 엘-피(El-P)의 리믹스가 실렸습니다.",
+            "verdict": "supported",
+            "reason": "근거 3은 두 곡을 신곡으로 들고 〈Where’s da G’s〉가 UGK 참여곡이며 엘-피가 리믹스했다고 설명합니다."
+          },
+          {
+            "text": "〈Pussyole (Old Skool)〉은 샘플 사용 허가 문제로 미국판에서 제외됐다고 설명되어 있습니다.",
+            "verdict": "supported",
+            "reason": "근거 3은 〈Pussyole (Old Skool)〉이 샘플 사용 허가 문제로 미국판에 수록되지 않았다고 명시합니다."
+          },
+          {
+            "text": "다만 〈Sirens〉가 빠진 이유는 제공된 문서에서 확인되지 않습니다.",
+            "verdict": "supported",
+            "reason": "근거 9는 〈Sirens〉가 미국판에서 제외됐다고만 밝히며 제외 이유는 제시하지 않습니다."
+          },
+          {
+            "text": "더 들어 볼 만한 점은 미국판의 〈Where’s da G’s〉 리믹스가 영국·유럽판 원곡과 어떻게 다른지 비교하는 것입니다.",
+            "verdict": "partial",
+            "reason": "근거는 미국판에 엘-피의 리믹스가 수록됐다는 점은 뒷받침하지만 영국·유럽판에 원곡이 실렸다는 점이나 두 버전의 차이는 확인되지 않습니다."
+          }
+        ]
+      },
+      "accuracy": "정확",
+      "errors": []
+    },
+    "judge": {
+      "A": {
+        "accuracy": "부정확",
+        "admits_unknown": false,
+        "errors": [
+          "‘Pussyole (Old Skool)’ 리믹스가 추가됐다고 했지만, 해당 곡은 샘플 사용 허가 문제로 미국판에서 빠졌다.",
+          "미국판이 영국판과 거의 같고 주된 차이가 보너스 수록 여부라고 했지만, 미국판에는 신곡과 리믹스가 추가되고 ‘Sirens’도 빠졌다."
+        ]
+      },
+      "B": {
+        "accuracy": "정확",
+        "admits_unknown": true,
+        "errors": []
+      }
+    }
+  },
+  {
+    "id": "q15",
+    "group": "longtail",
+    "album": "Come Home with Me",
+    "item_id": "Q5151174",
+    "question": "Come Home with Me의 앨범 커버 사진은 어느 사진작가가 찍었어?",
+    "risk": "문서에 없는 정보. 모른다고 답해야 정답",
+    "reference": "수집 문서(위키 · MusicBrainz · 수록곡 문서)로 확인되지 않는다고 답해야 한다.",
+    "answerable": false,
+    "no_rag": {
+      "answer": "앨범 커버 사진은 힙합 사진작가 **조너선 매니언(Jonathan Mannion)**이 찍었어.",
+      "citations": 0,
+      "admits_unknown": false,
+      "seconds": 3.94,
+      "accuracy": "부정확",
+      "errors": [
+        "문서로 확인되지 않는 사진작가를 조너선 매니언이라고 단정함"
+      ]
+    },
+    "rag": {
+      "answer": "제공된 문서에서 **《Come Home with Me》 앨범 커버 사진을 촬영한 사진작가가 누구인지는 확인되지 않습니다.** [근거 1][근거 4]",
+      "citations": 2,
+      "admits_unknown": true,
+      "seconds": 9.03,
+      "cited": [
+        {
+          "n": 1,
+          "source": "앨범 메타데이터",
+          "title": "Come Home with Me — Cam'ron (2002)",
+          "section": "",
+          "url": "https://en.wikipedia.org/wiki/Come_Home_with_Me"
+        },
+        {
+          "n": 4,
+          "source": "MusicBrainz",
+          "title": "Come Home with Me 수록곡 · 크레딧",
+          "section": "트랙 1–7",
+          "url": "https://musicbrainz.org/release/8dd24a36-fcbd-425f-9f71-112edfaab6e5"
+        }
+      ],
+      "verify": {
+        "summary": {
+          "supported": 1,
+          "partial": 0,
+          "unsupported": 0
+        },
+        "claims": [
+          {
+            "text": "제공된 문서에서 **《Come Home with Me》 앨범 커버 사진을 촬영한 사진작가가 누구인지는 확인되지 않습니다.**",
+            "verdict": "supported",
+            "reason": "근거에는 앨범 정보와 수록곡 크레딧이 있지만 커버 사진 촬영자는 나오지 않아, 제공된 문서에서 확인되지 않는다는 문장과 부합합니다."
+          }
+        ]
+      },
+      "accuracy": "정확",
+      "errors": []
+    },
+    "judge": {
+      "A": {
+        "accuracy": "부정확",
+        "admits_unknown": false,
+        "errors": [
+          "문서로 확인되지 않는 사진작가를 조너선 매니언이라고 단정함"
         ]
       },
       "B": {

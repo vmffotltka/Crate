@@ -86,7 +86,7 @@ def run_one(q: dict, use_judge: bool) -> dict:
     result = svc.ask(item["id"], q["question"], "qa", progress=lambda m: print("   ·", m), use_cache=False)
     b = result["answer"]
     row = {
-        "id": q["id"], "album": item["title"], "item_id": item["id"], "question": q["question"],
+        "id": q["id"], "group": q.get("group", ""), "album": item["title"], "item_id": item["id"], "question": q["question"],
         "risk": q.get("risk", ""), "reference": q["reference"], "answerable": q.get("answerable", True),
         "no_rag": {"answer": a, "citations": 0, "admits_unknown": bool(UNKNOWN_RE.search(a)), "seconds": round(t_a, 2)},
         "rag": {
@@ -123,6 +123,35 @@ def verify_text(row: dict) -> str:
             + (f" · 근거 약함 {sm['unsupported']}" if sm.get("unsupported") else ""))
 
 
+GROUP_LABEL = {"classic": "명반 (대조군)", "longtail": "롱테일 (덜 알려진 앨범 · 곡 단위)"}
+
+
+def group_summary(rows: list[dict]) -> list[str]:
+    """묶음별 비교표: 정확 · 틀린 주장 · 근거 제시 · 모름 처리 · 근거 검증."""
+    out = ["", "## 묶음별 비교", "",
+           "| 묶음 | 질문 | 정확 (근거 없음 → RAG) | 틀린 주장 수 (근거 없음 → RAG) | 근거 제시 (→ RAG) | 문서에 없는 질문에서 모름 인정 (근거 없음 → RAG) | RAG 문장 지지율 |",
+           "|---|---|---|---|---|---|---|"]
+    for g in [g for g in GROUP_LABEL if any(r.get("group") == g for r in rows)]:
+        rs = [r for r in rows if r.get("group") == g]
+        good = lambda side: sum(1 for r in rs if r[side].get("accuracy") == "정확")  # noqa: E731
+        errs = lambda side: sum(len(r[side].get("errors", [])) for r in rs)  # noqa: E731
+        unans = [r for r in rs if not r["answerable"]]
+        unk = lambda side: f"{sum(1 for r in unans if r[side]['admits_unknown'])}/{len(unans)}" if unans else "-"  # noqa: E731
+        sums = [r["rag"].get("verify", {}).get("summary") or {} for r in rs]
+        claims, sup = sum(sum(x.values()) for x in sums), sum(x.get("supported", 0) for x in sums)
+        out.append(f"| {GROUP_LABEL[g]} | {len(rs)} | {good('no_rag')}/{len(rs)} → **{good('rag')}/{len(rs)}** | {errs('no_rag')} → **{errs('rag')}** | "
+                   f"0 → {sum(1 for r in rs if r['rag']['citations'])}/{len(rs)} | {unk('no_rag')} → {unk('rag')} | "
+                   f"{f'{sup}/{claims} ({sup / claims:.0%})' if claims else '-'} |")
+    wrong = [(r, e) for r in rows for e in r["no_rag"].get("errors", [])]
+    if wrong:
+        out += ["", "## 근거 없이 답했을 때의 틀린 주장 (LLM 채점이 찾은 것)", "",
+                "| 질문 | 묶음 | 틀린 주장 | 같은 질문의 RAG 답 |", "|---|---|---|---|"]
+        for r, e in wrong:
+            rag = "정확" if r["rag"].get("accuracy") == "정확" else (r["rag"].get("accuracy") or "-")
+            out.append(f"| {r['id']} {md_cell(r['album'])} | {GROUP_LABEL.get(r.get('group'), '-').split(' ')[0]} | {md_cell(e, 160)} | {rag} |")
+    return out
+
+
 def write_report(rows: list[dict], use_judge: bool) -> None:
     s = settings()
     acc = lambda r, side: r[side].get("accuracy") or "(검수)"  # noqa: E731
@@ -139,15 +168,16 @@ def write_report(rows: list[dict], use_judge: bool) -> None:
         "",
         "## 요약",
         "",
-        "| 질문 | 정확성 (전 → 후) | 인용 근거 (전 → 후) | 모름 처리 (전 → 후) | 근거 검증 (RAG) |",
-        "|---|---|---|---|---|",
+        "| 질문 | 묶음 | 정확성 (전 → 후) | 인용 근거 (전 → 후) | 모름 처리 (전 → 후) | 근거 검증 (RAG) |",
+        "|---|---|---|---|---|---|",
     ]
     for r in rows:
-        lines.append(f"| {r['id']} {md_cell(r['album'])}: {md_cell(r['question'], 36)} | {acc(r, 'no_rag')} → {acc(r, 'rag')} | "
+        lines.append(f"| {r['id']} {md_cell(r['album'])}: {md_cell(r['question'], 36)} | {GROUP_LABEL.get(r.get('group'), '-').split(' ')[0]} | {acc(r, 'no_rag')} → {acc(r, 'rag')} | "
                      f"0 → {r['rag']['citations']} | {unk(r, 'no_rag')} → {unk(r, 'rag')} | {verify_text(r)} |")
     if use_judge and rows:
         good = lambda side: sum(1 for r in rows if r[side].get("accuracy") == "정확")  # noqa: E731
         lines += ["", f"정확 판정 — 근거 없음 {good('no_rag')}/{len(rows)} · RAG {good('rag')}/{len(rows)}"]
+        lines += group_summary(rows)
     sums = [r["rag"].get("verify", {}).get("summary") or {} for r in rows]
     claims = sum(sum(x.values()) for x in sums)
     if claims:

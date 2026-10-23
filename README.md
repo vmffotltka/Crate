@@ -287,7 +287,7 @@ python -m evaluation.compare_rag --judge   # F2015 RAG 전후 비교 + 문장별
 |---|---|---|
 | F2013 | 프론트엔드 직접 구현 | `apps/web` (HTML/CSS/JS) + `crate/api` (FastAPI, pydantic 스키마, SSE 스트리밍) |
 | F2014 | MMR 검색 | `search_type: "mmr"`, `fetch_k 30 → top_k`, `lambda 0.5`. 화면에서 유사도/MMR 전환, 비교 리포트 `docs/eval/retrieval_comparison.md`, 검색 벤치마크(Hit@k · MRR) `docs/eval/retrieval_benchmark.md` |
-| F2015 | RAG 전후 비교 | 대표 질문 7개를 RAG 없이/있이 답하게 해 사실 정확성 · 근거 제시 · 모름 인정 3기준 + RAG 답변의 문장별 근거 검증 비교 → `docs/eval/rag_comparison.md` |
+| F2015 | RAG 전후 비교 | 대표 질문 15개(명반 7 · 롱테일 8)를 RAG 없이/있이 답하게 해 사실 정확성 · 근거 제시 · 모름 인정 · 문장별 근거 검증 비교. 덜 알려진 앨범 · 곡 단위 질문에서 근거 없는 답 0/8 → RAG 7/8, 틀린 주장 13 → 1 → `docs/eval/rag_comparison.md` |
 | F2016 | 여러 문서 출처 결합 | 위키백과(서술형) + MusicBrainz(수록곡 · 크레딧 · 샘플, 구조형) + 인물 위키 문서. 출처마다 청킹 방식이 다르고 근거에 출처 종류 표시 |
 
 ### 그 밖의 화면 기능

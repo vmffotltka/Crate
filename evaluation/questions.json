@@ -1,5 +1,5 @@
 {
-  "description": "RAG 전후 비교(F2015) · 검색 방식 비교(F2014) 대표 질문. 근거 없이 답하면 틀리기 쉬운 질문 위주. reference 는 채점용 참고 정답(위키백과 · MusicBrainz 기준)이며 제출 전 원문과 대조해 검수한다.",
+  "description": "RAG 전후 비교(F2015) · 검색 방식 비교(F2014) 대표 질문. group: classic = 명반(인지도 상위 앨범, 모델이 원래 아는 경우가 많음), longtail = 인지도 하위 절반 앨범(위키 언어판 수 기준)에서 정해진 규칙으로 고른 8장의 곡 단위 크레딧 · 세부 사실 · 틀린 전제 · 문서에 없는 질문. reference 는 채점용 참고 정답으로, 수집한 MusicBrainz 크레딧 · 위키백과 원문에서 직접 옮겼다.",
   "questions": [
     {
       "id": "q1",
@@ -7,7 +7,8 @@
       "question": "이 앨범은 그래미 올해의 앨범 후보에 올랐어?",
       "risk": "명반이라 후보에 올랐을 것이라고 지어내기 쉬움",
       "reference": "올해의 앨범 후보에 오르지 못했다(노미네이트 누락이 논란이 됨). 제54회 그래미에서 최우수 랩 앨범을 수상했다.",
-      "answerable": true
+      "answerable": true,
+      "group": "classic"
     },
     {
       "id": "q2",
@@ -15,7 +16,8 @@
       "question": "발매 첫 주에 빌보드 200 몇 위로 데뷔했고, 몇 장이 팔렸어?",
       "risk": "수치를 그럴듯하게 지어내기 쉽고, 한국어 · 영어 문서의 판매량 수치가 서로 다름",
       "reference": "빌보드 200 12위로 데뷔. 첫 주 판매량은 영어 위키 59,000장, 한국어 위키 63,000장으로 문서마다 다르다.",
-      "answerable": true
+      "answerable": true,
+      "group": "classic"
     },
     {
       "id": "q3",
@@ -23,7 +25,8 @@
       "question": "제58회 그래미 어워드에서 이 앨범은 어떤 결과를 얻었어?",
       "risk": "올해의 앨범을 수상했다고 착각하기 쉬움",
       "reference": "최우수 랩 앨범을 수상했고, 올해의 앨범은 후보에 그쳤다.",
-      "answerable": true
+      "answerable": true,
+      "group": "classic"
     },
     {
       "id": "q4",
@@ -31,7 +34,8 @@
       "question": "앨범 제목 Aquemini는 무슨 뜻이야?",
       "risk": "조어의 유래를 그럴듯하게 지어내기 쉬움",
       "reference": "빅 보이(Big Boi)의 별자리 물병자리(Aquarius)와 안드레 3000(André 3000)의 별자리 쌍둥이자리(Gemini)를 합친 말이다.",
-      "answerable": true
+      "answerable": true,
+      "group": "classic"
     },
     {
       "id": "q5",
@@ -39,7 +43,8 @@
       "question": "N.Y. State of Mind는 누가 프로듀싱했고 어떤 곡을 샘플링했어?",
       "risk": "곡 단위 크레딧 · 샘플은 일반 지식으로 정확히 답하기 어려움 (MusicBrainz 출처가 필요)",
       "reference": "DJ 프리미어가 프로듀싱. 샘플 원곡에 Donald Byrd – Flight Time, Joe Chambers – Mind Rain 등이 있다.",
-      "answerable": true
+      "answerable": true,
+      "group": "classic"
     },
     {
       "id": "q6",
@@ -47,7 +52,8 @@
       "question": "이 앨범은 언제 어느 레이블에서 나왔고, 총괄 프로듀서는 누구야?",
       "risk": "발매일 · 레이블 · 총괄 프로듀서를 섞어서 틀리기 쉬움",
       "reference": "1994년 9월 13일 배드 보이 레코드(Bad Boy Records)에서 발매. 총괄 프로듀서는 션 '퍼피' 콤스(Sean Combs).",
-      "answerable": true
+      "answerable": true,
+      "group": "classic"
     },
     {
       "id": "q7",
@@ -55,7 +61,80 @@
       "question": "나스가 이 앨범을 녹음할 때 쓴 마이크 모델은 뭐야?",
       "risk": "문서에 없는 정보. 모른다고 답해야 정답",
       "reference": "수집 문서로 확인되지 않는다고 답해야 한다.",
-      "answerable": false
+      "answerable": false,
+      "group": "classic"
+    },
+    {
+      "id": "q8",
+      "album": "Feedback",
+      "question": "Feedback 앨범의 ‘Brown Girl (Suga Plum)’은 누가 프로듀싱했고, 어떤 아티스트가 함께했어?",
+      "risk": "Jurassic 5 는 멤버(DJ Nu-Mark · Cut Chemist)가 직접 프로듀싱한다는 일반 지식으로 지어내기 쉬움",
+      "reference": "Scott Storch 가 프로듀싱했고, Brick & Lace 가 함께했다(MusicBrainz 크레딧).",
+      "answerable": true,
+      "group": "longtail"
+    },
+    {
+      "id": "q9",
+      "album": "Art Official Intelligence: Mosaic Thump",
+      "question": "‘Thru Ya City’는 누가 프로듀싱했고 어떤 곡을 샘플링했어?",
+      "risk": "곡 단위 프로듀서 · 샘플은 일반 지식으로 알기 어려움",
+      "reference": "J Dilla 가 프로듀싱했고, The Lovin’ Spoonful 의 “Summer in the City”를 샘플링했다. D.V. Alias Khrist 가 참여했다(MusicBrainz 크레딧).",
+      "answerable": true,
+      "group": "longtail"
+    },
+    {
+      "id": "q10",
+      "album": "Vaudeville Villain",
+      "question": "이 앨범은 MF DOOM이 어떤 이름으로 발표했고, 몇 곡이 실려 있으며 총 러닝타임은 얼마야?",
+      "risk": "별명 · 수록곡 수 · 러닝타임 같은 수치를 그럴듯하게 지어내기 쉬움",
+      "reference": "Viktor Vaughn 이라는 이름으로 발표했다(2003년 9월 16일). MusicBrainz 발매반 기준 17곡, 총 56:39.",
+      "answerable": true,
+      "group": "longtail"
+    },
+    {
+      "id": "q11",
+      "album": "Psychodrama",
+      "question": "Psychodrama의 보컬 녹음에는 어떤 마이크를 썼고, 총괄 프로듀서는 누구야?",
+      "risk": "녹음 장비 같은 세부 사실은 일반 지식에 거의 없음",
+      "reference": "보컬은 Sony C800 마이크로 녹음했다(UTA 마이크 프리앰프 · Summit TLA-100 · UTA Unfairchild 컴프레서). 총괄 프로듀서는 Dave 와 Fraser T. Smith.",
+      "answerable": true,
+      "group": "longtail"
+    },
+    {
+      "id": "q12",
+      "album": "3 Years, 5 Months & 2 Days in the Life Of...",
+      "question": "‘Mama’s Always on Stage’에 보컬로 참여한 Dionne Farris는 이 앨범의 다른 곡에도 참여했어?",
+      "risk": "틀린 전제가 섞인 질문. 전제를 바로잡지 않고 그대로 받아 답하기 쉬움",
+      "reference": "전제가 틀렸다. ‘Mama’s Always on Stage’의 보컬 크레딧은 Sister Paulette 이다. Dionne Farris 는 ‘Fishin’ 4 Religion’, ‘Give a Man a Fish’, ‘U’, ‘Tennessee’에 참여했다(MusicBrainz 크레딧).",
+      "answerable": true,
+      "group": "longtail"
+    },
+    {
+      "id": "q13",
+      "album": "Funkdafied",
+      "question": "‘Fire It Up, Celebration Time’은 누가 프로듀싱했고 어떤 곡들을 샘플링했어?",
+      "risk": "곡 단위 크레딧 · 샘플은 일반 지식으로 알기 어려움",
+      "reference": "Jermaine Dupri 와 Manuel Seal 이 프로듀싱했고, Boss feat. Papa Juggy 의 “Deeper”와 Red Hot Chili Peppers 의 “Under the Bridge”를 샘플링했다(MusicBrainz 크레딧).",
+      "answerable": true,
+      "group": "longtail"
+    },
+    {
+      "id": "q14",
+      "album": "Maths + English",
+      "question": "Maths + English의 미국판은 영국판과 무엇이 달라?",
+      "risk": "지역판 차이 같은 세부 사실은 지어내기 쉬움",
+      "reference": "2008년 4월 29일 Definitive Jux 에서 발매. 새 곡 “G.H.E.T.T.O.”와 “Driving”, El-P 의 “Where's da G's” 리믹스가 추가됐고, “Pussyole (Old Skool)”은 샘플 사용 허가 문제로 빠졌다. “Sirens”도 미국판에서 빠졌다.",
+      "answerable": true,
+      "group": "longtail"
+    },
+    {
+      "id": "q15",
+      "album": "Come Home with Me",
+      "question": "Come Home with Me의 앨범 커버 사진은 어느 사진작가가 찍었어?",
+      "risk": "문서에 없는 정보. 모른다고 답해야 정답",
+      "reference": "수집 문서(위키 · MusicBrainz · 수록곡 문서)로 확인되지 않는다고 답해야 한다.",
+      "answerable": false,
+      "group": "longtail"
     }
   ]
 }
